@@ -1,7 +1,8 @@
 #!/bin/bash
-# makeDist.sh V2.0 04.10.2025
-# makeDist.sh V2.1 09.11.2025 updated jars for json and flatlaf.
-# makeDist.sh V2.2 12.09.2026 updated for new eou.xml transformation to changelog_de.html etc.
+# makeDist.sh   V2.0 04.10.2025
+# makeDist.sh   V2.1 09.11.2025 updated jars for json and flatlaf.
+# makeDist.sh   V2.2 12.09.2026 updates for new eou.xml transofrmation to changelog_de.html etc.
+# makeDist.sh   V2.3 29.11.2026 updated jars for flatlaf 3.8
 # ######################################
 #
 # Originally created by Nicolas Michael. Updated by Stefan Gebers.
@@ -66,7 +67,7 @@ if [ "$VERSION" = "2drv" ] ; then
 fi
 
 #MAIN Programs
-JDK=/usr/lib/jvm/java-17-openjdk-amd64/
+JDK=/usr/lib/jvm/java-25-openjdk-amd64/
 JHINDEXER=/home/efa/efadev/jh2.0/javahelp/bin/jhindexer
 JAVA=$JDK/bin/java
 JAVAC=$JDK/bin/javac
@@ -99,12 +100,10 @@ EFAWINDSETUP=$EFABASE/winmedia
 
 CLASSPATH=$MAKEDIST_JAVA:$MAKEDIST_TOOLS
 CLASSPATH=$CLASSPATH:$PLUGINS/ftp/edtftpj.jar:$CLASSPATH:$PLUGINS/ftp/jsch-0.1.55.jar:$PLUGINS/help/jh.jar:$PLUGINS/jsuntimes/jsuntimes.jar:$PLUGINS/mail/javax.mail.jar:$PLUGINS/mail/activation.jar:
-#new flatlaf version 3.6 for newer efa versions since 2.5.3
-CLASSPATH=$CLASSPATH:$PLUGINS/flatlaf/flatlaf-3.6.jar
+CLASSPATH=$CLASSPATH:$PLUGINS/flatlaf/flatlaf-3.8.jar
 CLASSPATH=$CLASSPATH:$PLUGINS/pdf/avalon-framework.jar:$PLUGINS/pdf/batik-all.jar:$PLUGINS/pdf/commons-io.jar:$PLUGINS/pdf/commons-logging.jar:$PLUGINS/pdf/fop.jar:$PLUGINS/pdf/xmlgraphics-commons.jar
-CLASSPATH=$CLASSPATH:$PLUGINS/weather/commons-codec.jar:$PLUGINS/weather/signpost-core.jar
 CLASSPATH=$CLASSPATH:$PLUGINS/json/json-20250517.jar
-
+CLASSPATH=$CLASSPATH:$PLUGINS/pdf/*.jar
 echo $CLASSPATH
 
 if [ -d ${MAKEDIST:?} ] ; then
@@ -118,7 +117,7 @@ mkdir -p ${MAKEDIST:?}
 echo "Backup of Source Files ..."
 echo "------------------------------------------------------------------"
 cd $EFASRC
-zip -r $SRCBACKUP/efasrc_`date +%Y%m%d%H%M%S`.zip .
+zip -q -r $SRCBACKUP/efasrc_`date +%Y%m%d%H%M%S`.zip .
 
 #COPY SOURCE FILES AND CREATE DIRECTORIES IF NECCESSARY
 echo "Copying Source Files ..."
@@ -140,7 +139,7 @@ do
     echo "${MAKEDIST_JAVA:?}/$DIR" >> ${MAKEDIST:?}/dirlist.tmp
   fi
   mkdir -p ${MAKEDIST_JAVA:?}/$DIR
-  cp $f ${MAKEDIST_JAVA:?}/$DIR
+  cp $f ${MAKEDIST_JAVA:?}/$DIR 1>/dev/null
 done
 
 
@@ -173,19 +172,19 @@ for f in `cat  ${MAKEDIST:?}/filelist.tmp`
 do
   DIR=`dirname $f`
   mkdir -p ${MAKEDIST_JAVA:?}/$DIR
-  cp $f ${MAKEDIST_JAVA:?}/$DIR
+  cp $f ${MAKEDIST_JAVA:?}/$DIR >/dev/null
 done
 
 echo "Making JAR File ..."
 echo "------------------------------------------------------------------"
 cd ${MAKEDIST_JAVA:?}
 find de -name *.java -delete
-$JAR cfv efa.jar de || exit 1
+$JAR cf efa.jar de || exit 1
 
 echo "Updating efa_de.properties ..."
 echo "------------------------------------------------------------------"
 
-# the make_i18n_keys.sh does not work anymore due to need for outdated perl libraries, so it is not run any more
+#
 #cd ${EFASRC:?}
 #./tools/make_i18n_keys.sh -ur ${MAKEDIST_JAVA:?}/efa_de.properties
 
@@ -203,35 +202,37 @@ cp ${PLUGINS:?}/jsuntimes/jsuntimes.jar ${MAKEDIST_PLUGINS:?}/
 cp ${PLUGINS:?}/help/jh.jar ${MAKEDIST_PLUGINS:?}/
 cp ${PLUGINS:?}/ftp/edtftpj.jar ${MAKEDIST_PLUGINS:?}/
 cp ${PLUGINS:?}/ftp/jsch-0.1.55.jar ${MAKEDIST_PLUGINS:?}/
-cp ${PLUGINS:?}/weather/commons-codec.jar ${MAKEDIST_PLUGINS:?}/
-cp ${PLUGINS:?}/weather/signpost-core.jar ${MAKEDIST_PLUGINS:?}/
+#WEATHER NO LONGER NEEDED
+#cp ${PLUGINS:?}/weather/commons-codec.jar ${MAKEDIST_PLUGINS:?}/
+#cp ${PLUGINS:?}/weather/signpost-core.jar ${MAKEDIST_PLUGINS:?}/
 cp ${PLUGINS:?}/flatlaf/flatlaf*.jar ${MAKEDIST_PLUGINS:?}/
 cp ${PLUGINS:?}/json/json*.jar ${MAKEDIST_PLUGINS:?}/
-
+cp ${PLUGINS:?}/pdf/*.jar ${MAKEDIST_PLUGINS:?}/
+#
 echo "Copying Config Files ..."
 echo "------------------------------------------------------------------"
 mkdir -p ${MAKEDIST_CFG:?}
-cp ${EFACFG:?}/*.cfg ${MAKEDIST_CFG:?}
+cp ${EFACFG:?}/*.cfg ${MAKEDIST_CFG:?} 
 
 echo "Creating Documentation ..."
 echo "------------------------------------------------------------------"
 mkdir -p ${MAKEDIST_DOC:?}
 cd ${MAKEDIST_DOC:?}
-cp ${EFADOC:?}/*.gif ${MAKEDIST_DOC:?}
-cp ${EFADOC:?}/*.png ${MAKEDIST_DOC:?}
-cp ${EFADOC:?}/*.html ${MAKEDIST_DOC:?}
+cp ${EFADOC:?}/*.gif ${MAKEDIST_DOC:?} >/dev/null
+cp ${EFADOC:?}/*.png ${MAKEDIST_DOC:?} >/dev/null
+cp ${EFADOC:?}/*.html ${MAKEDIST_DOC:?} >/dev/null
 
-# Online help creation need javahelp 2.0 programs in ./jh2.0/...
-# should be commented out if javahelp not available
+#
+#
 echo "Creating Online Help ..."
 echo "------------------------------------------------------------------"
 mkdir -p ${MAKEDIST_HELP:?}
 cd ${MAKEDIST_HELP:?}
-cp -r ${EFAHELP:?}/* .
+cp -r ${EFAHELP:?}/* . >/dev/null
 
 $JHINDEXER main gui
 cd ${MAKEDIST_JAVA:?}
-$JAR cfv efahelp.jar help || exit 1
+$JAR cf efahelp.jar help || exit 1
 
 #Addendum SGB: create changelog files
 #creates /src/changelog_de.html and changelog_en.html
@@ -244,7 +245,7 @@ echo ${MAKEDIST_DOC}
 
 xsltproc --stringparam langcode "de" ${EFABASE}/eoutransformv2.xslt ${EFASRC}/eou/eou.xml >${MAKEDIST_DOC:?}/changelog_de.html
 xsltproc --stringparam langcode "en" ${EFABASE}/eoutransformv2.xslt ${EFASRC}/eou/eou.xml >${MAKEDIST_DOC:?}/changelog_en.html
-# Addendum SGB: eou changelog refers do some png images for showing the structure. include them in the doc directory.
+#Addendum SGB
 cp ${EFASRC}/eou/*.png ${MAKEDIST_DOC:?}
 
 echo "DONE. Check"
@@ -301,12 +302,16 @@ mkdir -p ${DIST:?}
 cd ${MAKEDIST:?}
 rm -f ${DIST:?}/efa${VERSION:?}.zip
 rm -f ${DIST:?}/efa${VERSION:?}.tar
-zip -r ${DIST:?}/efa${VERSION:?}.zip .
-tar cfv ${DIST:?}/efa${VERSION:?}.tar .
+zip -r -q ${DIST:?}/efa${VERSION:?}.zip .
+tar cf ${DIST:?}/efa${VERSION:?}.tar .
 
 #Github needs the eou.xml as asset for each version, so that efa online update
 #can search for update info for each release. So we include the eou.xml file for publishing on github
-cp ${EFASRC}/eou/eou.xml ${DIST:?}/efa${VERSION:?}/eou.xml
+mkdir -p  ${DIST:?}/efa${VERSION:?}
+echo 1
+cp ${EFASRC}/eou/eou.xml ${DIST}/efa${VERSION}/eou.xml
+
+echo 2
 
 #Preapare windows release files.
 if [ "$VERSIONID" != "" ] ; then
