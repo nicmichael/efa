@@ -3751,10 +3751,12 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 		String uiFontsString = uiFonts.toString().toLowerCase();
 
 		/*
-		 * the order is optimized for common operating systems: - Arial, Segoe: ->
-		 * Windows - Piboto -> Raspian, efaLive for Raspberry Pi - Liberation Sans ->
-		 * Debian, efaLive for x86 - Roboto -> Linux systems like Ubuntu - Noto Sans
-		 * Display -> Linux systems like Ubuntu
+		 * the order is optimized for common operating systems: 
+		 * - Arial, Segoe: -> Windows 
+		 * - Piboto -> Raspian, efaLive for Raspberry Pi 
+		 * - Roboto -> Linux systems like Ubuntu 
+		 * - Noto Sans Display -> Linux systems like Ubuntu
+		 * - Liberation Sans -> Debian, efaLive for x86 
 		 */
 
 		if (uiFontsString.matches(".*arial.*")) {
@@ -3763,14 +3765,14 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 			return "Segoe UI";
 		} else if (uiFontsString.matches(".*piboto.*")) {
 			return "Piboto";
-		} else if (uiFontsString.matches(".*liberation.sans.*")) {
-			return "Liberation Sans";
 		} else if (uiFontsString.matches(".*roboto.*")) {
 			return "Roboto";
 		} else if (uiFontsString.matches(".*noto.sans.display.*")) {
 			return "Noto Sans Display";
 		} else if (uiFontsString.matches(".*noto.sans.*")) {
 			return "Noto Sans";
+		} else if (uiFontsString.matches(".*liberation.sans.*")) {
+			return "Liberation Sans";
 		}
 		return "Dialog";
 	}

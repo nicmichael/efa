@@ -34,6 +34,7 @@ import java.net.NetworkInterface;
 import java.security.MessageDigest;
 import java.text.SimpleDateFormat;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.AbstractList;
@@ -41,12 +42,11 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
-import java.util.Enumeration;
 import java.util.GregorianCalendar;
 import java.util.Hashtable;
+import java.util.Locale;
 import java.util.Vector;
 import java.util.zip.ZipEntry;
-import java.util.zip.ZipFile;
 import java.util.zip.ZipOutputStream;
 
 import javax.mail.internet.InternetAddress;
@@ -144,13 +144,14 @@ public class EfaUtil {
         if (str == null) {
             return null;
         }
-        str = EfaUtil.replace(str, "Ä", "AE");
-        str = EfaUtil.replace(str, "Ö", "Oe");
-        str = EfaUtil.replace(str, "Ü", "Ue");
-        str = EfaUtil.replace(str, "ä", "ae");
-        str = EfaUtil.replace(str, "ö", "oe");
-        str = EfaUtil.replace(str, "ü", "ue");
-        str = EfaUtil.replace(str, "ß", "ss");
+        // Replace every occurrence; the single-occurrence variant leaves later umlauts to be replaced by "_"
+        str = EfaUtil.replace(str, "Ä", "AE", true);
+        str = EfaUtil.replace(str, "Ö", "Oe", true);
+        str = EfaUtil.replace(str, "Ü", "Ue", true);
+        str = EfaUtil.replace(str, "ä", "ae", true);
+        str = EfaUtil.replace(str, "ö", "oe", true);
+        str = EfaUtil.replace(str, "ü", "ue", true);
+        str = EfaUtil.replace(str, "ß", "ss", true);
         str = EfaUtil.replaceNotAllowedCharacters(str.trim(),
                     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.", null, "_");
         return str;
@@ -204,35 +205,6 @@ public class EfaUtil {
         return buffer.toString();
     }
     
-    @Deprecated
-    /**
-	 * Replaces special characters in a string by a replacement.
-	 * Replacing is done character-by-character, so it is not possible to replace a single character "ä" by a multi-character string "ae".
-	 * 
-	 * searchList and replaceList MUST be of equal length.
-	 * 
-	 * @see @replaceListByListFast(String input) for a MUCH faster replacement method.
-	 * 	
-	 * @param string		String containing characters to be replaced
-	 * @param searchList 	String containing all characters that shall be replaced one-by-one
-	 * @param replaceList 	String containing all replacement characters
-	 * @return String containing all replacements.
-	 * */
-    public static String replaceListByList(String string, String searchList, String replaceList) {
-        if (searchList.length() != replaceList.length()) {
-            return string;
-        }
-        for (int i=0; i<searchList.length(); i++) {
-            char search = searchList.charAt(i);
-            int pos;
-            while ( (pos = string.indexOf(search)) >= 0 ) {
-                string = string.substring(0, pos) + 
-                         replaceList.charAt(i) +
-                         string.substring(pos+1);
-            }
-        }
-        return string;
-    }
 
     /**
      * Replaces special characters in a string by a replacement.
@@ -240,7 +212,7 @@ public class EfaUtil {
 	 *
 	 * searchList and replaceList MUST be of equal length.
 	 *
-     * The method is declarated as "fast" as it uses standard java replace function instead of old self-written code.
+     * The method is declared as "fast" as it uses standard java replace function instead of old self-written code.
      * This method is like 15 times faster than the former replaceListByList function, and more suitable for sorting algorithms.
      * 
      * see @replaceListByListFast(String input) for a faster replacement method. 
@@ -306,7 +278,10 @@ public class EfaUtil {
      * @return
      */
     public static String replaceAllUmlautsLowerCaseFast(String data) {
-	    String s1 = EfaUtil.replaceListByListFast(data.toLowerCase());
+        if (data == null) {
+            return null; // consistent with the other helpers in this class
+        }
+	    String s1 = EfaUtil.replaceListByListFast(data.toLowerCase(Locale.ROOT));
 	
 	    if (s1.indexOf("ß") >= 0) {
 	        s1 = EfaUtil.replace(s1, "ß", "ss", true);
@@ -922,6 +897,10 @@ public class EfaUtil {
         if (s == null) {
             return null;
         }
+        // An empty separator matches at every position, so the loop below would never shrink s.
+        if (sep == null || sep.isEmpty()) {
+            return new String[] { s };
+        }
         ArrayList<String> list = new ArrayList<String>();
         while (s.length() != 0) {
             int pos = s.indexOf(sep);
@@ -1196,14 +1175,16 @@ public class EfaUtil {
         if (org == null || searchFor == null || replacement == null) {
             return null;
         }
-        if (!replaceAll || (replacement.length() > 0 && replacement.indexOf(searchFor) >= 0)) {
+        if (searchFor.isEmpty()) {
+            // An empty search string matches at every index and would never terminate the loop below.
+            return org;
+        }
+        if (!replaceAll) {
             return replace(org, searchFor, replacement);
         }
-        String s = org;
-        while (s.indexOf(searchFor) >= 0) {
-            s = replace(s, searchFor, replacement);
-        }
-        return s;
+        // String.replace replaces all occurrences in one pass and is linear; the former loop
+        // re-scanned and copied the string per match, and failed when replacement contained searchFor
+        return org.replace(searchFor, replacement);
     }
 
     // Vergleich zweier Strings auf numerische Weise, wobei an die Zahl noch eine Buchstabenfolge
@@ -1233,20 +1214,23 @@ public class EfaUtil {
 	 * @param fromDate  the starting TMJ date
 	 * @param untilDate  the ending TMJ date
 	 * 
-	 * @return the number of days between the two dates, including both start and end dates; returns a negative value if the end date is before the start date
+	 * @return the number of days between the two dates, including both start and end dates; 
+	 * return value is always non-negative, regardless of the order of the dates
 	 */
     public static int getDateDiff(TMJ fromDate, TMJ untilDate) {
-        GregorianCalendar von = new GregorianCalendar(fromDate.jahr, fromDate.monat - 1, fromDate.tag);
-        GregorianCalendar bis = new GregorianCalendar(untilDate.jahr, untilDate.monat - 1, untilDate.tag);
-        int tmp = Math.round((((float) bis.getTime().getTime() - (float) von.getTime().getTime()) / (float) 86400000) + 1);
-        if (tmp > 0) {
-            return tmp;
-        } else {
-            return -1 * tmp;
-        }
+        // plusMonths/plusDays roll out-of-range values over like the old lenient Calendar did,
+        // so a day of 0 from string2date() does not throw a DateTimeException
+        LocalDate von = LocalDate.of(fromDate.jahr, 1, 1).plusMonths(fromDate.monat - 1).plusDays(fromDate.tag - 1);
+        LocalDate bis = LocalDate.of(untilDate.jahr, 1, 1).plusMonths(untilDate.monat - 1).plusDays(untilDate.tag - 1);
+        // +1 because both the start and the end day are included
+        long tage = ChronoUnit.DAYS.between(von, bis) + 1;
+        // Absolute value keeps the previous behaviour: the result is never negative
+        return (int) Math.abs(tage);
     }
     // Differenz (Anzahl der Tage) zwischen zwei String-Datumsangaben berechnen (von und bis mitgerechnet)
 
+   
+    
     /**
 	 * Calculates the difference in days between two date strings, including both the start and end dates
 	 * 
@@ -1254,7 +1238,7 @@ public class EfaUtil {
 	 * @param dateEnd  the ending date string
 	 * 
 	 * @return the number of days between the two dates, including both start and end dates; 
-	 * returns a negative value if the end date is before the start date
+	 * return value is always non-negative, regardless of the order of the dates
 	 * 
 	 * */
     public static int getDateDiff(String dateStart, String dateEnd) {
@@ -1274,9 +1258,12 @@ public class EfaUtil {
 	 * returns a negative value if the second date is before the first date
 	 */
     public static int getRealDateDiff(TMJ d1, TMJ d2) {
-        GregorianCalendar c1 = new GregorianCalendar(d1.jahr, d1.monat - 1, d1.tag);
-        GregorianCalendar c2 = new GregorianCalendar(d2.jahr, d2.monat - 1, d2.tag);
-        return Math.round((((float) c2.getTime().getTime() - (float) c1.getTime().getTime()) / (float) 86400000));
+        // plusMonths/plusDays roll out-of-range values over like the lenient Calendar did,
+        // so invalid TMJ values from string2date() do not throw a DateTimeException
+        LocalDate von = LocalDate.of(d1.jahr, 1, 1).plusMonths(d1.monat - 1).plusDays(d1.tag - 1);
+        LocalDate bis = LocalDate.of(d2.jahr, 1, 1).plusMonths(d2.monat - 1).plusDays(d2.tag - 1);
+        // Signed result, start and end day are not counted, so no +1 here
+        return (int) ChronoUnit.DAYS.between(von, bis);
     }
 
     /** 
@@ -1320,10 +1307,11 @@ public class EfaUtil {
     public static boolean secondTimeIsAfterFirst(String dateStringFrom, String dateStringTo) {
         TMJ v = string2date(dateStringFrom, 1, 1, 1);
         TMJ b = string2date(dateStringTo, 1, 1, 1);
-        if (b.tag > v.tag) {
+
+        if (b.jahr > v.jahr) {
             return true;
         }
-        if (b.tag < v.tag) {
+        if (b.jahr < v.jahr) { //bugfix, vorher war hier "if (b.jahr > v.jahr) { return true; }"
             return false;
         }
         if (b.monat > v.monat) {
@@ -1332,10 +1320,10 @@ public class EfaUtil {
         if (b.monat < v.monat) {
             return false;
         }
-        if (b.jahr > v.jahr) {
+        if (b.tag > v.tag) {
             return true;
         }
-        if (b.jahr < v.jahr) { //bugfix, vorher war hier "if (b.jahr > v.jahr) { return true; }"
+        if (b.tag < v.tag) {
             return false;
         }
         return false;
@@ -1383,6 +1371,10 @@ public class EfaUtil {
 	 * @return the number of occurrences of the specified substring in the string
 	 * */
     public static int countCharInString(String s, String c) {
+        if (s == null || c == null || c.isEmpty()) {
+            // An empty needle matches at every index and would never shrink the input, so return early.
+            return 0;
+        }
         int n = 0;
         int pos;
         while ( (pos = s.indexOf(c)) >= 0) {
@@ -1407,16 +1399,13 @@ public class EfaUtil {
         if (basePath == null || fileName == null) {
             return null;
         }
-        String s = fileName;
-        try {
-            String olddir = System.getProperty("user.dir");
-            System.setProperty("user.dir", basePath);
-            File f = new File(fileName);
-            s = f.getAbsolutePath();
-            System.setProperty("user.dir", olddir);
-        } catch (SecurityException e) {
+        // Java caches the working directory at startup, so changing "user.dir" has no effect.
+        // Resolving relative names against basePath directly avoids that global side effect.
+        File f = new File(fileName);
+        if (!f.isAbsolute()) {
+            f = new File(basePath, fileName);
         }
-        return s;
+        return f.getAbsolutePath();
     }
 
     // Dateinamen "fileName" relativ zum Namen "efbName" machen, d.h. falls gleiches Verzeichnis, dieses weglassen
@@ -1433,7 +1422,8 @@ public class EfaUtil {
         String t;
         if ((t = EfaUtil.getPathOfFile(fileName)).length() > 0) {
             if (t.equals(EfaUtil.getPathOfFile(efbName))) {
-                return fileName.substring(t.length() + 1, fileName.length());
+                // getName() also works for root paths like "C:\a.txt", where a fixed offset cut off too much
+                return new File(fileName).getName();
             } else {
                 return fileName;
             }
@@ -1472,8 +1462,9 @@ public class EfaUtil {
         if (fileName == null) {
             return null;
         }
-        int l = getPathOfFile(fileName).length();
-        return (l >= fileName.length() ? "" : fileName.substring((l == 0 ? 0 : l + 1)));
+        // File.getName() handles root paths ("C:\a.txt", "/a.txt") correctly; the former
+        // offset calculation (path length + 1) cut off wrong characters for those
+        return new File(fileName).getName();
     }
 
     // Dateinamen ohne jegliche Pfadangaben erhalten
@@ -1574,7 +1565,7 @@ public class EfaUtil {
     }
 
     // Einen String in ein long umwandeln und bei Fehler "vorgabe" zurückliefern
-    public static long string2long(String s, int vorgabe) {
+    public static long string2long(String s, long vorgabe) {
         try {
             return Long.parseLong(s);
         } catch (Exception e) {
@@ -1584,25 +1575,28 @@ public class EfaUtil {
 
     // Methode zum kopieren einer Datei
     public static boolean copyFile(String quelle, String ziel) {
-        if ((new File(quelle)).equals(new File(ziel))) {
-            return false; // Quelle und Ziel sind dieselbe Datei!
+        try {
+            // Canonical paths resolve relative names, case and symlinks, so the same file is detected reliably.
+            // Comparing raw File objects missed these cases, and opening the target would then truncate the source.
+            if (new File(quelle).getCanonicalFile().equals(new File(ziel).getCanonicalFile())) {
+                return false; // Quelle und Ziel sind dieselbe Datei!
+            }
+        } catch (IOException e) {
+            return false; // Paths cannot be resolved, so the copy is not attempted
         }
-        final int BUFSIZE = 4096;
-        FileInputStream f1;
-        FileOutputStream f2;
+        // 16 KB buffer: fewer read/write system calls for larger files.
+        final int BUFSIZE = 4 * 4096;
         byte[] buf = new byte[BUFSIZE];
         int n;
         if (!canOpenFile(quelle)) {
             return false;
         }
-        try {
-            f1 = new FileInputStream(quelle);
-            f2 = new FileOutputStream(ziel);
+        // try-with-resources closes both streams on every path, including exceptions during write.
+        try (FileInputStream f1 = new FileInputStream(quelle);
+             FileOutputStream f2 = new FileOutputStream(ziel)) {
             while ((n = f1.read(buf, 0, BUFSIZE)) > 0) {
                 f2.write(buf, 0, n);
             }
-            f1.close();
-            f2.close();
         } catch (IOException e) {
             return false;
         }
@@ -1925,14 +1919,12 @@ public class EfaUtil {
      */
     public static long getMilliSecondsToFullMinute() {
         LocalDateTime start = LocalDateTime.now();
-        // Hour + 1, set Minute and Second to 00
+        // minute + 1, set seconds to 00
         LocalDateTime end = start.plusMinutes(1).truncatedTo(ChronoUnit.MINUTES);
 
         // Get Duration
-        Duration duration = Duration.between(start, end);
-        long millis = duration.toMillis();
-        return millis;
-    };    
+        return Duration.between(start, end).toMillis();
+    }
     
     public static String date2String(Date date) {
         return date2String(date, true);
@@ -2030,12 +2022,9 @@ public class EfaUtil {
     }
 
     public static String getColor(Color c) {
-        String s = "";
-        float[] rgb = c.getRGBColorComponents(null);
-        for (int i = 0; i < rgb.length; i++) {
-            s += EfaUtil.hexByte((int) (rgb[i] * 255));
-        }
-        return s;
+        // Color.getRed() and friends return exact integers, so no float round-trip is needed.
+        // The previous float-to-int cast truncated values like 169.99998 to 169.
+        return EfaUtil.hexByte(c.getRed()) + EfaUtil.hexByte(c.getGreen()) + EfaUtil.hexByte(c.getBlue());
     }
 
     public static void gc() {
@@ -2076,119 +2065,26 @@ public class EfaUtil {
     public static void foo() {
     }
 
-    // Entpacken eines Ziparchivs zipFile in einem Verzeichnis destDir
-    // Rückgabe: null, wenn erfolgreich; String != null mit Fehlermeldungen, sonst
-    @Deprecated
-    //new variant EfaZIPUtils
-    public static String unzipOld(String zipFile, String destDir) {
-        return unzipOld(zipFile, destDir, null, null);
-    }
-
-    @Deprecated
-    //new variant EfaZIPUtils
-    public static String unzipOld(String zipFile, String destDir,
-            String replaceFilePostfixSource, String replaceFilePostfixDest) {
-        if (!(new File(zipFile)).isFile()) {
-            return LogString.fileNotFound(zipFile, International.getString("ZIP-Archiv"));
-        }
-        if (!(new File(destDir)).isDirectory()) {
-            return LogString.directoryDoesNotExist(destDir, International.getString("Ziel-Verzeichnis"));
-        }
-
-        if (!destDir.endsWith(Daten.fileSep)) {
-            destDir += Daten.fileSep;
-        }
-        String result = null;
-
-        try {
-            ZipFile zip = new ZipFile(zipFile);
-            Enumeration files = zip.entries();
-            ZipEntry file = null;
-            if (files.hasMoreElements()) {//zip could be empty, so check for it.
-            	file = (ZipEntry) files.nextElement();
-            }
-            while (file != null) {
-                String filename = file.getName();
-                if (file.isDirectory()) {
-                    // Verzeichnis
-                    if (!(new File(destDir + filename)).isDirectory()) {
-                        if (!(new File(destDir + filename)).mkdirs()) {
-                            result = (result == null ? "" : result + "\n")
-                                    + LogString.operationFailed(International.getString("Entpacken"),
-                                        LogString.directoryCreationFailed(destDir + filename, International.getString("Verzeichnis")) + "\n"
-                                        + LogString.operationAborted(International.getString("Entpacken")));
-                        }
-                    }
-                } else {
-                    // normale Datei
-                    try {
-                        // enthälter Dateiname einen Verzeichnisnamen eines Verzeichnisses, das möglicherweise noch nicht existiert?
-                        String dir = null;
-                        if (filename.lastIndexOf("/") >= 0) {
-                            dir = filename.substring(0, filename.lastIndexOf("/"));
-                        }
-                        if (dir == null && filename.lastIndexOf("\\") >= 0) {
-                            dir = filename.substring(0, filename.lastIndexOf("\\"));
-                        }
-                        if (dir != null && !(new File(destDir + dir)).isDirectory()) {
-                            if (!(new File(destDir + dir)).mkdirs()) {
-                            result = (result == null ? "" : result + "\n")
-                                    + LogString.operationFailed(International.getString("Entpacken"),
-                                        LogString.directoryCreationFailed(destDir + dir, International.getString("Verzeichnis")) + "\n"
-                                        + LogString.operationAborted(International.getString("Entpacken")));
-                            }
-                        }
-
-                        // check whether we should extract the file under a different name
-                        if (replaceFilePostfixSource != null && filename.endsWith(replaceFilePostfixSource) &&
-                            replaceFilePostfixDest != null) {
-                            int pos = filename.lastIndexOf(replaceFilePostfixSource);
-                            filename = filename.substring(0, pos) + replaceFilePostfixDest;
-                        }
-
-                        // jetzt die Datei entpacken
-                        BufferedInputStream stream = new BufferedInputStream(zip.getInputStream(file));
-                        BufferedOutputStream f = new BufferedOutputStream(new FileOutputStream(destDir + filename));
-                        byte[] buf = new byte[ZIP_BUFFER];
-                        int read;
-                        while ((read = stream.read(buf, 0, ZIP_BUFFER)) != -1) {
-                            f.write(buf, 0, read);
-                        }
-                        f.close();
-                        stream.close();
-                    } catch (Exception e) {
-                        result = (result == null ? "" : result + "\n")
-                                + LogString.operationFailed(International.getString("Entpacken"),
-                                    LogString.fileExtractFailed(filename,
-                                        International.getString("Datei"), e.toString()));
-                    }
-                }
-                file = (files.hasMoreElements() ? (ZipEntry) files.nextElement() : null);
-            }
-        } catch (Exception ee) {
-            result = (result == null ? "" : result + "\n") +
-                    LogString.operationFailed(International.getString("Entpacken"), ee.toString())
-                    + "\n" +
-                    LogString.operationAborted(International.getString("Entpacken"));
-        }
-        return result;
-    }
 
     /* This method is only used by DRV.DatensicherungFrame.
      * efaBackup uses a different technology. so this method remains unchanged, although it has some flaws.
      */
     public static String createZipArchive(Vector sourceDirs, Vector inclSubdirs, String zipFile) {
-    	ZipOutputStream out=null;
+        ZipOutputStream out = null;
         String warnings = "";
-    	try {
+        String error = null;
+        // Work on a copy: subdirectories are queued below, and the caller's list must stay unchanged
+        Vector queue = new Vector(sourceDirs);
+        try {
             BufferedInputStream origin = null;
             FileOutputStream dest = new FileOutputStream(zipFile);
             out = new ZipOutputStream(new BufferedOutputStream(dest));
             Hashtable <String,String>processedDirectories = new Hashtable<String,String>();
             byte data[] = new byte[ZIP_BUFFER];
-            for (int j = 0; j < sourceDirs.size(); j++) {
+            // Index-based loop is intentional: the queue grows during iteration, which a for-each loop would reject
+            for (int j = 0; j < queue.size(); j++) {
                 // get a list of files from current directory
-                String dir = (String) sourceDirs.get(j);
+                String dir = (String) queue.get(j);
                 if (!dir.endsWith(Daten.fileSep)) {
                     dir += Daten.fileSep;
                 }
@@ -2198,12 +2094,11 @@ public class EfaUtil {
                 processedDirectories.put(dir, "foobar");
                 File f = new File(dir);
                 String files[] = f.list();
-                if (files==null) {
-                	//files can be null if there is no access to the directory.
-                	//we just add a warning that the files of the dir could not be stored
-                	//and continue to the next sourceDir.
-                	warnings += dir + "\\*.*\n";
-                	continue;
+                if (files == null) {
+                    // files can be null if there is no access to the directory.
+                    // dir already ends with the separator, so no extra separator is added here.
+                    warnings += dir + "*.*\n";
+                    continue;
                 }
 
                 // relative directory (for storing file in zipfile)
@@ -2220,46 +2115,53 @@ public class EfaUtil {
                 if (!Daten.fileSep.equals("/")) {
                     reldir = EfaUtil.replace(reldir, Daten.fileSep, "/", true); // Bugfix: in <=160 konnten die unter Windows erstellten ZIP-Archive unter Linux nicht richtig gelesen werden
                 }
-                if (files!=null) {
-	                for (int i = 0; i < files.length; i++) {
-	                    if ((new File(dir + files[i])).isDirectory()) {
-	                        if (j >= inclSubdirs.size() || // j >= inclSubdirs.size() == true, wenn das Verzeichnis zuvor durch folgende Zeile dynamisch hinzugefügt wurde
-	                                ((Boolean) inclSubdirs.get(j)).booleanValue()) {
-	                            sourceDirs.add(dir + files[i]);
-	                        }
-	                    } else {
-	                        try {
-	                            FileInputStream fi = new FileInputStream(dir + files[i]);
-	                            origin = new BufferedInputStream(fi, ZIP_BUFFER);
-	                            ZipEntry entry = new ZipEntry(reldir + files[i]);
-	                            out.putNextEntry(entry);
-	                            int count;
-	                            while ((count = origin.read(data, 0, ZIP_BUFFER)) != -1) {
-	                                out.write(data, 0, count);
-	                            }
-	                        } catch (Exception se) {
-	                            warnings += dir + files[i] + "\n";
-	                        }
-	                        if (origin!=null) { origin.close(); }
-	                    }
-	                }
+                for (int i = 0; i < files.length; i++) {
+                    if ((new File(dir + files[i])).isDirectory()) {
+                        if (j >= inclSubdirs.size() || // j >= inclSubdirs.size() == true, wenn das Verzeichnis zuvor durch folgende Zeile dynamisch hinzugefügt wurde
+                                ((Boolean) inclSubdirs.get(j)).booleanValue()) {
+                            queue.add(dir + files[i]);
+                        }
+                    } else {
+                        try {
+                            FileInputStream fi = new FileInputStream(dir + files[i]);
+                            origin = new BufferedInputStream(fi, ZIP_BUFFER);
+                            ZipEntry entry = new ZipEntry(reldir + files[i]);
+                            out.putNextEntry(entry);
+                            int count;
+                            while ((count = origin.read(data, 0, ZIP_BUFFER)) != -1) {
+                                out.write(data, 0, count);
+                            }
+                        } catch (Exception se) {
+                            warnings += dir + files[i] + "\n";
+                        }
+                        if (origin != null) { origin.close(); }
+                    }
                 }
             }
 
         } catch (Exception e) {
-            return e.toString();
+            // Keep the exception text; it must not be replaced by the warning list below
+            error = e.toString();
         } finally {
-            if (out!=null) { 
-            	try {
-            		out.close(); 
-            	} catch (Exception ee) {
-            		Logger.log(ee);
-            	}
+            if (out != null) {
+                try {
+                    out.close();
+                } catch (Exception ee) {
+                    Logger.log(ee);
+                }
             }
-            if (warnings.length() > 0) {
-                return International.getString("Folgende Dateien konnten nicht gesichert werden:") +
-                        " " + warnings + "\n";
-            }
+        }
+        if (error != null) {
+            if (warnings.length() == 0) {
+            	return error;
+            } else {
+				return error + "\n" + International.getString("Folgende Dateien konnten nicht gesichert werden:") +
+						" " + warnings + "\n";
+			}
+        }
+        if (warnings.length() > 0) {
+            return International.getString("Folgende Dateien konnten nicht gesichert werden:") +
+                    " " + warnings + "\n";
         }
         return null; // erfolgreich
     }
@@ -2276,9 +2178,9 @@ public class EfaUtil {
             if (!(new File(dstDir)).isDirectory()) {
                 return null;
             }
-            String newname = dstDir
-                    + getNameOfFile(fname)
-                    + getCurrentTimeStampYYYYMMDD_HHMMSS();
+            // File(parent, child) inserts the platform separator, so a dstDir without trailing separator
+            // cannot place the backup in the parent directory
+            String newname = new File(dstDir, getNameOfFile(fname) + getCurrentTimeStampYYYYMMDD_HHMMSS()).getPath();
             if (!copyFile(fname, newname)) {
                 return null;
             }
@@ -2480,7 +2382,8 @@ public class EfaUtil {
         try {
             Thread.sleep(ms);
         } catch (InterruptedException e) {
-            foo();
+            // Intentionally ignored: sleep() is only used for short pauses where the caller
+            // always continues, so an interrupt must not abort the surrounding logic.
         }
     }
 
@@ -2580,14 +2483,36 @@ public class EfaUtil {
         return parser;
     }
 
+    /**
+     * Executes a command given as one configured string, e.g. "script.sh arg1 arg2".
+     * The string is split at whitespace, as Runtime.exec(String) did, so existing configurations keep working.
+     */
     public static boolean execCmd(String cmd) {
         try {
-            Process p = Runtime.getRuntime().exec(cmd);
-            p.waitFor();
+            return execCmd(cmd.trim().split("\\s+"));
         } catch (Exception e) {
             return false;
         }
-        return true;
+    }
+
+    /**
+     * Executes a command with separate program and argument entries, so paths with spaces stay intact.
+     * @return true only if the process exited with code 0
+     */
+    public static boolean execCmd(String... cmdAndArgs) {
+        try {
+            // Merging stderr into stdout leaves one stream to drain, so the child can never block on a full pipe
+            Process p = new ProcessBuilder(cmdAndArgs).redirectErrorStream(true).start();
+            try (BufferedReader r = new BufferedReader(new InputStreamReader(p.getInputStream()))) {
+                while (r.readLine() != null) {
+                    // Output is discarded; reading it is what lets the child finish
+                }
+            }
+            // A non-zero exit code means the command failed; reporting success would hide that
+            return p.waitFor() == 0;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     public static String correctUrl(String url) {
@@ -2630,16 +2555,19 @@ public class EfaUtil {
             boolean urlNotation, boolean forceOverwrite, boolean useAbsolutePath) {
         String fname = dir + (dir.endsWith(Daten.fileSep) ? "" : Daten.fileSep) + file;
         if (forceOverwrite || !EfaUtil.canOpenFile(fname)) {
-            try {
-                InputStream in = EfaUtil.class.getResourceAsStream(Daten.FILEPATH + file);
-                FileOutputStream out = new FileOutputStream(new File(fname));
-                byte[] data = new byte[8192];
-                int read;
-                while ( (read = in.read(data)) > 0) {
-                    out.write(data, 0, read);
+            try (InputStream in = EfaUtil.class.getResourceAsStream(Daten.FILEPATH + file)) {
+                if (in == null) {
+                    // Missing resource: do not create an empty target file.
+                    Logger.log(Logger.ERROR, International.getString("Nicht gefunden") + ": " + Daten.FILEPATH + file);
+                } else {
+                    try (FileOutputStream out = new FileOutputStream(new File(fname))) {
+                        byte[] data = new byte[8192];
+                        int read;
+                        while ((read = in.read(data)) > 0) {
+                            out.write(data, 0, read);
+                        }
+                    }
                 }
-                in.close();
-                out.close();
             } catch (Exception e) {
                 Logger.logdebug(e);
             }
@@ -2667,14 +2595,14 @@ public class EfaUtil {
 
     public static String readFile(String filename, String encoding) {
         StringBuilder txt = new StringBuilder();
-        try {
-            BufferedReader f = new BufferedReader(new InputStreamReader(new FileInputStream(filename), encoding));
+        // try-with-resources closes the reader even if readLine() throws; the old code leaked the handle.
+        try (BufferedReader f = new BufferedReader(
+                new InputStreamReader(new FileInputStream(filename), encoding))) {
             String s;
             while ( (s = f.readLine()) != null) {
-                txt.append(s + "\n");
+                txt.append(s).append("\n");
             }
-            f.close();
-        } catch(Exception e) {
+        } catch (Exception e) {
             Logger.logdebug(e);
         }
         return txt.toString();
@@ -2693,17 +2621,25 @@ public class EfaUtil {
     }
     
     public static boolean isValidEmail(String email) {
+        // Without an '@' the input cannot be an address; without this check "foo.bar" would pass.
+        if (email == null || email.indexOf('@') < 0) {
+            return false;
+        }
         try {
-            InternetAddress emailAddr = new InternetAddress(email);
+            // Strict parsing rejects display-name forms like "Name <a@b.de>" as plain addresses.
+            InternetAddress emailAddr = new InternetAddress(email.trim(), true);
             emailAddr.validate();
-            String domain = email.substring(email.indexOf("@")+1);
-            if (domain.indexOf(".") < 0) {
+            String address = emailAddr.getAddress();
+            // The parsed address must equal the input; otherwise the input contained extra parts.
+            if (!address.equals(email.trim())) {
                 return false;
             }
-            return true;
+            String domain = address.substring(address.indexOf('@') + 1);
+            return domain.indexOf('.') >= 0;
         } catch (Exception ex) {
+            // Parsing errors (AddressException) mean the address is invalid.
             return false;
-        }        
+        }
     }
     
     public static String transformNameParts(String s) {
@@ -2806,7 +2742,7 @@ public class EfaUtil {
 	public static Vector <String>makeFontFamilyVector (boolean showAllFonts, String DEFAULT_FONT_NAME) {
         GraphicsEnvironment graphicsEnvironment = GraphicsEnvironment.getLocalGraphicsEnvironment();
         Font[] allFonts = graphicsEnvironment.getAllFonts();
-        String guiFontRegexp="arial.*|dialog|roboto.*|tahoma.*|trebuchet.*|.*inter.*|.*sansserif|segoe.ui.*|verdana.*|cantarell.*|dejavu.*|liberation.*|.*piboto.*|noto.sans|noto.sans.display.*|quicksand.*";        
+        String guiFontRegexp="arial.*|dialog|roboto.*|tahoma.*|trebuchet.*|.*inter.*|.*sansserif|segoe.ui.*|verdana.*|cantarell.*|dejavu.*|liberation.*|.*piboto.*|noto.sans|noto.sans.display.*|quicksand.*|.*fira.sans.*|.*source.sans.pro.*|.*nimbus.sans.*|.*helvetica.*|.*lucida.grande.*|.*lato.*|.*opensans.*|.*arimo.*";        
         Vector <String>fontFamilies = new Vector<String>();
         
         for (Font font : allFonts) {
@@ -3011,11 +2947,22 @@ public class EfaUtil {
 	}
 
     
+    /**
+     * Converts a LocalDate to a TMJ object, the date type used by the date-difference methods.
+     */
+    public static TMJ toTmj(LocalDate d) {
+        // TMJ takes day, month, year in this order
+        return new TMJ(d.getDayOfMonth(), d.getMonthValue(), d.getYear());
+    }
+
     public static void main(String args[]) {
         String text = "abc & def";
         System.out.println(text + " -> EfaUtil.escapeXml() = " + EfaUtil.escapeXml(text));
-        System.out.println(replaceListByList("xÄxÖxÜxäxöxüxßx","äöüÄÖÜß","aouAOUs"));
         System.out.println("test@domain: " + isValidEmail("test@domain"));
         System.out.println("test@domain.com: " + isValidEmail("test@domain.com"));
     }
+
+
+
 }
+
