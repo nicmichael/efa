@@ -39,6 +39,7 @@ public class Plugins {
     public static final String PLUGIN_FLATLAF = "flatlaf";
     public static final String PLUGIN_FLATLAF36 = "flatlaf36";
     public static final String PLUGIN_FLATLAF372 = "flatlaf372";
+    public static final String PLUGIN_FLATLAF38 = "flatlaf38";
     public static final String PLUGIN_JSONORG = "org.json";
 
     private Hashtable<String,PluginInfo> pluginInfos;
@@ -159,7 +160,20 @@ public class Plugins {
                	EfaUtil.foo();
                }
           	return Daten.flatLafInitializationOK;
-          }    
+          }   
+        if (pluginName.equals(PLUGIN_FLATLAF38)) {
+         	 try {
+              	String version = com.formdev.flatlaf.FlatLaf.class.getPackage().getImplementationVersion();
+                 return (version != null && version.startsWith("3.8"));
+              } catch (NoClassDefFoundError e) {
+                  return false;
+              } catch (Exception e) {
+              	// we just catch the exception instead of logging it.
+              	// there can be no successful upload with the ftp client with the parameters given.
+              	EfaUtil.foo();
+              }
+         	return Daten.flatLafInitializationOK;
+         }  
         
         if (pluginName.equals(PLUGIN_JSONORG)) {
             try {
