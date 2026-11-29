@@ -62,16 +62,13 @@ CP=$CP:program/plugins/commons-io.jar
 CP=$CP:program/plugins/commons-logging.jar
 CP=$CP:program/plugins/fop.jar
 CP=$CP:program/plugins/xmlgraphics-commons.jar
+CP=$CP:program/plugins/commons-codec.jar
 
 # EFA Flat Laf
-CP=$CP:program/plugins/flatlaf-3.7.2.jar
+CP=$CP:program/plugins/flatlaf-3.8.jar
 
 # JSON
 CP=$CP:program/plugins/json-20250517.jar
-
-# Weather Plugin
-CP=$CP:program/plugins/commons-codec.jar
-CP=$CP:program/plugins/signpost-core.jar
 
 # ##########################################
 # JVM Settings                             #
