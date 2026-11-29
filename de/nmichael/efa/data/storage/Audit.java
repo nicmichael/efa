@@ -369,6 +369,15 @@ public class Audit extends Thread {
             k = it.getFirst();
             while (k != null) {
                 BoatStatusRecord status = (BoatStatusRecord) boatStatus.data().get(k);
+                
+                if (status == null) {
+					auditError(Logger.MSG_DATA_AUDIT_INVALIDREC,
+							"Boat Status Record is invalid.");
+					boatErr++;
+					k = it.getNext();
+					continue;
+				}
+                
                 if (status != null && !status.getUnknownBoat()) {
                     DataRecord[] boat = boats.data().getValidAny(BoatRecord.getKey(status.getBoatId(), 0));
                     if (boat == null || boat.length == 0) {
@@ -1512,7 +1521,7 @@ public class Audit extends Thread {
                     Logger.MSG_DATA_AUDIT,
                     "Project Audit completed with " + errors + " Errors, " + warnings + " Warnings and "
                     + infos + " Infos.", false);
-            if (errors > 0 || warnings > 0 && auditMessages != null) {
+            if ((errors > 0 || warnings > 0) && auditMessages != null) {
                 addMessageToBuffer(s);
                 Messages messages = (Daten.project != null ? Daten.project.getMessages(false) : null);
                 if (messages != null && messages.isOpen()) {

@@ -53,6 +53,9 @@ public class HTMLWidget extends Widget implements IWidget, IItemFactory {
 	private static final String PARAM_HTML_PAGELIST = "MultiHtmlPageList";
 	private static final int HTMLWIDGET_GRIDWIDTH = 6;
 	private static final int SMALL_FIELDWIDTH = 110;
+	// Single source of truth for the default width, so the GUI default and the
+	// fallback in getWidth() cannot drift apart again.
+	private static final int DEFAULT_WIDTH = 200;
 	
 	private ItemTypeItemList htmlPageList;
 
@@ -291,7 +294,7 @@ public class HTMLWidget extends Widget implements IWidget, IItemFactory {
             items[i].setPadding(0, 0, 20, 0);
             items[i++].setFieldGrid(HTMLWIDGET_GRIDWIDTH-2, -1, GridBagConstraints.HORIZONTAL);
             
-            items[i] = new ItemTypeInteger(PARAM_WIDTH, 200, 1, Integer.MAX_VALUE, false,
+            items[i] = new ItemTypeInteger(PARAM_WIDTH, DEFAULT_WIDTH, 1, Integer.MAX_VALUE, false,
                     IItemType.TYPE_PUBLIC, "", International.getString("Breite"));
             items[i].setFieldSize(SMALL_FIELDWIDTH, -1);
             items[i].setFieldGrid(-1, -1, GridBagConstraints.HORIZONTAL);
