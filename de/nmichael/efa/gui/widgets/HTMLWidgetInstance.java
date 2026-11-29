@@ -22,11 +22,10 @@ import javax.swing.JEditorPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.SwingUtilities;
-import javax.swing.text.Document;
 import javax.swing.text.html.HTMLDocument;
 import javax.swing.text.html.HTMLEditorKit;
 
-import de.nmichael.efa.Daten;
+
 import de.nmichael.efa.data.LogbookRecord;
 import de.nmichael.efa.gui.EfaGuiUtils;
 import de.nmichael.efa.gui.util.RoundedBorder;
@@ -40,7 +39,14 @@ public class HTMLWidgetInstance extends WidgetInstance implements IWidgetInstanc
 
 	//private static String TEXT_PLAIN = "text/plain";
 	private static String TEXT_HTML = "text/html";
-	
+
+	// Compiled once: Pattern is immutable and thread-safe, compiling per update wastes CPU.
+	private static final java.util.regex.Pattern META_CHARSET_1 = java.util.regex.Pattern.compile(
+			"(?i)<meta\\s+[^>]*charset\\s*=\\s*['\\\"]?\\s*([a-zA-Z0-9_\\-:.]+)\\s*['\\\"]?[^>]*>");
+	private static final java.util.regex.Pattern META_CHARSET_2 = java.util.regex.Pattern.compile(
+			"(?i)<meta\\s+[^>]*http-equiv\\s*=\\s*['\\\"]?content-type['\\\"]?[^>]*content\\s*=\\s*['\\\"][^'\\\"]*charset\\s*=\\s*([a-zA-Z0-9_\\-:.]+)[^'\\\"]*['\\\"][^>]*>");
+
+	// Pattern objects are immutable, so they are compiled once and shared.
     private JScrollPane scrollPane = new JScrollPane();
     private JEditorPane htmlPane;
     private HTMLUpdater htmlUpdater;
@@ -65,6 +71,22 @@ public class HTMLWidgetInstance extends WidgetInstance implements IWidgetInstanc
     
 	@Override
 	 public void construct() {
+        // Build the Swing component tree only once: a second call would otherwise
+        // add another htmlPane to the viewport and another panel to the layout.
+        if (roundPanel == null) {
+            buildComponents();
+        }
+        // The updater may have been stopped by stop(); setPage() re-creates its scheduler if needed.
+        if (htmlUpdater == null) {
+            htmlUpdater = new HTMLUpdater();
+        }
+        htmlUpdater.setUseHttpCaching(this.useHttpCaching);
+        // Restart the scheduled updates with the current URL and interval.
+        htmlUpdater.setPage(url, updateInterval);
+        scrollPane.revalidate();
+    }
+
+    private void buildComponents() {
 
         htmlPane = new JEditorPane() {
             public void paint(Graphics g) {
@@ -86,8 +108,6 @@ public class HTMLWidgetInstance extends WidgetInstance implements IWidgetInstanc
         if (colorsActive) {
         	htmlPane.setBackground(backgroundColor);
         	htmlPane.setForeground(foregroundColor);
-            HTMLDocument doc = (HTMLDocument) htmlPane.getDocument();
-            doc.getStyleSheet().addRule("body { background-color: transparent; }");
             scrollPane.getViewport().setOpaque(false);
         }
         
@@ -109,15 +129,6 @@ public class HTMLWidgetInstance extends WidgetInstance implements IWidgetInstanc
         scrollPane.getViewport().add(htmlPane, null);
         scrollPane.getHorizontalScrollBar().setBackground(backgroundColor);
         scrollPane.getVerticalScrollBar().setBackground(backgroundColor);
-
-        if (htmlUpdater == null) {
-            htmlUpdater = new HTMLUpdater();
-        }
-        htmlUpdater.setUseHttpCaching(this.useHttpCaching);
-        // set the page to load and the update interval. 
-        // this will also start the scheduled updates (which use a timer instead of a thread)
-        htmlUpdater.setPage(url, updateInterval);
-        scrollPane.revalidate();
     }
 
 	private void addGeneralPopupAction() {
@@ -278,11 +289,17 @@ public class HTMLWidgetInstance extends WidgetInstance implements IWidgetInstanc
 
 	private class HTMLUpdater {
 
-		private final java.util.concurrent.ScheduledExecutorService scheduler = java.util.concurrent.Executors.newSingleThreadScheduledExecutor(r -> {
+		private java.util.concurrent.ScheduledExecutorService scheduler = createScheduler();
+
+        // Not final: a shut-down executor rejects all tasks, so it is recreated in getScheduler()
+        private java.util.concurrent.ScheduledExecutorService createScheduler() {
+            return java.util.concurrent.Executors.newSingleThreadScheduledExecutor(r -> {
 	            Thread t = new Thread(r, "HTMLWidget.HtmlUpdater");
 	            t.setDaemon(true);
 	            return t;
 	        });
+
+        }
 
         private volatile String url = null;
         private volatile int updateIntervalInSeconds = 24*3600;
@@ -291,12 +308,20 @@ public class HTMLWidgetInstance extends WidgetInstance implements IWidgetInstanc
         private volatile boolean useHttpCaching = true;
 
 
+        // Returns a usable executor. stopHTML() shuts the old one down, so a restart needs a new one.
+        private synchronized java.util.concurrent.ScheduledExecutorService getScheduler() {
+            if (scheduler == null || scheduler.isShutdown()) {
+                scheduler = createScheduler();
+            }
+            return scheduler;
+        }
+
         private void schedule() {
             if (future != null) {
                 future.cancel(false);
             }
             int interval = (updateIntervalInSeconds <= 0 ? 24*3600 : updateIntervalInSeconds);
-            future = scheduler.scheduleAtFixedRate(this::updateOnceSafe, 0, interval, java.util.concurrent.TimeUnit.SECONDS);
+            future = getScheduler().scheduleAtFixedRate(this::updateOnceSafe, 0, interval, java.util.concurrent.TimeUnit.SECONDS);
         }
 
         private void updateOnceSafe() {
@@ -343,12 +368,9 @@ public class HTMLWidgetInstance extends WidgetInstance implements IWidgetInstanc
                         if (res.isOk() && res.body != null) {
                             String charset = (res.charset != null ? res.charset : "UTF-8");
                             java.io.Reader reader = new java.io.InputStreamReader(new java.io.ByteArrayInputStream(res.body), charset);
-                            HTMLEditorKit kit = new HTMLEditorKit();
-                            final HTMLDocument doc = (HTMLDocument) kit.createDefaultDocument();
-                            doc.putProperty("IgnoreCharsetDirective", Boolean.TRUE);
-                            doc.setBase(res.baseUrl);
+                            final HTMLDocument doc;
                             try {
-                                kit.read(reader, doc, 0);
+                                doc = parseHtml(reader, res.baseUrl);
                             } finally {
                                 try { reader.close(); } catch (Exception ignore) {}
                             }
@@ -369,18 +391,38 @@ public class HTMLWidgetInstance extends WidgetInstance implements IWidgetInstanc
                         SwingUtilities.invokeLater(() -> htmlPane.setText(International.getString("FEHLER") + ": " + uoe.getMessage()));
                     }
                 } else {
-                    // No ETag-based caching: let JEditorPane handle the HTTP URL directly
+                    // Fetch without ETag caching, but on the scheduler thread with timeouts.
+                    // JEditorPane.setPage() would block the EDT and has no timeout.
+                    java.net.URLConnection conn = urlObj.openConnection();
+                    conn.setConnectTimeout(10000);
+                    conn.setReadTimeout(15000);
+                    conn.setUseCaches(false);
+
+                    // Read the whole body first: charset sniffing needs a prefix and
+                    // the parser needs a second pass, and both work best on memory.
+                    // An HTTP error status makes getInputStream() throw, which is handled below.
+                    byte[] body;
+                    try (java.io.InputStream is = conn.getInputStream()) {
+                        body = readAllBytes(is);
+                    }
+
+                    // Same charset detection as for local files (BOM, meta tag, UTF-8 check).
+                    final int sniffLimit = 64 * 1024;
+                    java.nio.charset.Charset cs;
+                    try (java.io.BufferedInputStream sniff =
+                            new java.io.BufferedInputStream(new java.io.ByteArrayInputStream(body))) {
+                        cs = detectCharsetFromStreamPrefix(sniff, sniffLimit, java.nio.charset.StandardCharsets.UTF_8);
+                    }
+
+                    // Parse off the EDT; only the finished document is handed to the Swing thread.
+                    final HTMLDocument doc;
+                    try (java.io.Reader reader = new java.io.InputStreamReader(
+                            new java.io.ByteArrayInputStream(body), cs)) {
+                        doc = parseHtml(reader, urlObj);
+                    }
                     SwingUtilities.invokeLater(() -> {
-                        try {
-                            // Clear the document URL to force a fresh load on setPage(url)
-                        	Document doc = htmlPane.getDocument();
-                            doc.putProperty(Document.StreamDescriptionProperty, null);     
-                            // Now set the page, which will (re)fetch the content
-                            htmlPane.setPage(urlObj);
-                        } catch (IOException ee) {
-                            htmlPane.setText(International.getString("FEHLER") + ": "
-                                    + International.getMessage("Kann Adresse '{url}' nicht öffnen: {message}", urlToLoad, ee.toString()));
-                        }
+                        htmlPane.setDocument(doc);
+                        htmlPane.setCaretPosition(0);
                     });
                 }
             } catch (Exception ee) {
@@ -391,11 +433,43 @@ public class HTMLWidgetInstance extends WidgetInstance implements IWidgetInstanc
             }
         }
 
+        // Parses HTML into a new document. Every update gets its own kit, so no state is shared
+        // between the scheduler thread and a possibly still running old one after stop()/construct().
+        // The body rule must be applied to each new document: setDocument() replaces the document,
+        // so a rule added only to the initial one would be lost after the first update.
+        private HTMLDocument parseHtml(java.io.Reader reader, java.net.URL base)
+                throws java.io.IOException, javax.swing.text.BadLocationException {
+            HTMLEditorKit kit = new HTMLEditorKit();
+            HTMLDocument doc = (HTMLDocument) kit.createDefaultDocument();
+            doc.putProperty("IgnoreCharsetDirective", Boolean.TRUE);
+            doc.setBase(base);
+            if (colorsActive) {
+                doc.getStyleSheet().addRule("body { background-color: transparent; }");
+            }
+            kit.read(reader, doc, 0);
+            return doc;
+        }
+
+        // Reads a stream completely into memory. Used for HTTP bodies, which are small enough
+        // for a single parse and avoid holding the connection open during parsing.
+        private byte[] readAllBytes(java.io.InputStream in) throws java.io.IOException {
+            java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream(8192);
+            byte[] buf = new byte[8192];
+            int r;
+            while ((r = in.read(buf)) != -1) {
+                baos.write(buf, 0, r);
+            }
+            return baos.toByteArray();
+        }
+
         private void loadHtmlFromFileUrlAlwaysFresh(final java.net.URL fileUrl, final String urlToLoad) {
             java.io.BufferedInputStream in = null;
             java.io.Reader reader = null;
             try {
-                java.nio.file.Path path = java.nio.file.Paths.get(fileUrl.toURI());
+                // The four-argument URI constructor percent-encodes spaces and '%' for us,
+                // so file names containing them can still be converted to a Path.
+                java.nio.file.Path path = java.nio.file.Paths.get(
+                        new java.net.URI("file", null, fileUrl.getPath(), null));
 
                 // Stream-based loading: no full byte[] in memory (works for very large files).
                 in = new java.io.BufferedInputStream(java.nio.file.Files.newInputStream(path), 64 * 1024);
@@ -410,12 +484,7 @@ public class HTMLWidgetInstance extends WidgetInstance implements IWidgetInstanc
 
                 reader = new java.io.InputStreamReader(in, cs);
 
-                HTMLEditorKit kit = new HTMLEditorKit();
-                final HTMLDocument doc = (HTMLDocument) kit.createDefaultDocument();
-                doc.putProperty("IgnoreCharsetDirective", Boolean.TRUE);
-                doc.setBase(fileUrl);
-
-                kit.read(reader, doc, 0);
+                final HTMLDocument doc = parseHtml(reader, fileUrl);
 
                 SwingUtilities.invokeLater(() -> {
                     try {
@@ -481,9 +550,7 @@ public class HTMLWidgetInstance extends WidgetInstance implements IWidgetInstanc
             // 2) HTML meta sniff from prefix only
             String head = new String(prefix, 0, len, java.nio.charset.StandardCharsets.ISO_8859_1);
 
-            java.util.regex.Pattern p1 = java.util.regex.Pattern.compile(
-                    "(?i)<meta\\s+[^>]*charset\\s*=\\s*['\\\"]?\\s*([a-zA-Z0-9_\\-:.]+)\\s*['\\\"]?[^>]*>");
-            java.util.regex.Matcher m1 = p1.matcher(head);
+            java.util.regex.Matcher m1 = META_CHARSET_1.matcher(head);
             if (m1.find()) {
                 String csName = m1.group(1).trim();
                 try {
@@ -493,9 +560,7 @@ public class HTMLWidgetInstance extends WidgetInstance implements IWidgetInstanc
                 } catch (Exception ignore) {}
             }
 
-            java.util.regex.Pattern p2 = java.util.regex.Pattern.compile(
-                    "(?i)<meta\\s+[^>]*http-equiv\\s*=\\s*['\\\"]?content-type['\\\"]?[^>]*content\\s*=\\s*['\\\"][^'\\\"]*charset\\s*=\\s*([a-zA-Z0-9_\\-:.]+)[^'\\\"]*['\\\"][^>]*>");
-            java.util.regex.Matcher m2 = p2.matcher(head);
+            java.util.regex.Matcher m2 = META_CHARSET_2.matcher(head);
             if (m2.find()) {
                 String csName = m2.group(1).trim();
                 try {
@@ -506,33 +571,31 @@ public class HTMLWidgetInstance extends WidgetInstance implements IWidgetInstanc
             }
 
 
-            // 3) UTF-8 validity check (ohne BOM)
+            // 3) UTF-16 without BOM heuristic (many 0x00 in even/odd positions).
+            // This must run BEFORE the UTF-8 check: NUL bytes are valid UTF-8,
+            // so ASCII-heavy UTF-16 would otherwise be misdetected as UTF-8.
+            if (looksLikeUtf16WithoutBom(prefix, len)) {
+                return guessUtf16Endian(prefix, len);
+            }
+
+            // 4) UTF-8 validity check (ohne BOM)
             java.nio.charset.CharsetDecoder utf8 = java.nio.charset.StandardCharsets.UTF_8
                     .newDecoder()
                     .onMalformedInput(java.nio.charset.CodingErrorAction.REPORT)
                     .onUnmappableCharacter(java.nio.charset.CodingErrorAction.REPORT);
-            try {
-                utf8.decode(java.nio.ByteBuffer.wrap(prefix, 0, len));
+            // endOfInput=false: the prefix may end in the middle of a multi-byte sequence
+            // (cut at the sniff boundary), which must not be treated as invalid UTF-8.
+            java.nio.ByteBuffer inBuf = java.nio.ByteBuffer.wrap(prefix, 0, len);
+            // UTF-8 never decodes to more chars than input bytes, so this buffer cannot overflow
+            java.nio.CharBuffer outBuf = java.nio.CharBuffer.allocate(len);
+            java.nio.charset.CoderResult result = utf8.decode(inBuf, outBuf, false);
+            if (!result.isError()) {
                 return java.nio.charset.StandardCharsets.UTF_8;
-            } catch (java.nio.charset.CharacterCodingException ignore) {
-                // not valid UTF-8
             }
 
-            // 4 UTF-)16 without BOM heuristic (many 0x00 in even/odd positions)
-            if (looksLikeUtf16WithoutBom(prefix,len)) {
-                return guessUtf16Endian(prefix,len);
-            }
-
-            // last) pragmatic fallback
-            try {
-                if (Daten.isOsWindows()) {
-                    return java.nio.charset.Charset.forName("windows-1252");
-                } else {
-                    return java.nio.charset.StandardCharsets.ISO_8859_1;
-                }
-            } catch (Exception ignore) {
-                return fallback;
-            }
+            // last) pragmatic fallback: browsers map legacy Western encodings to windows-1252
+            // on every OS, so the result must not depend on the platform.
+            return java.nio.charset.Charset.forName("windows-1252");
         }
         
         private boolean looksLikeUtf16WithoutBom(byte[] bytes, int maxLength) {

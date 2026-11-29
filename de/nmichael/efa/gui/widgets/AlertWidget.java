@@ -78,7 +78,9 @@ public class AlertWidget extends Widget implements IItemFactory {
             return false;
         }
         for (Object s : selection) {
-            if (key.equals(s.toString())) {
+            // String.valueOf() returns "null" for a null element instead of throwing,
+            // so a bad entry only fails its own comparison and does not abort the check.
+            if (key.equals(String.valueOf(s))) {
                 return true;
             }
         }
@@ -120,13 +122,15 @@ public class AlertWidget extends Widget implements IItemFactory {
             if (list == null) {
                 return;
             }
+            // The option lists are identical for every alert row, so they are built once
+            // here instead of once per row, which would repeat the same work n times.
+            String[] boatTypeValues = EfaTypes.makeBoatTypeArray(EfaTypes.ARRAY_STRINGLIST_VALUES);
+            String[] boatTypeDisplay = EfaTypes.makeBoatTypeArray(EfaTypes.ARRAY_STRINGLIST_DISPLAY);
+            String[] boatSeatsValues = EfaTypes.makeBoatSeatsArray(EfaTypes.ARRAY_STRINGLIST_VALUES);
+            String[] boatSeatsDisplay = EfaTypes.makeBoatSeatsArray(EfaTypes.ARRAY_STRINGLIST_DISPLAY);
             for (int i = 0; i < list.size(); i++) {
-                ((ItemTypeMultiSelectList)list.getItem(i, PARAM_BOATTYPE)).setListData(
-                        EfaTypes.makeBoatTypeArray(EfaTypes.ARRAY_STRINGLIST_VALUES),
-                        EfaTypes.makeBoatTypeArray(EfaTypes.ARRAY_STRINGLIST_DISPLAY));
-                ((ItemTypeMultiSelectList)list.getItem(i, PARAM_BOATSEATS)).setListData(
-                        EfaTypes.makeBoatSeatsArray(EfaTypes.ARRAY_STRINGLIST_VALUES),
-                        EfaTypes.makeBoatSeatsArray(EfaTypes.ARRAY_STRINGLIST_DISPLAY));
+                ((ItemTypeMultiSelectList)list.getItem(i, PARAM_BOATTYPE)).setListData(boatTypeValues, boatTypeDisplay);
+                ((ItemTypeMultiSelectList)list.getItem(i, PARAM_BOATSEATS)).setListData(boatSeatsValues, boatSeatsDisplay);
             }
         } catch (Exception eignore) {
             Logger.logdebug(eignore);
@@ -137,8 +141,16 @@ public class AlertWidget extends Widget implements IItemFactory {
 
     public IItemType[] getDefaultItems(String itemName) {
         if (itemName.endsWith(PARAM_ALERTS)) {
+        	
+        	//Loads the alert list from the config file, if it exists.
             ItemTypeItemList item = (ItemTypeItemList)getParameterInternal(PARAM_ALERTS);
-            int i = item.size()+1;
+            
+            // Build the option lists once and reuse them; each call to the EfaTypes
+            // helpers creates new arrays, so repeating the calls is unnecessary work.
+            String[] boatTypeValues = EfaTypes.makeBoatTypeArray(EfaTypes.ARRAY_STRINGLIST_VALUES);
+            String[] boatTypeDisplay = EfaTypes.makeBoatTypeArray(EfaTypes.ARRAY_STRINGLIST_DISPLAY);
+            String[] boatSeatsValues = EfaTypes.makeBoatSeatsArray(EfaTypes.ARRAY_STRINGLIST_VALUES);
+            String[] boatSeatsDisplay = EfaTypes.makeBoatSeatsArray(EfaTypes.ARRAY_STRINGLIST_DISPLAY);
             IItemType[] items = new IItemType[6];
             items[0] = new ItemTypeBoolean(PARAM_ATSTART, true,
                 IItemType.TYPE_PUBLIC, "",
@@ -147,14 +159,13 @@ public class AlertWidget extends Widget implements IItemFactory {
                 IItemType.TYPE_PUBLIC, "",
                 International.getString("bei Fahrtende"));
             items[2] = new ItemTypeMultiSelectList<String>(PARAM_BOATTYPE,
-                    new DataTypeList<String>(EfaTypes.makeBoatTypeArray(EfaTypes.ARRAY_STRINGLIST_VALUES)),
-                    EfaTypes.makeBoatTypeArray(EfaTypes.ARRAY_STRINGLIST_VALUES),EfaTypes.makeBoatTypeArray(EfaTypes.ARRAY_STRINGLIST_DISPLAY),
+                    new DataTypeList<String>(boatTypeValues),
+                    boatTypeValues, boatTypeDisplay,
                     IItemType.TYPE_PUBLIC, "",
                     International.getString("für Fahrten mit ..."));
             items[3] = new ItemTypeMultiSelectList<String>(PARAM_BOATSEATS,
-                    new DataTypeList<String>(EfaTypes.makeBoatSeatsArray(EfaTypes.ARRAY_STRINGLIST_VALUES)),
-                    EfaTypes.makeBoatSeatsArray(EfaTypes.ARRAY_STRINGLIST_VALUES),
-                    EfaTypes.makeBoatSeatsArray(EfaTypes.ARRAY_STRINGLIST_DISPLAY),
+                    new DataTypeList<String>(boatSeatsValues),
+                    boatSeatsValues, boatSeatsDisplay,
                     IItemType.TYPE_PUBLIC, "",
                     International.getString("für Fahrten mit ..."));
             ((ItemTypeMultiSelectList)items[3]).setXOffset(1);

@@ -70,7 +70,8 @@ public class ClockAndSunlightWidgetInstance extends WidgetInstance implements IW
 	mainPanel.setBorder(BorderFactory.createEmptyBorder(8, 4, 8, 4));
 	sunPanel.setLayout(new GridBagLayout());
 	sunPanel.setOpaque(false);
-	boolean isHorzLayout=getLayout().equals(ClockAndSunlightWidget.LAYOUT_HORIZONTAL);
+	// Compare against the constant so a null layout cannot cause a NullPointerException
+	boolean isHorzLayout = ClockAndSunlightWidget.LAYOUT_HORIZONTAL.equals(getLayout());
 	
 	if (isHorzLayout) {
 		/*      
@@ -185,6 +186,11 @@ public class ClockAndSunlightWidgetInstance extends WidgetInstance implements IW
                 		
                 	//});
                 }
+        } catch (NoClassDefFoundError e) {
+            // jsuntimes is missing, so sunrise/sunset cannot be computed; tell the user instead of failing silently
+            Logger.log(Logger.WARNING, Logger.MSG_CORE_MISSINGPLUGIN,
+                    International.getString("Fehlendes Plugin") + ": " + Plugins.PLUGIN_JSUNTIMES + " - "
+                    + International.getString("Die Sonnenaufgangs- und Untergangszeiten können nicht angezeigt werden."));
         } catch(Exception eignore) {
             Logger.logdebug(eignore);
         }
@@ -345,8 +351,8 @@ public class ClockAndSunlightWidgetInstance extends WidgetInstance implements IW
                 	//This is when the thread gets interrupted when it is sleeping.
                 	EfaUtil.foo();            
                 } catch (Exception e) {
-                	Throwable t = e.getCause();
-                	if (t.getClass().getName().equalsIgnoreCase("java.lang.InterruptedException")) {
+                	// A wrapped InterruptedException means the thread was stopped on purpose; anything else is logged
+                	if (e.getCause() instanceof InterruptedException) {
                 		EfaUtil.foo();
                 	} else {
                 		Logger.logdebug(e);
@@ -390,28 +396,28 @@ public class ClockAndSunlightWidgetInstance extends WidgetInstance implements IW
 	    		sunriseLabel.setText(sunriseValue);
 	    		sunsetLabel.setText(sunsetValue);
 	    		
-    			mainPanel.setFont(mainPanel.getFont().deriveFont((float)Daten.efaConfig.getValueEfaDirekt_BthsFontSize()));	    		
+	    		// Read the font size once; fall back to the config default (16) if efaConfig is not loaded yet
+	    		float fontSize = (Daten.efaConfig != null)
+	    				? (float) Daten.efaConfig.getValueEfaDirekt_BthsFontSize()
+	    				: 16f;
+	    		
+	    		mainPanel.setFont(mainPanel.getFont().deriveFont(fontSize));
 	    		timeLabel.setFont(timeLabel.getFont().deriveFont(Font.BOLD));
-	    		if (Daten.efaConfig != null) {
-	    			if (dateValue==null) {
-	    				timeLabel.setFont(timeLabel.getFont().deriveFont((float)Daten.efaConfig.getValueEfaDirekt_BthsFontSize()+10));
+	    		if (dateValue == null) {
+	    			timeLabel.setFont(timeLabel.getFont().deriveFont(fontSize + 10));
+	    		} else {
+	    			timeLabel.setFont(timeLabel.getFont().deriveFont(fontSize + 6));
+	    		}
+	    		if (clockValue == null) {
+	    			dateLabel.setFont(dateLabel.getFont().deriveFont(fontSize + 6));
+	    			dateLabel.setFont(dateLabel.getFont().deriveFont(Font.BOLD));
+	    		} else {
+	    			if (isShowSunrise()) {
+	    				dateLabel.setFont(dateLabel.getFont().deriveFont(fontSize));
 	    			} else {
-	    				timeLabel.setFont(timeLabel.getFont().deriveFont((float)Daten.efaConfig.getValueEfaDirekt_BthsFontSize()+6));
+	    				dateLabel.setFont(dateLabel.getFont().deriveFont(fontSize + 6));
 	    			}
-	    			if (clockValue==null) {
-	    				dateLabel.setFont(dateLabel.getFont().deriveFont((float)Daten.efaConfig.getValueEfaDirekt_BthsFontSize()+6));
-	    				dateLabel.setFont(dateLabel.getFont().deriveFont(Font.BOLD));
-	    			} else {
-	    				if (isShowSunrise()) {
-		    				dateLabel.setFont(dateLabel.getFont().deriveFont((float)Daten.efaConfig.getValueEfaDirekt_BthsFontSize()));
-	    				} else {
-		    				dateLabel.setFont(dateLabel.getFont().deriveFont((float)Daten.efaConfig.getValueEfaDirekt_BthsFontSize()+6));
-	    				}	    					
-	    				dateLabel.setFont(dateLabel.getFont().deriveFont(Font.PLAIN));
-		    				
-	    			}
-
-
+	    			dateLabel.setFont(dateLabel.getFont().deriveFont(Font.PLAIN));
 	    		}
 	
 	    		panel.revalidate();

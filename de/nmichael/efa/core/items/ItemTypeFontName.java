@@ -18,6 +18,7 @@ import javax.swing.SwingConstants;
 import javax.swing.plaf.FontUIResource;
 
 import de.nmichael.efa.Daten;
+import de.nmichael.efa.core.config.EfaConfig;
 import de.nmichael.efa.gui.BaseDialog;
 import de.nmichael.efa.gui.SimpleInputDialog;
 import de.nmichael.efa.util.Dialog;
@@ -180,7 +181,7 @@ public class ItemTypeFontName extends ItemTypeLabelValue implements IItemListene
 	
         hint.setPadding(0, 0, 12, 12);
     	hint.setFieldGrid(3,GridBagConstraints.EAST, GridBagConstraints.BOTH);
-		hint.setBackgroundColor(Daten.efaConfig.hintBackgroundColor);
+		hint.setBackgroundColor(EfaConfig.hintBackgroundColor);
 		hint.setHorizontalAlignment(SwingConstants.LEFT);
 		hint.setRoundShape(false);    	
     	

@@ -22,7 +22,7 @@ import de.nmichael.efa.util.International;
 
 public class ClockAndSunlightWidget extends Widget {
 
-    static final String PARAM_SHOWCOCK         = "ShowClock";
+    static final String PARAM_SHOWCLOCK         = "ShowClock";
     static final String PARAM_SHOWDATE         = "ShowDate";
 	
     static final String PARAM_SHOWSUNRISE         = "ShowSunrise";
@@ -52,7 +52,7 @@ public class ClockAndSunlightWidget extends Widget {
                 IItemType.TYPE_PUBLIC, "",
                 International.getString("Layout")));
         
-        addParameterInternal(item = new ItemTypeBoolean(PARAM_SHOWCOCK, true,
+        addParameterInternal(item = new ItemTypeBoolean(PARAM_SHOWCLOCK, true,
                 IItemType.TYPE_PUBLIC, "",
                 International.getString("Uhrzeit anzeigen")));
 		((ItemTypeBoolean) item).setIndent(true);
@@ -109,7 +109,7 @@ public class ClockAndSunlightWidget extends Widget {
     }
 
     public boolean isShowClock() {
-        return ((ItemTypeBoolean)getParameterInternal(PARAM_SHOWCOCK)).getValue();   	
+        return ((ItemTypeBoolean)getParameterInternal(PARAM_SHOWCLOCK)).getValue();   	
     }
     
     public boolean isShowDate() {

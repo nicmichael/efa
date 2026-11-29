@@ -64,19 +64,6 @@
             <File size="601866">xmlgraphics-commons.jar</File>
         </Files>
     </Plugin>
-	<!-- Keep signpost for older efa versions, as plugin.xml is used for plugin update mechanism on efa.nmichael.de -->
-    <Plugin name="signpost">
-        <FullName>Signpost OAuth Plugin</FullName>
-        <Version>1.2.1</Version>
-        <Copyright>Copyright (c) 2010 Matthias Käppler, licensed under the Apache License, Version 2.0</Copyright>
-        <Description lang="de">Plugin für Zugriff auf Wetter-Daten</Description>
-        <Description lang="en">Plugin for access of weather data</Description>
-        <Files baseurl="http://efa.nmichael.de/plugins/weather/">
-            <File size="44558">signpost-core.jar</File>
-            <File size="284184">commons-codec.jar</File>
-        </Files>
-    </Plugin>
-
     <Plugin name="flatlaf">
         <FullName>FlatLaf - Flat Look and Feel (old version)</FullName>
         <Version>3.2.5</Version>
@@ -84,7 +71,7 @@
         <Description lang="de">FlatLaf Look and Feel</Description>
         <Description lang="en">FlatLaf Look and Feel</Description>
         <Files baseurl="http://efa.nmichael.de/plugins/flatlaf">
-            <File size="818435">flatlaf-3.2.5.jar</File>
+        <File size="818435">flatlaf-3.2.5.jar</File>
         </Files>
     </Plugin>
 
@@ -95,7 +82,7 @@
         <Description lang="de">FlatLaf Look and Feel</Description>
         <Description lang="en">FlatLaf Look and Feel</Description>
         <Files baseurl="http://efa.nmichael.de/plugins/flatlaf">
-            <File size="925551">flatlaf-3.6.jar</File>
+        <File size="925551">flatlaf-3.6.jar</File>
         </Files>
     </Plugin>
     
@@ -106,7 +93,18 @@
         <Description lang="de">FlatLaf Look and Feel</Description>
         <Description lang="en">FlatLaf Look and Feel</Description>
         <Files baseurl="http://efa.nmichael.de/plugins/flatlaf">
-            <File size="925551">flatlaf-3.7.2.jar</File>
+        <File size="1016186">flatlaf-3.7.2.jar</File>
+        </Files>
+    </Plugin>
+    
+    <Plugin name="flatlaf38">
+        <FullName>FlatLaf - Flat Look and Feel</FullName>
+        <Version>3.8</Version>
+        <Copyright>FlatLaf is open source licensed under the Apache 2.0 License.</Copyright>
+        <Description lang="de">FlatLaf Look and Feel</Description>
+        <Description lang="en">FlatLaf Look and Feel</Description>
+        <Files baseurl="http://efa.nmichael.de/plugins/flatlaf">
+        <File size="1051716">flatlaf-3.8.jar</File>
         </Files>
     </Plugin>
     

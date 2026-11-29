@@ -74,18 +74,18 @@ public class MultiWidgetContainerInstance extends WidgetInstance implements IWid
 		// auto-update timer
 		leftButton.addActionListener(e -> {
 			cardLayout.previous(cardPanel);
-			panelUpdater.interrupt();
+			restartAutoUpdateTimer();
 		});
 		rightButton.addActionListener(e -> {
 			cardLayout.next(cardPanel);
-			panelUpdater.interrupt();
+			restartAutoUpdateTimer();
 		});
 		mainPanel.addMouseListener(new MouseAdapter() {
 			// entering the control with the mouse shall restart the auto-update-timer, so
 			// the user has time to run some action...
 			@Override
 			public void mouseEntered(MouseEvent e) {
-				panelUpdater.interrupt();
+				restartAutoUpdateTimer();
 			}
 		});
 
@@ -94,7 +94,7 @@ public class MultiWidgetContainerInstance extends WidgetInstance implements IWid
 			// the user has time to run some action...
 			@Override
 			public void mouseEntered(MouseEvent e) {
-				panelUpdater.interrupt();
+				restartAutoUpdateTimer();
 			}
 		});
 
@@ -103,7 +103,7 @@ public class MultiWidgetContainerInstance extends WidgetInstance implements IWid
 			// the user has time to run some action...
 			@Override
 			public void mouseEntered(MouseEvent e) {
-				panelUpdater.interrupt();
+				restartAutoUpdateTimer();
 			}
 		});
 
@@ -120,11 +120,26 @@ public class MultiWidgetContainerInstance extends WidgetInstance implements IWid
 		return mainPanel;
 	}
 
+	// Restarts the auto-update countdown; safe to call before the updater exists
+	private void restartAutoUpdateTimer() {
+		MultiWidgetPanelUpdater updater = panelUpdater;
+		if (updater != null) {
+			updater.interrupt();
+		}
+	}
+
 	public void addWidget(JPanel panel) {
+		// Fail fast: adding before construct() would put the card into a panel that is never displayed
+		if (cardPanel == null) {
+			throw new IllegalStateException("construct() must be called before addWidget()");
+		}
 		cardPanel.add(panel);
 	}
 
 	public void clearWidgets() {
+		if (cardPanel == null) {
+			throw new IllegalStateException("construct() must be called before clearWidgets()");
+		}
 		cardPanel.removeAll();
 	}
 
@@ -171,15 +186,8 @@ public class MultiWidgetContainerInstance extends WidgetInstance implements IWid
 					}
 
 				} catch (InterruptedException e) {
-					// This is when the thread gets interrupted when it is sleeping.
-					EfaUtil.foo();
-				} catch (Exception e) {
-					Throwable t = e.getCause();
-					if (t.getClass().getName().equalsIgnoreCase("java.lang.InterruptedException")) {
-						EfaUtil.foo();
-					} else {
-						Logger.logdebug(e);
-					}
+					// An interrupt is the intended signal to restart the auto-switch timer
+					// (user click/hover or stopRunning), so there is nothing else to do here.
 				}
 
 			}

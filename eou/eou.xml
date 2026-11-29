@@ -90,6 +90,26 @@ section="Other"
 		</Section>
 	</Sections>
 	<Version>
+        <VersionID>2.5.4_#7</VersionID>
+        <ReleaseDate>29.11.2026</ReleaseDate>
+        <DownloadUrl>https://github.com/nicmichael/efa/releases/download/2.5.4_7/efa2.5.4_7.zip</DownloadUrl>
+        <DownloadSize>TODO</DownloadSize>
+     	<MinimumJavaVersion>1.8</MinimumJavaVersion>
+		<MinimumEfaCloudVersion>2.3.3</MinimumEfaCloudVersion>
+        <ShowNotice lang="de">Wenn efaCloud eingesetzt wird, muss der Server mindestens Version 2.3.3 unterstützen. EfaCloud 2.4.0_12 und höher werden empfohlen.</ShowNotice>
+        <ShowNotice lang="en">If you use efaCloud, make sure your server at least supports efaCloud Version 2.3.3. It is recommended to upgrade to EfaCloud 2.4.0_12 or above.</ShowNotice>
+        <Changes lang="de">
+			<ChangeItem section="Stability">BugFix: Härtung/Korrektur potentieller Fehler in EfaUtil.</ChangeItem>
+			<ChangeItem section="Widget">BugFix: Härtung/Korrektur potentieller Fehler in allen Widgets.</ChangeItem>
+			<ChangeItem section="Stability">Neu: Aktualisierung Flatlaf auf Version 3.8 (Nov 2026)</ChangeItem>
+		</Changes>
+		<Changes lang="en">
+			<ChangeItem section="Stability">BugFix: Hardening/correction of potential errors in EfaUtil.</ChangeItem>
+			<ChangeItem section="Widget">BugFix: Hardening/correction of potential errors in all widgets.</ChangeItem>
+			<ChangeItem section="Stability">New: Update Flatlaf to version 3.8 (Nov 2026)</ChangeItem>
+ 		</Changes>
+	</Version>
+	<Version>
         <VersionID>2.5.4_#6</VersionID>
         <ReleaseDate>22.11.2026</ReleaseDate>
         <DownloadUrl>https://github.com/nicmichael/efa/releases/download/2.5.4_6/efa2.5.4_6.zip</DownloadUrl>
