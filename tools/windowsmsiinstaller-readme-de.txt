@@ -23,6 +23,8 @@ https://adoptium.net/de/temurin/releases?version=25&amp;os=windows&amp;package=j
 - efa wird immer nur für den aktuell angemeldeten Benutzer installiert. 
   Die Installation erfolgt in den Ordner %LOCALAPPDATA%\efa
 - Administratorrechte sind nicht nötig.
+- Desktop-Verknüpfungen werden standardmäßig angelegt. Wenn Sie keine möchten, installieren Sie mit
+  msiexec /i efa2.msi REMOVE=DesktopShortcuts
 - Nach der Installation wird keine Abschlussmeldung angezeigt.
 - So schließen Sie die Installation ab: 
   Suchen Sie im Startmenü nach "efa" und starten Sie
@@ -43,3 +45,11 @@ https://adoptium.net/de/temurin/releases?version=25&amp;os=windows&amp;package=j
 - Die alte Version lässt sich nicht so ohne Weiteres deinstallieren, weil das Deinstallationsprogramm 
   nicht mit installiert wurde. Hinweise, wie die alte Version von der Festplatte entfernt werden kann,
   finden Sie im efa-Forum: http://forum.nmichael.de
+
+4. Links und Dokumentation
+--------------------------
+- Homepage:                     http://efa.nmichael.de
+- Support Forum:                http://forum.nmichael.de
+- DokuWiki:                     http://efa.nmichael.de/dokuwiki
+- GitHub (Source und Downloads): https://github.com/nicmichael/efa/releases
+- Änderungen (Changelog):       changelog_de.html (Deutsch) und changelog_en.html (Englisch)

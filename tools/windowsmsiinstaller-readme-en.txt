@@ -23,6 +23,8 @@ https://adoptium.net/de/temurin/releases?version=25&amp;os=windows&amp;package=j
 - efa is always installed for the currently logged-in user, in the folder
     %LOCALAPPDATA%\efa
 - Administrator rights are not required.
+- Desktop shortcuts are created by default. If you do not want them, install with
+  msiexec /i efa2.msi REMOVE=DesktopShortcuts
 - No completion message is shown after the installation.
 - To complete the installation, search the Start Menu for "efa" and start
   "efa Base" or "efa Bootshaus".
@@ -42,3 +44,11 @@ https://adoptium.net/de/temurin/releases?version=25&amp;os=windows&amp;package=j
 - The old version cannot easily be uninstalled, because its uninstall program was not
   installed together with it. Instructions on how to remove the old version from the disk
   can be found in the efa forum: http://forum.nmichael.de
+
+4. Links and documentation
+--------------------------
+- Homepage:                     http://efa.nmichael.de
+- Support Forum:                http://forum.nmichael.de
+- DokuWiki:                     http://efa.nmichael.de/dokuwiki
+- GitHub (Source und Downloads): https://github.com/nicmichael/efa/releases
+- Changelog:                    changelog_en.html (English) and changelog_de.html (German)

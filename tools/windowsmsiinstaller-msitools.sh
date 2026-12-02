@@ -2,6 +2,10 @@
 # windowsmsiinstaller-msitools.sh
 #
 # Version history:
+#   1.3  2026-12-02  Desktop shortcuts as own feature (left out with msiexec REMOVE=DesktopShortcuts).
+#                    Same-version builds (e.g. 2.4.1#19 -> #20) replace each other.
+#                    ARP entry shows install location, no "Change" button; package comments added.
+#                    ZIP contains changelogs (DE/EN) and the images line.png, circle.png.
 #   1.2  2026-12-02  Creates the installation ZIP efa<version>-msi.zip next to the MSI:
 #                    MSI, COPYING.TXT, README_DE.txt, README_EN.txt.
 #   1.1  2026-12-02  Build files kept in msiinstaller-data/ instead of a temporary directory.
@@ -81,9 +85,18 @@ done
 COPYING_SRC="$SCRIPT_DIR/../root/COPYING.TXT"
 README_DE_SRC="$SCRIPT_DIR/windowsmsiinstaller-readme-de.txt"
 README_EN_SRC="$SCRIPT_DIR/windowsmsiinstaller-readme-en.txt"
+# Why these files: the changelogs and images are part of the distribution's doc folder and are
+# shipped unchanged, so the user gets the release documentation without unpacking the full distribution.
+DOC_FILES=(changelog_de.html changelog_en.html line.png circle.png)
 for src in "$COPYING_SRC" "$README_DE_SRC" "$README_EN_SRC"; do
   if [ ! -f "$src" ]; then
     echo "ERROR: file for the installation ZIP not found: $src" >&2
+    exit 2
+  fi
+done
+for docfile in "${DOC_FILES[@]}"; do
+  if [ ! -f "$DISTDIR/doc/$docfile" ]; then
+    echo "ERROR: file for the installation ZIP not found: $DISTDIR/doc/$docfile" >&2
     exit 2
   fi
 done
@@ -230,10 +243,14 @@ cat > "$PRODUCT" <<EOF
            Version="${MSI_VERSION}" UpgradeCode="${UPGRADE_CODE}">
 
     <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser"
-             InstallPrivileges="limited" Description="efa2 Logbook installer" />
+             InstallPrivileges="limited" Description="efa2 Logbook installer"
+             Comments="efa2 Logbook - Installation fuer den aktuellen Benutzer" />
 
     <!-- Why MajorUpgrade: replaces older efa versions instead of installing side by side. -->
-    <MajorUpgrade DowngradeErrorMessage="Eine neuere Version von efa2 ist bereits installiert." />
+    <!-- Why AllowSameVersionUpgrades: beta builds with the same numeric version (e.g. 2.4.1#19
+         and 2.4.1#20) must replace each other instead of being rejected. -->
+    <MajorUpgrade DowngradeErrorMessage="Eine neuere Version von efa2 ist bereits installiert."
+                  AllowSameVersionUpgrades="yes" />
 
     <!-- Why EmbedCab: a single MSI file is easier to distribute and to validate. -->
     <Media Id="1" Cabinet="efa.cab" EmbedCab="yes" />
@@ -292,6 +309,12 @@ $(cat "$TREE")
     <Feature Id="Main" Title="efa" Level="1">
 $(cat "$COMPREFS")
       <ComponentRef Id="cmpStartMenuShortcuts" />
+    </Feature>
+
+    <!-- Why a separate feature: the desktop shortcuts can be left out with
+         msiexec ... REMOVE=DesktopShortcuts without touching the program files. -->
+    <Feature Id="DesktopShortcuts" Title="Desktop-Verknuepfungen" Level="1"
+             Description="Legt Verknuepfungen auf dem Desktop an.">
       <ComponentRef Id="cmpDesktopShortcuts" />
     </Feature>
 
@@ -360,7 +383,7 @@ rm -f "$ZIPFILE"
 # Why cd: zip stores the names as given, so the archive has no folder structure.
 # Why -X: no extra file attributes, so the archive does not depend on the build host.
 (cd "$ZIPDIR" && zip -q -X "$ZIPFILE" \
-  "$(basename "$OUTMSI")" COPYING.TXT README_DE.txt README_EN.txt)
+  "$(basename "$OUTMSI")" COPYING.TXT README_DE.txt README_EN.txt "${DOC_FILES[@]}")
 
 if [ ! -f "$ZIPFILE" ]; then
   echo "ERROR: ZIP was not created: $ZIPFILE" >&2
