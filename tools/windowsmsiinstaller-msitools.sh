@@ -79,7 +79,7 @@ done
 # Why these paths: src/LICENSE and COPYING.TXT (repository root) are the license texts of the
 # project. They are located relative to this script, so the build does not depend on the current directory.
 LICENSE_SRC="$SCRIPT_DIR/../LICENSE"
-COPYING_SRC="$SCRIPT_DIR/../../COPYING.TXT"
+COPYING_SRC="$SCRIPT_DIR/../root/COPYING.TXT"
 README_DE_SRC="$SCRIPT_DIR/windowsmsiinstaller-readme-de.txt"
 README_EN_SRC="$SCRIPT_DIR/windowsmsiinstaller-readme-en.txt"
 for src in "$LICENSE_SRC" "$COPYING_SRC" "$README_DE_SRC" "$README_EN_SRC"; do
