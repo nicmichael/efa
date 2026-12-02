@@ -367,7 +367,7 @@ to_crlf() { sed -e 's/\r$//' -e 's/$/\r/'; }
 
 # Why a sanitized name: versions such as 2.4.1#19 would otherwise put a '#' into the file name.
 SAFE_VERSION=${VERSION//[^0-9A-Za-z._-]/_}
-ZIPFILE="$(cd "$(dirname "$OUTMSI")" && pwd)/efa${SAFE_VERSION}-msi.zip"
+ZIPFILE="$(cd "$(dirname "$OUTMSI")" && pwd)/efa${SAFE_VERSION}-msi-windows-installer.zip"
 
 # Why a copy: the archive gets exactly these files, and the source files stay untouched.
 cp "$OUTMSI" "$ZIPDIR/$(basename "$OUTMSI")"
