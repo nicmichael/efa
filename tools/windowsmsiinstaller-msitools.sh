@@ -1,7 +1,15 @@
 #!/bin/bash
 # windowsmsiinstaller-msitools.sh
+#
+# Version history:
+#   1.2  2026-12-02  Creates the installation ZIP efa<version>-msi.zip next to the MSI:
+#                    MSI, LICENSE, COPYING.TXT, README_DE.txt, README_EN.txt, efa-Java-Download.txt.
+#   1.1  2026-12-02  Build files kept in msiinstaller-data/ instead of a temporary directory.
+#                    Java download entry opens a local help page instead of the online link.
+#                    Start Menu entries for documentation and Java; ARP help and about links.
+#   1.0  2026-12-02  First wixl variant (version not documented).
+#
 # Builds the efa Windows Installer package (MSI) on Linux with msitools (wixl).
-# Variant of windowsmsiinstaller.sh (WiX 5). Both are kept for later comparison.
 # Design and requirements: see windowsmsiinstaller-msitools.md
 #
 # Usage:
@@ -13,6 +21,8 @@
 # Environment (optional):
 #   WIXL   path to the wixl binary (default: wixl)
 #
+# Required tools: wixl, zip, html2text
+#
 # Note: wixl reads the WiX 3 schema (namespace http://schemas.microsoft.com/wix/2006/wi).
 
 set -euo pipefail
@@ -21,12 +31,9 @@ set -euo pipefail
 # the same product. It must never change between releases.
 UPGRADE_CODE="0AD4CBBC-324F-4378-925B-D8F86218FAEA"
 
-# Why a shortcut file: wixl has no wizard, so the JDK download link is offered as a
-# Start Menu entry instead of a wizard page.
-JDK_URL="https://learn.microsoft.com/de-de/java/openjdk/download"
-
 WIXL=${WIXL:-wixl}
 
+# Check arguments and distribution directory.
 if [ $# -ne 3 ]; then
   echo "usage: $0 <distribution-dir> <output-msi> <version>" >&2
   exit 2
@@ -42,6 +49,9 @@ fi
 
 # MSI ProductVersion must be numeric "major.minor.build".
 # Why: efa versions carry beta markers such as "2.4.1#19", which Windows Installer rejects.
+# The build number is limited to 5 digits, because Windows Installer uses a 16-bit integer for it.
+# The major and minor numbers are limited to 3 digits, because Windows Installer uses a 16-bit integer for them as well.
+# The MSI version is derived from the efa version by stripping any non-numeric suffix.
 MSI_VERSION=$(printf '%s' "$VERSION" | sed -n -E 's/^([0-9]{1,3})\.([0-9]{1,3})\.([0-9]{1,5}).*$/\1.\2.\3/p')
 if [ -z "$MSI_VERSION" ]; then
   echo "ERROR: cannot derive an MSI version from '$VERSION' (expected x.y.z)" >&2
@@ -53,12 +63,34 @@ if ! command -v "$WIXL" >/dev/null 2>&1; then
   exit 2
 fi
 
-# Why relative to the script: the location is the same regardless of the directory the script
+# The location is the same regardless of the directory the script
 # is started from, so the kept files are always found at the same place.
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 
-# Why a fixed directory below the script directory: the generated wixl configuration stays at a
-# known place, so every run, including a failed one, can be reviewed afterwards.
+# Why these checks: the ZIP needs these tools and files. Checking them before the MSI is built
+# avoids a failure after the long build, and a partial package is never left behind.
+for tool in zip html2text; do
+  if ! command -v "$tool" >/dev/null 2>&1; then
+    echo "ERROR: required tool '$tool' not found. Install the package '$tool'." >&2
+    exit 2
+  fi
+done
+
+# Why these paths: src/LICENSE and COPYING.TXT (repository root) are the license texts of the
+# project. They are located relative to this script, so the build does not depend on the current directory.
+LICENSE_SRC="$SCRIPT_DIR/../LICENSE"
+COPYING_SRC="$SCRIPT_DIR/../../COPYING.TXT"
+README_DE_SRC="$SCRIPT_DIR/windowsmsiinstaller-readme-de.txt"
+README_EN_SRC="$SCRIPT_DIR/windowsmsiinstaller-readme-en.txt"
+for src in "$LICENSE_SRC" "$COPYING_SRC" "$README_DE_SRC" "$README_EN_SRC"; do
+  if [ ! -f "$src" ]; then
+    echo "ERROR: file for the installation ZIP not found: $src" >&2
+    exit 2
+  fi
+done
+
+# the generated wixl configuration stays at a known place, so every run, 
+# including a failed one, can be reviewed afterwards.
 TMPDIR="$SCRIPT_DIR/msiinstaller-data"
 mkdir -p "$TMPDIR"
 
@@ -70,17 +102,28 @@ STAGE="$WORK/stage"
 
 echo "Creating staging copy ..."
 echo "------------------------------------------------------------------"
-# Why a copy: CRLF conversion and file filtering must not modify the distribution,
-# which is also used for the zip/tar archives.
+# CRLF conversion and file filtering must not modify the distribution,
+# which is also used for the zip/tar archives. So we do the conversion in a staging copy.
 cp -a "$DISTDIR" "$STAGE"
 
 # Linux launchers are not part of the Windows package.
 find "$STAGE" -type f \( -name '*.sh' -o -name '*.tmp' -o -name '*.bak' \) -delete
 
+# We provide an html file for the java download in the Start Menu.
+# The Start Menu entry opens it in the default browser,
+# so the instructions are available without the installer fetching anything from the internet.
+# The page is generated from a template, which contains the efa version.
+JAVA_PAGE_SRC="$SCRIPT_DIR/windowsmsiinstaller-javadownload.html"
+if [ ! -f "$JAVA_PAGE_SRC" ]; then
+  echo "ERROR: Java help page not found: $JAVA_PAGE_SRC" >&2
+  exit 2
+fi
+sed "s|@EFA_VERSION@|$VERSION|g" "$JAVA_PAGE_SRC" > "$STAGE/efa-Java-Download.html"
+
 echo "Converting .bat files to CRLF ..."
 echo "------------------------------------------------------------------"
-# Why CRLF: cmd.exe parses CALL and GOTO labels reliably only with CRLF line endings.
-# Why strip first: running the script twice must not produce CRCRLF line endings.
+# CRLF: cmd.exe parses CALL and GOTO labels reliably only with CRLF line endings.
+# Strip first: running the script twice must not produce CRCRLF line endings.
 find "$STAGE" -type f -name '*.bat' -exec sed -i 's/\r$//; s/$/\r/' {} +
 
 # Escapes text for use inside XML attributes and elements.
@@ -99,7 +142,9 @@ DIR_COUNT=0
 FILE_COUNT=0
 FOUND_BTHS=0
 FOUND_BASE=0
-# Why a stack: wixl needs nested Directory elements, not DirectoryRef fragments.
+FOUND_DOC=0
+FOUND_LOGO=0
+# wixl needs nested Directory elements, not DirectoryRef fragments.
 # cur holds the directory names that are currently open below INSTALLDIR.
 cur=()
 
@@ -135,6 +180,12 @@ while IFS= read -r abs; do
   case "$rel" in
     efaBths.bat) file_id="fBths"; FOUND_BTHS=1 ;;
     efaBase.bat) file_id="fBase"; FOUND_BASE=1 ;;
+    # Why a fixed Id: the Start Menu documentation shortcut references this file directly.
+    doc/index_de.html) file_id="fDocIndex"; FOUND_DOC=1 ;;
+    # Why a flag only: the logo is referenced by relative path from the Java page, not by Id.
+    doc/efa2.png) FOUND_LOGO=1 ;;
+    # Why a fixed Id: the Start Menu Java entry references this page directly.
+    efa-Java-Download.html) file_id="fJavaDownload" ;;
   esac
 
   # Why one component per file with Guid="*": every file gets its own key path and
@@ -154,12 +205,17 @@ if [ "$FOUND_BTHS" -ne 1 ] || [ "$FOUND_BASE" -ne 1 ]; then
   echo "ERROR: efaBths.bat or efaBase.bat missing in distribution" >&2
   exit 2
 fi
+# Why this check: the documentation shortcut would otherwise reference a missing file.
+if [ "$FOUND_DOC" -ne 1 ]; then
+  echo "ERROR: doc/index_de.html missing in distribution" >&2
+  exit 2
+fi
+# Why this check: the Java page shows the logo, and a missing image would silently degrade it.
+if [ "$FOUND_LOGO" -ne 1 ]; then
+  echo "ERROR: doc/efa2.png missing in distribution" >&2
+  exit 2
+fi
 echo "Files: $FILE_COUNT, directories: $DIR_COUNT"
-
-# The JDK link is a .url file, because wixl does not support the WiX UI wizard page.
-# Why CRLF inside: Windows shortcut files are read more reliably with CRLF line endings.
-URL_FILE="$WORK/efa-JDK-Download.url"
-printf '[InternetShortcut]\r\nURL=%s\r\n' "$JDK_URL" > "$URL_FILE"
 
 echo "Writing wixl source ..."
 echo "------------------------------------------------------------------"
@@ -171,20 +227,23 @@ PRODUCT="$WORK/Product.wxs"
 cat > "$PRODUCT" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
-  <Product Id="*" Name="efa" Language="1031" Manufacturer="efa"
+  <Product Id="*" Name="efa2" Language="1031" Manufacturer="efa2Build"
            Version="${MSI_VERSION}" UpgradeCode="${UPGRADE_CODE}">
 
     <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser"
-             InstallPrivileges="limited" Description="efa installer" />
+             InstallPrivileges="limited" Description="efa2 Logbook installer" />
 
     <!-- Why MajorUpgrade: replaces older efa versions instead of installing side by side. -->
-    <MajorUpgrade DowngradeErrorMessage="Eine neuere Version von efa ist bereits installiert." />
+    <MajorUpgrade DowngradeErrorMessage="Eine neuere Version von efa2 ist bereits installiert." />
 
     <!-- Why EmbedCab: a single MSI file is easier to distribute and to validate. -->
     <Media Id="1" Cabinet="efa.cab" EmbedCab="yes" />
 
     <Icon Id="efa.ico" SourceFile="$(xml_escape "$STAGE/efa.ico")" />
     <Property Id="ARPPRODUCTICON" Value="efa.ico" />
+    <!-- Why ARP properties: the Windows uninstall list links to the support forum and project page. -->
+    <Property Id="ARPHELPLINK" Value="http://forum.nmichael.de" />
+    <Property Id="ARPURLINFOABOUT" Value="http://efa.nmichael.de" />
 
     <!-- Why LocalAppDataFolder: user-writable, no administrator rights needed. -->
     <Directory Id="TARGETDIR" Name="SourceDir">
@@ -200,19 +259,20 @@ $(cat "$TREE")
           <!-- Why a RegistryValue key path: a per-user shortcut component needs a key path,
                and the HKCU value keeps it tied to the current user. -->
           <Component Id="cmpStartMenuShortcuts" Guid="*">
-            <Shortcut Id="scStartBths" Name="efaBths" Description="efa Bootshaus"
+            <Shortcut Id="scStartBths" Name="efa Bootshaus" Description="efa Bootshaus"
                       Target="[#fBths]" WorkingDirectory="INSTALLDIR" Icon="efa.ico" />
-            <Shortcut Id="scStartBase" Name="efaBase" Description="efa Base"
+            <Shortcut Id="scStartBase" Name="efa Base" Description="efa Base"
                       Target="[#fBase]" WorkingDirectory="INSTALLDIR" Icon="efa.ico" />
+            <!-- Why a Start Menu entry: the documentation is reachable without searching the install folder. -->
+            <Shortcut Id="scStartDoc" Name="efa Dokumentation" Description="efa Dokumentation"
+                      Target="[#fDocIndex]" />
+            <!-- Why a Start Menu entry for Java: the page explains which Java version efa needs. -->
+            <Shortcut Id="scStartJava" Name="efa Java-Download" Description="efa Java-Download"
+                      Target="[#fJavaDownload]" />
             <RegistryValue Root="HKCU" Key="Software\efa\Installer" Name="StartMenuShortcuts"
                            Type="integer" Value="1" KeyPath="yes" />
             <!-- Why RemoveFolder: the Start Menu folder "efa" is removed on uninstall if empty. -->
             <RemoveFolder Id="rfAppMenuDir" On="uninstall" />
-          </Component>
-
-          <!-- Why a separate component: the JDK link is removed with the program on uninstall. -->
-          <Component Id="cmpJdkLink" Guid="*">
-            <File Id="fJdkLink" Name="efa-JDK-Download.url" Source="$URL_FILE" KeyPath="yes" />
           </Component>
 
         </Directory>
@@ -233,7 +293,6 @@ $(cat "$TREE")
     <Feature Id="Main" Title="efa" Level="1">
 $(cat "$COMPREFS")
       <ComponentRef Id="cmpStartMenuShortcuts" />
-      <ComponentRef Id="cmpJdkLink" />
       <ComponentRef Id="cmpDesktopShortcuts" />
     </Feature>
 
@@ -271,4 +330,52 @@ echo "MSI created: $OUTMSI (ProductVersion $MSI_VERSION)"
 # Why this line: the kept wixl configuration and staging copy are easy to find.
 echo "Build files kept in: $WORK"
 echo "Next step on Windows: validatemsi-msitools.bat (see windowsmsiinstaller-msitools.md, section 7)."
+
+# ==========================================================================
+# INSTALLATION PACKAGE (ZIP)
+# Why a ZIP: the MSI, the licenses, the bilingual notes and the Java instructions are
+# delivered together, so no file is lost when the package is passed on.
+# ==========================================================================
+ZIPDIR="$WORK/zip"
+rm -rf "$ZIPDIR"
+mkdir -p "$ZIPDIR"
+
+# Why CRLF: Windows Notepad shows LF-only text files as one long line.
+to_crlf() { sed -e 's/\r$//' -e 's/$/\r/'; }
+
+# Why a sanitized name: versions such as 2.4.1#19 would otherwise put a '#' into the file name.
+SAFE_VERSION=${VERSION//[^0-9A-Za-z._-]/_}
+ZIPFILE="$(cd "$(dirname "$OUTMSI")" && pwd)/efa${SAFE_VERSION}-msi.zip"
+
+# Why a copy: the archive gets exactly these files, and the source files stay untouched.
+cp "$OUTMSI" "$ZIPDIR/$(basename "$OUTMSI")"
+to_crlf < "$LICENSE_SRC" > "$ZIPDIR/LICENSE"
+to_crlf < "$COPYING_SRC" > "$ZIPDIR/COPYING.TXT"
+sed "s|@EFA_VERSION@|$VERSION|g" "$README_DE_SRC" | to_crlf > "$ZIPDIR/README_DE.txt"
+sed "s|@EFA_VERSION@|$VERSION|g" "$README_EN_SRC" | to_crlf > "$ZIPDIR/README_EN.txt"
+
+# Why html2text: the text version is generated from the same HTML page that the MSI ships,
+# so both versions always carry the same content.
+JAVA_TXT="$ZIPDIR/efa-Java-Download.txt"
+html2text < "$STAGE/efa-Java-Download.html" | to_crlf > "$JAVA_TXT"
+if [ ! -s "$JAVA_TXT" ]; then
+  echo "ERROR: text version of the Java page is empty: $JAVA_TXT" >&2
+  exit 1
+fi
+
+# Why rm -f: zip would otherwise add files to an old archive instead of replacing it.
+rm -f "$ZIPFILE"
+# Why an explicit file list: the archive contains exactly the intended files.
+# Why cd: zip stores the names as given, so the archive has no folder structure.
+# Why -X: no extra file attributes, so the archive does not depend on the build host.
+(cd "$ZIPDIR" && zip -q -X "$ZIPFILE" \
+  "$(basename "$OUTMSI")" LICENSE COPYING.TXT README_DE.txt README_EN.txt efa-Java-Download.txt)
+
+if [ ! -f "$ZIPFILE" ]; then
+  echo "ERROR: ZIP was not created: $ZIPFILE" >&2
+  exit 1
+fi
+echo "Installation package created: $ZIPFILE"
+
+
 exit 0

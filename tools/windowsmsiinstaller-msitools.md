@@ -54,6 +54,8 @@ not from `JAVA_HOME`. A JDK that is installed but not in `PATH` does not start e
 | Requirement | Why |
 |-------------|-----|
 | msitools (`wixl`) | Builds the MSI. |
+| `zip` | Creates the installation ZIP. |
+| `html2text` | Creates the text version of the Java download page for the ZIP. |
 | `bash`, `sed`, `find`, `cp`, `sort` (GNU) | Used by the script. |
 | `osslsigncode` | Only when code signing is enabled (section 6). |
 
@@ -94,7 +96,10 @@ Steps performed by the script:
 4. Generates the nested directory tree and one component per file (`Guid="*"`).
 5. Writes the `.url` file for the JDK link.
 6. Builds the MSI with `wixl -v -a x64`.
-7. Removes the temporary directory (also on error).
+7. Creates `efa<version>-msi.zip` next to the MSI. The `#` of beta versions is replaced by `_`.
+   The ZIP contains: the MSI, `LICENSE` (from `src/LICENSE`), `COPYING.TXT`, `README_DE.txt`,
+   `README_EN.txt` and `efa-Java-Download.txt` (text version of the Java page, made with `html2text`).
+8. Removes the temporary directory (also on error).
 
 Errors stop the build with exit code 1 (build) or 2 (usage or missing input).
 `makeDist.sh` stops at the first error.
@@ -219,6 +224,7 @@ These points come from msitools and WiX 3 documentation and were not run during 
 | Standard folder IDs | `LocalAppDataFolder`, `ProgramMenuFolder`, `DesktopFolder` | Shortcuts and folders are created in the right places. |
 | `msival2` parameters and result | `validatemsi-msitools.bat` | Run `msival2 /?` on the Windows SDK. Confirm the call form and that errors give a non-zero exit code. |
 | `darice.cub` location | `validatemsi-msitools.bat` | The search finds the file. |
+| `html2text` output | `efa-Java-Download.txt` in the ZIP | Run `html2text` on the build host with the staged HTML. Check that the text is readable and has no HTML remnants. The options of the installed `html2text` version may differ. |
 
 ## 9. Known limitations and open decisions
 
