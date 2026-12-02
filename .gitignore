@@ -3,3 +3,6 @@
 # ignore idea project files
 /.idea/
 *.iml
+# ignore build data kept by windowsmsiinstaller-msitools.sh
+msiinstaller-data/
+

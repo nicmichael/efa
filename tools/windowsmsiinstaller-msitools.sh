@@ -53,10 +53,19 @@ if ! command -v "$WIXL" >/dev/null 2>&1; then
   exit 2
 fi
 
-WORK=$(mktemp -d "${TMPDIR:-/tmp}/efa-msi.XXXXXX")
-# Why a trap: the work directory contains a copy of the distribution and must not
-# remain on disk after a failed build either.
-trap 'rm -rf "$WORK"' EXIT
+# Why relative to the script: the location is the same regardless of the directory the script
+# is started from, so the kept files are always found at the same place.
+SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+
+# Why a fixed directory below the script directory: the generated wixl configuration stays at a
+# known place, so every run, including a failed one, can be reviewed afterwards.
+TMPDIR="$SCRIPT_DIR/msiinstaller-data"
+mkdir -p "$TMPDIR"
+
+# Why rm -rf: files of an earlier run must not mix with the new configuration.
+WORK="$TMPDIR/efa-msi-last"
+rm -rf "$WORK"
+mkdir -p "$WORK"
 STAGE="$WORK/stage"
 
 echo "Creating staging copy ..."
@@ -259,5 +268,7 @@ if [ ! -f "$OUTMSI" ]; then
 fi
 
 echo "MSI created: $OUTMSI (ProductVersion $MSI_VERSION)"
+# Why this line: the kept wixl configuration and staging copy are easy to find.
+echo "Build files kept in: $WORK"
 echo "Next step on Windows: validatemsi-msitools.bat (see windowsmsiinstaller-msitools.md, section 7)."
 exit 0
