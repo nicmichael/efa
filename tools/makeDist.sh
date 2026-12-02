@@ -326,6 +326,13 @@ if [ "$VERSIONID" != "" ] ; then
   echo "============================================="
 fi
 
+#Windows MSI installer (per-user, built with WiX on Linux).
+#Why after the archives: the installer uses the finished distribution tree and works on a
+#staging copy, so the zip/tar archives stay unchanged. See windowsmsiinstaller.md.
+echo "Creating Windows MSI Installer ..."
+echo "------------------------------------------------------------------"
+bash ${EFASRC}/tools/windowsmsiinstaller.sh ${MAKEDIST:?} ${DIST:?}/efa${VERSION:?}.msi ${VERSION:?} || exit 1
+
 echo "Done."
 cd $EFABASE
 ls -l dist
