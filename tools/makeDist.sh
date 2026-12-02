@@ -326,6 +326,16 @@ if [ "$VERSIONID" != "" ] ; then
   echo "============================================="
 fi
 
+#Windows MSI installer (per-user, built with msitools/wixl on Linux).
+#Why after the archives: the installer uses the finished distribution tree and works on a
+#staging copy, so the zip/tar archives stay unchanged. See windowsmsiinstaller-msitools.md.
+#Why replace '#': beta versions such as 2.4.1#19 would give a file name with '#', which is
+#awkward in Windows command lines. The beta number is kept with '_' (efa2.4.1_19.msi).
+MSI_NAME=$(printf '%s' "${VERSION:?}" | tr '#' '_')
+echo "Creating Windows MSI Installer ..."
+echo "------------------------------------------------------------------"
+bash ${EFASRC}/tools/windowsmsiinstaller-msitools.sh ${MAKEDIST:?} ${DIST:?}/efa${MSI_NAME}.msi ${VERSION:?} || exit 1
+
 echo "Done."
 cd $EFABASE
 ls -l dist
