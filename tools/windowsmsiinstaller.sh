@@ -249,63 +249,29 @@ cat > "$PRODUCT" <<EOF
     <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
     <WixVariable Id="WixUILicenseRtf" Value="$LICENSE_RTF" />
 
-    <!-- JDK detection. Why: efa starts through java/javaw, which must be installed by the user.
-         A missing JDK is reported with a link but does not block the installation.
-         Each search returns a non-empty value if the registry key or variable exists. -->
-    <Property Id="JDK_JAVASOFT" Secure="yes">
-      <!-- Oracle JDK 9 and newer -->
-      <RegistrySearch Id="JdkSearchJavaSoftJdk" Root="HKLM" Key="SOFTWARE\JavaSoft\JDK"
-                      Type="directory" Win64="yes" />
-    </Property>
-    <Property Id="JDK_JAVASOFT8" Secure="yes">
-      <!-- Oracle JDK 8 -->
-      <RegistrySearch Id="JdkSearchJavaSoft8" Root="HKLM" Key="SOFTWARE\JavaSoft\Java Development Kit"
-                      Type="directory" Win64="yes" />
-    </Property>
-    <Property Id="JDK_ADOPTIUM" Secure="yes">
-      <RegistrySearch Id="JdkSearchAdoptium" Root="HKLM" Key="SOFTWARE\Eclipse Adoptium"
-                      Type="directory" Win64="yes" />
-    </Property>
-    <Property Id="JDK_MICROSOFT" Secure="yes">
-      <RegistrySearch Id="JdkSearchMicrosoft" Root="HKLM" Key="SOFTWARE\Microsoft\JDK"
-                      Type="directory" Win64="yes" />
-    </Property>
-    <!-- Why JAVA_HOME: a user who set it manually has a JDK, even if no installer
-         registered it. Note: efa itself uses PATH, not JAVA_HOME (see documentation). -->
-    <Property Id="JDK_JAVA_HOME" Secure="yes">
-      <RegistrySearch Id="JdkSearchJavaHome" Root="HKCU" Key="Environment" Name="JAVA_HOME"
-                      Type="raw" />
-    </Property>
-
-    <!-- Dialog shown after the welcome page. The link opens the Microsoft OpenJDK download page. -->
+    <!-- JDK page. Why no detection here: the earlier registry-based check used
+         Control conditions that WiX 5 rejects. The page only informs and links; the
+         user verifies the JDK with java -version. See windowsmsiinstaller.md, section 8. -->
     <UI>
       <Dialog Id="JdkInfoDlg" Width="370" Height="270" Title="!(loc.JdkDlg_Title)">
         <Control Id="Description" Type="Text" X="20" Y="60" Width="330" Height="110"
                  Transparent="yes" Text="!(loc.JdkDlg_Text)" />
-        <Control Id="JdkFound" Type="Text" X="20" Y="172" Width="330" Height="20"
-                 Transparent="yes" Text="!(loc.JdkFound)">
-          <Condition Action="hide">NOT (JDK_JAVASOFT OR JDK_JAVASOFT8 OR JDK_ADOPTIUM OR JDK_MICROSOFT OR JDK_JAVA_HOME)</Condition>
-        </Control>
-        <Control Id="JdkMissing" Type="Text" X="20" Y="172" Width="330" Height="20"
-                 Transparent="yes" Text="!(loc.JdkMissing)">
-          <Condition Action="hide">JDK_JAVASOFT OR JDK_JAVASOFT8 OR JDK_ADOPTIUM OR JDK_MICROSOFT OR JDK_JAVA_HOME</Condition>
-        </Control>
         <Control Id="JdkLink" Type="Hyperlink" X="20" Y="200" Width="330" Height="20"
                  Text="!(loc.JdkLink)" />
         <Control Id="Back" Type="PushButton" X="180" Y="243" Width="56" Height="17" Text="!(loc.WixUIBack)">
-          <Publish Event="NewDialog" Value="WelcomeDlg">1</Publish>
+          <Publish Event="NewDialog" Value="WelcomeDlg" />
         </Control>
         <Control Id="Next" Type="PushButton" X="236" Y="243" Width="56" Height="17" Default="yes" Text="!(loc.WixUINext)">
-          <Publish Event="NewDialog" Value="LicenseAgreementDlg">1</Publish>
+          <Publish Event="NewDialog" Value="LicenseAgreementDlg" />
         </Control>
         <Control Id="Cancel" Type="PushButton" X="304" Y="243" Width="56" Height="17" Cancel="yes" Text="!(loc.WixUICancel)">
-          <Publish Event="SpawnDialog" Value="CancelDlg">1</Publish>
+          <Publish Event="SpawnDialog" Value="CancelDlg" />
         </Control>
       </Dialog>
 
       <!-- Why Order="999": makes this navigation the last one evaluated, so it replaces the
            default WelcomeDlg -> LicenseAgreementDlg step. Verify on the first build. -->
-      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="JdkInfoDlg" Order="999">1</Publish>
+      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="JdkInfoDlg" Order="999" />
     </UI>
 
     <!-- CODE SIGNING: disabled, no certificate available yet.
@@ -324,12 +290,12 @@ LOCFILE="$WORK/strings.de-DE.wxl"
 cat > "$LOCFILE" <<'EOF'
 <?xml version="1.0" encoding="UTF-8"?>
 <WixLocalization Culture="de-DE" xmlns="http://wixtoolset.org/schemas/v4/wxl">
-  <String Id="DowngradeError">Eine neuere Version von efa ist bereits installiert.</String>
-  <String Id="JdkDlg_Title">Java-Laufzeit (JDK)</String>
-  <String Id="JdkDlg_Text">efa wird über Java gestartet. Dafür wird ein Java Development Kit (JDK 8 oder neuer) benötigt, dessen java- bzw. javaw-Programm im PATH verfügbar ist. Ein JDK kann auf der folgenden Seite heruntergeladen und selbst installiert werden. Die Installation von efa ist auch ohne JDK möglich.</String>
-  <String Id="JdkFound">Ein JDK wurde auf diesem Computer erkannt.</String>
-  <String Id="JdkMissing">Es wurde kein JDK erkannt. Bitte vor dem Start von efa installieren.</String>
-  <String Id="JdkLink"><![CDATA[<a href="https://learn.microsoft.com/de-de/java/openjdk/download">Microsoft OpenJDK herunterladen</a>]]></String>
+  <!-- Why Value attribute: WiX 4 and newer reject inner text in String elements. -->
+  <String Id="DowngradeError" Value="Eine neuere Version von efa ist bereits installiert." />
+  <String Id="JdkDlg_Title" Value="Java-Laufzeit (JDK)" />
+  <String Id="JdkDlg_Text" Value="efa wird über Java gestartet. Dafür wird ein Java Development Kit (JDK 8 oder neuer) benötigt, dessen java- bzw. javaw-Programm im PATH verfügbar ist. Ein JDK kann auf der folgenden Seite heruntergeladen und selbst installiert werden. Die Installation von efa ist auch ohne JDK möglich." />
+  <!-- Why escaped markup: the hyperlink control reads the anchor tag from the attribute text. -->
+  <String Id="JdkLink" Value="&lt;a href=&quot;https://learn.microsoft.com/de-de/java/openjdk/download&quot;&gt;Microsoft OpenJDK herunterladen&lt;/a&gt;" />
 </WixLocalization>
 EOF
 

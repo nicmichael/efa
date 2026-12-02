@@ -23,8 +23,8 @@ validation and installation tests) exists only on Windows.
 | Scope | Per-user (`Scope="perUser"`) | No administrator rights needed. |
 | Install folder | Default `%LOCALAPPDATA%\efa`, user may choose any other folder in the wizard | Writable for the user without admin rights; keeps the choice the user asked for. |
 | Shortcuts | `efaBths` and `efaBase` on the Desktop and in the Start Menu folder `efa`, current user only | Matches the per-user scope. |
-| JDK | Wizard page with a link to the Microsoft OpenJDK download; JDK detection (see 3.3) | Installer does not ship a JDK. |
-| JDK missing | Warning only, installation continues | efa can run later once a JDK is installed. Blocking the installation would need a `LaunchCondition` in the generated `Product.wxs`. |
+| JDK | Wizard page with a link to the Microsoft OpenJDK download (see 3.3) | Installer does not ship a JDK. |
+| JDK check | Manual (`java -version`), no automatic detection in the installer | Registry-based detection was removed because its WiX 5 syntax was rejected (see 3.3). |
 | Code signing | Prepared, disabled (section 6) | No certificate available yet. |
 | Version | `ProductVersion` = `major.minor.patch` derived from the efa version | MSI versions must be numeric. Beta suffixes (`#19`) are not part of the MSI version. |
 | UpgradeCode | `0AD4CBBC-324F-4378-925B-D8F86218FAEA` (fixed) | Identifies the product family across versions. Must never change. |
@@ -35,7 +35,7 @@ validation and installation tests) exists only on Windows.
 ### 3.1 Wizard
 
 1. Welcome page
-2. **JDK page**: shows whether a JDK was detected and a link to the download page.
+2. **JDK page**: explains that efa needs a JDK on `PATH` and shows a link to the download page. The installation continues without a JDK.
 3. License (`COPYING.TXT`, German wizard texts)
 4. Install folder (default `%LOCALAPPDATA%\efa`, can be changed with "Durchsuchen")
 5. Progress and finish
@@ -47,22 +47,17 @@ validation and installation tests) exists only on Windows.
 - Desktop shortcuts `efaBths` and `efaBase`.
 - Both shortcuts start the `.bat` file with the install folder as working directory. `runefa.bat` uses relative paths (`program/efa.jar`), so this is required.
 
-### 3.3 JDK detection
+### 3.3 JDK check (manual)
 
-The installer checks for these registry keys and variables and reports a JDK if one exists:
+The installer does **not** detect a JDK. The JDK page only informs and links to the download.
+Reason: the earlier registry-based check used `Control` conditions and `Win64` attributes that
+WiX 5 rejects. Detection can be added again once the build runs on the Linux host.
 
-| Source | Key or variable |
-|--------|-----------------|
-| Oracle JDK 9 and newer | `HKLM\SOFTWARE\JavaSoft\JDK` |
-| Oracle JDK 8 | `HKLM\SOFTWARE\JavaSoft\Java Development Kit` |
-| Eclipse Adoptium | `HKLM\SOFTWARE\Eclipse Adoptium` |
-| Microsoft Build of OpenJDK | `HKLM\SOFTWARE\Microsoft\JDK` |
-| Manually set variable | `HKCU\Environment\JAVA_HOME` |
+Manual check after installation (new terminal): `java -version`
 
-**Result of the check (documented limitation):**
+**Documented limitation:**
 - `runefa.bat` starts efa with `javaw` and `java` taken from the `PATH`, not from `JAVA_HOME`.
-- A detected JDK whose `bin` folder is not in `PATH` is reported as found, but efa will not start.
-- The registry key names above can change between JDK vendors and versions. A JDK from another vendor is reported as missing. In that case the warning is shown, but the installation is not blocked.
+  A JDK that is installed but not in `PATH` does not start efa.
 
 ## 4. Linux build host
 
@@ -243,15 +238,18 @@ These points were written from WiX documentation but not compiled during develop
 | Point | Where | What to check |
 |-------|-------|---------------|
 | Dialog flow `WelcomeDlg` → `JdkInfoDlg` | `windowsmsiinstaller.sh`, `Publish ... Order="999"` | The JDK page appears between Welcome and License, and Back works. |
-| `RegistrySearch Type="directory"` | `windowsmsiinstaller.sh` | The JDK properties are set when a JDK is installed. |
-| Hyperlink control | `JdkLink` | The link opens the browser. |
+| Hyperlink control | `JdkLink` (escaped `<a href>` in the `.wxl` file) | The link opens the browser. |
 | Culture `de-DE` for WixUI strings | `wix build -culture de-DE` | Standard wizard texts are German. |
 | `wix msi validate` syntax | `validatemsi.bat` | Run `wix msi --help`; adjust if the subcommand differs in WiX 5.0.2. |
 
 ## 9. Known limitations
 
+- **WiX on Linux is not verified.** The first build on the Linux host failed with `WIX0389`
+  ("Directory/@Name ... is not a relative path") on every `Name` attribute. WiX printed
+  "only supports Windows, all behavior after this point is undefined". Status: open (see the
+  decision request to the maintainer). Until this is solved, the MSI cannot be built on Linux.
 - **ICE validation is Windows-only.** It cannot run on the Linux host, so run `validatemsi.bat` on Windows before each release.
-- **JDK detection is a hint, not a guarantee.** See section 3.3.
+- **No automatic JDK detection.** See section 3.3.
 - **Shortcut detection is name based.** The names `efaBths` and `efaBase` are fixed in `windowsmsiinstaller.sh` and must match the patterns in `validatemsi.bat`.
 - **Per-file components.** Each file is its own component, which makes the MSI large in component count but keeps repair and uninstall precise.
 - **Runtime data is kept on uninstall.** Files that efa creates while running are not removed.
