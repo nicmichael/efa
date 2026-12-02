@@ -102,11 +102,13 @@ section="Other"
 			<ChangeItem section="Stability">BugFix: Härtung/Korrektur potentieller Fehler in EfaUtil.</ChangeItem>
 			<ChangeItem section="Widget">BugFix: Härtung/Korrektur potentieller Fehler in allen Widgets.</ChangeItem>
 			<ChangeItem section="Stability">Neu: Aktualisierung Flatlaf auf Version 3.8 (Nov 2026)</ChangeItem>
+			<ChangeItem section="Other">Neu: efa2 verfügt jetzt über einen einfachen Windows-Installer (MSI Archiv) mit Installationshinweisen und Changelog. Der Installer wird über das Standard-Buildscript zukünftig immer mit erstellt.</ChangeItem>
 		</Changes>
 		<Changes lang="en">
 			<ChangeItem section="Stability">BugFix: Hardening/correction of potential errors in EfaUtil.</ChangeItem>
 			<ChangeItem section="Widget">BugFix: Hardening/correction of potential errors in all widgets.</ChangeItem>
 			<ChangeItem section="Stability">New: Update Flatlaf to version 3.8 (Nov 2026)</ChangeItem>
+			<ChangeItem section="Other">New: efa2 now has a simple Windows installer (MSI archive) with installation instructions and changelog. The installer will be created in the future via the standard build script.</ChangeItem>
  		</Changes>
 	</Version>
 	<Version>
