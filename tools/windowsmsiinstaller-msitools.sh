@@ -375,15 +375,21 @@ to_crlf < "$COPYING_SRC" > "$ZIPDIR/COPYING.TXT"
 sed "s|@EFA_VERSION@|$VERSION|g" "$README_DE_SRC" | to_crlf > "$ZIPDIR/README_DE.txt"
 sed "s|@EFA_VERSION@|$VERSION|g" "$README_EN_SRC" | to_crlf > "$ZIPDIR/README_EN.txt"
 
-
+# Why a subdirectory: the changelogs and images are grouped under changelog/, so the top level
+# of the archive stays limited to the MSI and the main documents.
+# Why no CRLF conversion: HTML and PNG files are copied byte for byte, converting them would corrupt the PNG images.
+mkdir -p "$ZIPDIR/changelog"
+for docfile in "${DOC_FILES[@]}"; do
+  cp "$DISTDIR/doc/$docfile" "$ZIPDIR/changelog/$docfile"
+done
 
 # Why rm -f: zip would otherwise add files to an old archive instead of replacing it.
 rm -f "$ZIPFILE"
 # Why an explicit file list: the archive contains exactly the intended files.
 # Why cd: zip stores the names as given, so the archive has no folder structure.
 # Why -X: no extra file attributes, so the archive does not depend on the build host.
-(cd "$ZIPDIR" && zip -q -X "$ZIPFILE" \
-  "$(basename "$OUTMSI")" COPYING.TXT README_DE.txt README_EN.txt "${DOC_FILES[@]}")
+(cd "$ZIPDIR" && zip -q -X -r "$ZIPFILE" \
+  "$(basename "$OUTMSI")" COPYING.TXT README_DE.txt README_EN.txt "changelog")
 
 if [ ! -f "$ZIPFILE" ]; then
   echo "ERROR: ZIP was not created: $ZIPFILE" >&2

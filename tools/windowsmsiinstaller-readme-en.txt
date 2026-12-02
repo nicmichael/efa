@@ -51,4 +51,4 @@ https://adoptium.net/de/temurin/releases?version=25&amp;os=windows&amp;package=j
 - Support Forum:                 http://forum.nmichael.de
 - DokuWiki:                      http://efa.nmichael.de/dokuwiki
 - GitHub (Source und Downloads): https://github.com/nicmichael/efa/releases
-- Changelog:                     changelog_en.html (English) and changelog_de.html (German)
+- Changelog:                    subdirectory "changelog": changelog_en.html (English) and changelog_de.html (German)
