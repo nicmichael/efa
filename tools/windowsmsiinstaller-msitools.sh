@@ -3,7 +3,7 @@
 #
 # Version history:
 #   1.2  2026-12-02  Creates the installation ZIP efa<version>-msi.zip next to the MSI:
-#                    MSI, LICENSE, COPYING.TXT, README_DE.txt, README_EN.txt, efa-Java-Download.txt.
+#                    MSI, COPYING.TXT, README_DE.txt, README_EN.txt.
 #   1.1  2026-12-02  Build files kept in msiinstaller-data/ instead of a temporary directory.
 #                    Java download entry opens a local help page instead of the online link.
 #                    Start Menu entries for documentation and Java; ARP help and about links.
@@ -76,13 +76,12 @@ for tool in zip html2text; do
   fi
 done
 
-# Why these paths: src/LICENSE and COPYING.TXT (repository root) are the license texts of the
+# Why these paths:  COPYING.TXT (repository root) ist the license text of the
 # project. They are located relative to this script, so the build does not depend on the current directory.
-LICENSE_SRC="$SCRIPT_DIR/../LICENSE"
 COPYING_SRC="$SCRIPT_DIR/../root/COPYING.TXT"
 README_DE_SRC="$SCRIPT_DIR/windowsmsiinstaller-readme-de.txt"
 README_EN_SRC="$SCRIPT_DIR/windowsmsiinstaller-readme-en.txt"
-for src in "$LICENSE_SRC" "$COPYING_SRC" "$README_DE_SRC" "$README_EN_SRC"; do
+for src in "$COPYING_SRC" "$README_DE_SRC" "$README_EN_SRC"; do
   if [ ! -f "$src" ]; then
     echo "ERROR: file for the installation ZIP not found: $src" >&2
     exit 2
@@ -349,19 +348,11 @@ ZIPFILE="$(cd "$(dirname "$OUTMSI")" && pwd)/efa${SAFE_VERSION}-msi.zip"
 
 # Why a copy: the archive gets exactly these files, and the source files stay untouched.
 cp "$OUTMSI" "$ZIPDIR/$(basename "$OUTMSI")"
-to_crlf < "$LICENSE_SRC" > "$ZIPDIR/LICENSE"
 to_crlf < "$COPYING_SRC" > "$ZIPDIR/COPYING.TXT"
 sed "s|@EFA_VERSION@|$VERSION|g" "$README_DE_SRC" | to_crlf > "$ZIPDIR/README_DE.txt"
 sed "s|@EFA_VERSION@|$VERSION|g" "$README_EN_SRC" | to_crlf > "$ZIPDIR/README_EN.txt"
 
-# Why html2text: the text version is generated from the same HTML page that the MSI ships,
-# so both versions always carry the same content.
-JAVA_TXT="$ZIPDIR/efa-Java-Download.txt"
-html2text < "$STAGE/efa-Java-Download.html" | to_crlf > "$JAVA_TXT"
-if [ ! -s "$JAVA_TXT" ]; then
-  echo "ERROR: text version of the Java page is empty: $JAVA_TXT" >&2
-  exit 1
-fi
+
 
 # Why rm -f: zip would otherwise add files to an old archive instead of replacing it.
 rm -f "$ZIPFILE"
@@ -369,7 +360,7 @@ rm -f "$ZIPFILE"
 # Why cd: zip stores the names as given, so the archive has no folder structure.
 # Why -X: no extra file attributes, so the archive does not depend on the build host.
 (cd "$ZIPDIR" && zip -q -X "$ZIPFILE" \
-  "$(basename "$OUTMSI")" LICENSE COPYING.TXT README_DE.txt README_EN.txt efa-Java-Download.txt)
+  "$(basename "$OUTMSI")" COPYING.TXT README_DE.txt README_EN.txt)
 
 if [ ! -f "$ZIPFILE" ]; then
   echo "ERROR: ZIP was not created: $ZIPFILE" >&2

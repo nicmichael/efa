@@ -6,8 +6,16 @@ This file is available in German (README_DE.txt) and English (README_EN.txt).
 1. Requirement: Java
 --------------------
 efa requires a Java Runtime (JRE) or a Java Development Kit (JDK), version 17 or higher.
-The enclosed file efa-Java-Download.txt explains where to get Java.
-The same information is available in the Start Menu under "efa Java-Download".
+
+Please install one of the following free variants and download the MSI variant. 
+The MSI variant provides the easiest installation.
+
+Option 1: Microsoft Build of OpenJDK
+https://learn.microsoft.com/de-de/java/openjdk/download
+
+Option 2: Eclipse Adoptium Temurin
+https://adoptium.net/de/temurin/releases?version=25&amp;os=windows&amp;package=jre
+
 
 2. Installation
 ---------------
