@@ -139,20 +139,21 @@ marked "CODE SIGNING". An unsigned MSI works, but Windows SmartScreen warns on d
 first run.
 
 To enable it once a certificate exists:
-1. Install `osslsigncode` on the Linux build host:
 
-   ```bash
-   sudo apt install osslsigncode
-
-   # Check
-   osslsigncode --version
-   ```
-
-   Other distributions: `dnf install osslsigncode` or `pacman -S osslsigncode`.
+1. Install `osslsigncode` on the Linux build host (commands below).
 2. Store the `.pfx` file outside the repository.
 3. Store the password in a file that only the build user can read.
 4. Remove the leading `# ` from the block and set `SIGN_PFX` and `SIGN_PASSFILE`.
 5. Replace the placeholders `<project URL>` and `<RFC 3161 timestamp server URL>`.
+
+Install on Debian/Ubuntu (other distributions: `dnf install osslsigncode` or `pacman -S osslsigncode`):
+
+```bash
+sudo apt install osslsigncode
+
+# Check
+osslsigncode --version
+```
 
 ## 7. Validation on Windows
 
