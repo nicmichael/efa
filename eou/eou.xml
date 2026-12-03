@@ -92,7 +92,7 @@ section="Other"
 	<Version>
         <VersionID>2.5.4_#8</VersionID>
         <ReleaseDate>03.12.2026</ReleaseDate>
-        <DownloadUrl>https://github.com/nicmichael/efa/releases/download/2.5.4_7/efa2.5.4_7.zip</DownloadUrl>
+        <DownloadUrl>https://github.com/nicmichael/efa/releases/download/2.5.4_8/efa2.5.4_8.zip</DownloadUrl>
         <DownloadSize>TODO</DownloadSize>
      	<MinimumJavaVersion>1.8</MinimumJavaVersion>
 		<MinimumEfaCloudVersion>2.3.3</MinimumEfaCloudVersion>
