@@ -14,6 +14,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Pattern;
 import java.util.zip.GZIPInputStream;
 
 import org.json.JSONArray;
@@ -48,6 +49,22 @@ public abstract class GithubReleaseUpdateProviderStrategy implements UpdateProvi
     private final int connectTimeoutMs;
     private final int readTimeoutMs;
     public static final String GITHUB = "GitHub";
+
+    /**
+     * Pattern for the main efa zip asset.
+     * The name must start with "efa", so unrelated zip assets of a release are ignored.
+     * The ".zip" must directly follow a digit at the end of the file name, so installer
+     * variants like "efa2.5.4_7-msi.zip" are excluded while "efa2.5.4_7.zip" is accepted.
+     * Case-insensitive, because the name or extension may be written in upper case.
+     */
+    private static final Pattern MAIN_ZIP_PATTERN = Pattern.compile("^efa.*\\d\\.zip$", Pattern.CASE_INSENSITIVE);
+
+    /**
+     * Pattern for asset names that are explicitly excluded, even if they match MAIN_ZIP_PATTERN.
+     * Installer packages contain "msi" or "installer" and are not the update package.
+     * Kept as a separate check so the exclusion stays visible and independent of the main pattern.
+     */
+    private static final Pattern EXCLUDED_ZIP_PATTERN = Pattern.compile("msi|installer", Pattern.CASE_INSENSITIVE);
 
     public GithubReleaseUpdateProviderStrategy(String owner, String repo,
             boolean includePrereleases, boolean includeDrafts, boolean includeProductionReleases,
@@ -256,9 +273,9 @@ public abstract class GithubReleaseUpdateProviderStrategy implements UpdateProvi
             }
 
             String name = asset.optString("name", "");
-            String url = asset.optString("browser_download_url", "");
 
-            if (!isZip(name, url)) {
+            // Only the main zip (digit directly before ".zip") is a valid update package.
+            if (!isZip(name)) {
                 continue;
             }
 
@@ -303,15 +320,25 @@ public abstract class GithubReleaseUpdateProviderStrategy implements UpdateProvi
 
     
     /**
-	 * Checks if the given name or URL indicates a zip file.
+	 * Checks if the asset name is the main efa zip file. Installer variants (e.g. "-msi.zip") are rejected, 
+	 * because they are not the update package.
 	 * @param name Asset name.
-	 * @param url Asset download URL.
-	 * @return true if either name ends with .zip or URL contains .zip, false otherwise.
+	 * @return true if the name ends with a digit followed by ".zip", false otherwise.
 	 * */
-    private boolean isZip(String name, String url) {
-        String n = name == null ? "" : name.toLowerCase(Locale.ROOT);
-        String u = url == null ? "" : url.toLowerCase(Locale.ROOT);
-        return n.endsWith(".zip") || u.contains(".zip");
+    private boolean isZip(String name) {
+    	
+    	/*
+    	 * The main efa zip asset must start with "efa" and end with a digit followed by ".zip".
+    	 * so efa2.5.4.5.zip efa2.5.4_5.zip are accepted, but 
+    	 * efa2.5.4_5-msi.zip or efa.2.5.4_5-msi-installer.zip are not. */
+        if (name == null) {
+            return false;
+        }
+        // Explicit exclusion of installer packages, checked before the positive match.
+        if (EXCLUDED_ZIP_PATTERN.matcher(name).find()) {
+            return false;
+        }
+        return MAIN_ZIP_PATTERN.matcher(name).find();
     }
     
 

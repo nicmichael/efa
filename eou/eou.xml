@@ -90,6 +90,26 @@ section="Other"
 		</Section>
 	</Sections>
 	<Version>
+        <VersionID>2.5.4_#8</VersionID>
+        <ReleaseDate>03.12.2026</ReleaseDate>
+        <DownloadUrl>https://github.com/nicmichael/efa/releases/download/2.5.4_7/efa2.5.4_7.zip</DownloadUrl>
+        <DownloadSize>TODO</DownloadSize>
+     	<MinimumJavaVersion>1.8</MinimumJavaVersion>
+		<MinimumEfaCloudVersion>2.3.3</MinimumEfaCloudVersion>
+        <ShowNotice lang="de">Wenn efaCloud eingesetzt wird, muss der Server mindestens Version 2.3.3 unterstützen. EfaCloud 2.4.0_12 und höher werden empfohlen.</ShowNotice>
+        <ShowNotice lang="en">If you use efaCloud, make sure your server at least supports efaCloud Version 2.3.3. It is recommended to upgrade to EfaCloud 2.4.0_12 or above.</ShowNotice>
+        <Changes lang="de">
+			<ChangeItem section="Admin/Online-Update">BugFix: Der Download über Github bezog nicht das korrekte ZIP, wenn mehrere ZIP-Dateien zum Download verfügbar waren (z.B. ZIP für Online-update und ZIP für den msi-windows-installer)</ChangeItem>
+			<ChangeItem section="Admin/Online-Update">BugFix: Der Neustart nach einem Online-update benötigt keine 15 Sekunden mehr, bis er durchgeführt wird.</ChangeItem>
+			<ChangeItem section="Other">Neu: efa2 verfügt jetzt über einen einfachen Windows-Installer (MSI Archiv) mit Installationshinweisen und Changelog. Der Installer wird über das Standard-Buildscript zukünftig immer mit erstellt.</ChangeItem>
+		</Changes>
+		<Changes lang="en">
+			<ChangeItem section="Admin/Online-Update">BugFix: GitHub Download did not get the right zip archive for download update, if there were multiple zips available (like zip for online-update and zip for msi-windows-installer)</ChangeItem>
+			<ChangeItem section="Admin/Online-Update">BugFix: Restart after an online update does not need 15 seconds anymore until it is performed.</ChangeItem>
+			<ChangeItem section="Other">New: efa2 now has a simple Windows installer (MSI archive) with installation instructions and changelog. The installer will be created in the future via the standard build script.</ChangeItem>
+ 		</Changes>
+	</Version>
+	<Version>
         <VersionID>2.5.4_#7</VersionID>
         <ReleaseDate>29.11.2026</ReleaseDate>
         <DownloadUrl>https://github.com/nicmichael/efa/releases/download/2.5.4_7/efa2.5.4_7.zip</DownloadUrl>
