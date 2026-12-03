@@ -662,6 +662,8 @@ class ExecuteAfterDownloadImpl implements ExecuteAfterDownload {
                 LogString.operationSuccessfullyCompleted(
                 International.getMessage("Online-Update auf Version {version}", versionId)));
         if (parent != null) {
+			// now we have the permission to exit efa
+			Daten.requestShutdown();
             if (Daten.program != null) {
                 Daten.haltProgram(Daten.program.restart());
             } else {
