@@ -12,7 +12,9 @@ Download (Linux):
     wget https://download.geonames.org/export/dump/cities15000.zip
 
 Examples:
-    # Germany, Austria, Switzerland, France; cities with at least 50,000 inhabitants
+    # European, American, British cities with at least 1000 inhabitants
+    # including other countries that are very active in rowing and canoeing sports.
+    # default helps to keep the output file size small and efa's place picker responsive.
     python3 generate_geonames_places.py --input cities15000.zip
 
     # Only Germany, cities between 100,000 and 1,000,000 inhabitants
@@ -47,8 +49,8 @@ COL_POPULATION = 14
 # mountains or rivers are excluded because they are not meaningful as locations.
 FEATURE_CLASS_POPULATED_PLACE = "P"
 
-DEFAULT_COUNTRIES = "DE,AT,CH,FR"
-DEFAULT_MIN_POPULATION = 50000
+DEFAULT_COUNTRIES = "AD,AL,AT,AU,BA,BE,BG,CA,CH,CY,CZ,DE,DK,EE,ES,FI,FR,GB,GR,HR,HU,IE,IS,IT,LI,LT,LU,LV,MC,MD,ME,MK,MT,NL,NO,NZ,PL,PT,RO,RS,SE,SI,SK,SM,UA,US,VA,XK"
+DEFAULT_MIN_POPULATION = 1000
 
 # Header of the generated file. efa's loader uses it to skip the first line.
 OUTPUT_HEADER = ["name", "country", "latitude", "longitude", "population"]
