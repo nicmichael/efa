@@ -89,6 +89,30 @@ COUNTRY_LANGUAGE = {
     "SK": "sk", "SM": "it", "UA": "uk", "US": "en", "VA": "it", "XK": "sq",
 }
 
+# Fixed German region names for DE, AT and CH, keyed by GeoNames admin1 code. GeoNames
+# often has no preferred German name for these regions (e.g. Lower Saxony would stay
+# English), so the names are stored here. They take precedence over alternate names.
+STATIC_REGION_NAMES = {
+    # Germany (Bundesländer)
+    "DE.01": "Baden-Württemberg", "DE.02": "Bayern", "DE.03": "Bremen",
+    "DE.04": "Hamburg", "DE.05": "Hessen", "DE.06": "Niedersachsen",
+    "DE.07": "Nordrhein-Westfalen", "DE.08": "Rheinland-Pfalz", "DE.09": "Saarland",
+    "DE.10": "Schleswig-Holstein", "DE.11": "Brandenburg", "DE.12": "Mecklenburg-Vorpommern",
+    "DE.13": "Sachsen", "DE.14": "Sachsen-Anhalt", "DE.15": "Thüringen", "DE.16": "Berlin",
+    # Austria (Bundesländer)
+    "AT.01": "Burgenland", "AT.02": "Kärnten", "AT.03": "Niederösterreich",
+    "AT.04": "Oberösterreich", "AT.05": "Salzburg", "AT.06": "Steiermark",
+    "AT.07": "Tirol", "AT.08": "Vorarlberg", "AT.09": "Wien",
+    # Switzerland (Kantone)
+    "CH.AG": "Aargau", "CH.AI": "Appenzell Innerrhoden", "CH.AR": "Appenzell Ausserrhoden",
+    "CH.BE": "Bern", "CH.BL": "Basel-Landschaft", "CH.BS": "Basel-Stadt",
+    "CH.FR": "Freiburg", "CH.GE": "Genf", "CH.GL": "Glarus", "CH.GR": "Graubünden",
+    "CH.JU": "Jura", "CH.LU": "Luzern", "CH.NE": "Neuenburg", "CH.NW": "Nidwalden",
+    "CH.OW": "Obwalden", "CH.SG": "St. Gallen", "CH.SH": "Schaffhausen", "CH.SO": "Solothurn",
+    "CH.SZ": "Schwyz", "CH.TG": "Thurgau", "CH.TI": "Tessin", "CH.UR": "Uri",
+    "CH.VD": "Waadt", "CH.VS": "Wallis", "CH.ZG": "Zug", "CH.ZH": "Zürich",
+}
+
 # One selected place. The admin keys point into the GeoNames code files and are
 # None when the dump has no code for that level.
 Place = namedtuple("Place", ["name", "country", "latitude", "longitude",
@@ -330,11 +354,15 @@ def load_alternate_names(path, wanted):
     return names
 
 
-def resolve_names(entries, alternate_names):
+def resolve_names(entries, alternate_names, overrides=None):
     # The country code is the first part of the key, e.g. "DE" in "DE.02". The local
-    # name is used when one exists, otherwise the English name stays.
+    # name is used when one exists, otherwise the English name stays. Overrides come
+    # first, because they cover regions where GeoNames has no usable local name.
     resolved = {}
     for key, (name, geoname_id) in entries.items():
+        if overrides and key in overrides:
+            resolved[key] = overrides[key]
+            continue
         language = COUNTRY_LANGUAGE.get(key.split(".")[0])
         local_name = alternate_names.get((geoname_id, language)) if language else None
         resolved[key] = local_name or name
@@ -490,7 +518,7 @@ def load_names(args):
             sys.stderr.write("error: cannot read alternate names: %s\n" % e)
             return None
     return (admin1_entries, admin2_entries,
-            resolve_names(admin1_entries, alternate_names),
+            resolve_names(admin1_entries, alternate_names, STATIC_REGION_NAMES),
             resolve_names(admin2_entries, alternate_names))
 
 
