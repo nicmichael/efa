@@ -29,7 +29,7 @@ Examples:
     python3 generate_geonames_places.py --input cities15000.zip \
         --admin1 admin1CodesASCII.txt --admin2 admin2Codes.txt
 
-    # Same, with German names (preferred name from GeoNames alternateNamesV2.zip, ~ large file)
+    # Same, with local names (preferred name in the language of each country)
     python3 generate_geonames_places.py --input cities15000.zip \
         --admin1 admin1CodesASCII.txt --admin2 admin2Codes.txt \
         --alternates alternateNamesV2.zip
@@ -68,7 +68,19 @@ COL_ALT_GEONAME_ID = 1
 COL_ALT_LANGUAGE = 2
 COL_ALT_NAME = 3
 COL_ALT_PREFERRED = 4
-ALTERNATE_LANGUAGE = "de"
+# Language of the region and county names per country (ISO 639-1). The local
+# language is used so that a place shows its names as the country itself does.
+# Countries with several official languages get the one listed here. If GeoNames
+# has no preferred name in that language, the English name is used instead.
+COUNTRY_LANGUAGE = {
+    "AD": "ca", "AL": "sq", "AT": "de", "AU": "en", "BA": "bs", "BE": "nl", "BG": "bg",
+    "CA": "en", "CH": "de", "CY": "el", "CZ": "cs", "DE": "de", "DK": "da", "EE": "et",
+    "ES": "es", "FI": "fi", "FR": "fr", "GB": "en", "GR": "el", "HR": "hr", "HU": "hu",
+    "IE": "en", "IS": "is", "IT": "it", "LI": "de", "LT": "lt", "LU": "lb", "LV": "lv",
+    "MC": "fr", "MD": "ro", "ME": "sr", "MK": "mk", "MT": "mt", "NL": "nl", "NO": "no",
+    "NZ": "en", "PL": "pl", "PT": "pt", "RO": "ro", "RS": "sr", "SE": "sv", "SI": "sl",
+    "SK": "sk", "SM": "it", "UA": "uk", "US": "en", "VA": "it", "XK": "sq",
+}
 
 # One selected place. The admin keys point into the GeoNames code files and are
 # None when the dump has no code for that level.
@@ -127,7 +139,8 @@ def parse_args(argv):
     parser.add_argument(
         "--alternates", default=None,
         help="Optional GeoNames alternateNamesV2.zip or .txt. Replaces the English region and county names "
-             "with the German preferred names. Requires --admin1 and/or --admin2."
+             "with the preferred name in the language of the country (see COUNTRY_LANGUAGE). "
+             "Requires --admin1 and/or --admin2."
     )
     args = parser.parse_args(argv)
 
@@ -192,7 +205,7 @@ def format_coordinate(value):
 
 def load_code_names(path):
     # Each code file row is: key, name, asciiname, GeoNames id. The id is kept so
-    # the German alternate name can be looked up, because the code file names are English.
+    # the local alternate name can be looked up, because the code file names are English.
     entries = {}
     with io.open(path, "r", encoding="utf-8", newline="") as text:
         for row in csv.reader(text, delimiter="\t", quoting=csv.QUOTE_NONE):
@@ -201,29 +214,35 @@ def load_code_names(path):
     return entries
 
 
-def load_german_names(path, wanted_ids):
+def load_alternate_names(path, wanted):
     # alternateNamesV2 lists alternative names of all GeoNames features in all
-    # languages. Only the German preferred name of the needed features is kept, so
-    # memory stays small even though the file itself is large.
+    # languages. Only the preferred names listed in wanted, given as (GeoNames id,
+    # language) pairs, are kept, so memory stays small even though the file is large.
+    languages = set(language for _geoname_id, language in wanted)
     names = {}
     for row in iter_rows(path):
         if len(row) <= COL_ALT_PREFERRED:
             continue
-        if row[COL_ALT_LANGUAGE] != ALTERNATE_LANGUAGE or row[COL_ALT_PREFERRED] != "1":
+        language = row[COL_ALT_LANGUAGE]
+        if language not in languages or row[COL_ALT_PREFERRED] != "1":
             continue
-        geoname_id = row[COL_ALT_GEONAME_ID]
+        key = (row[COL_ALT_GEONAME_ID], language)
         # An empty name would replace the English fallback with nothing, so it is skipped.
         name = clean_name(row[COL_ALT_NAME])
-        if geoname_id in wanted_ids and name and geoname_id not in names:
-            names[geoname_id] = name
+        if key in wanted and name and key not in names:
+            names[key] = name
     return names
 
 
-def resolve_names(entries, german_names):
-    # Falls back to the English name where GeoNames has no German preferred name,
-    # so every region and county still gets a readable label.
-    return {key: german_names.get(geoname_id, name)
-            for key, (name, geoname_id) in entries.items()}
+def resolve_names(entries, alternate_names):
+    # The country code is the first part of the key, e.g. "DE" in "DE.02". The local
+    # name is used when one exists, otherwise the English name stays.
+    resolved = {}
+    for key, (name, geoname_id) in entries.items():
+        language = COUNTRY_LANGUAGE.get(key.split(".")[0])
+        local_name = alternate_names.get((geoname_id, language)) if language else None
+        resolved[key] = local_name or name
+    return resolved
 
 
 def disambiguate(places, admin1_names, admin2_names):
@@ -326,18 +345,22 @@ def main(argv=None):
         sys.stderr.write("error: cannot read code file: %s\n" % e)
         return 1
 
-    # Without the German names, duplicate names keep the English labels.
-    german_names = {}
+    # Without alternate names, duplicate names keep the English labels. Only the
+    # codes of the selected countries are needed, which keeps the lookup set small.
+    alternate_names = {}
     if args.alternates:
-        wanted_ids = set(geoname_id for _name, geoname_id in admin1_entries.values())
-        wanted_ids.update(geoname_id for _name, geoname_id in admin2_entries.values())
+        wanted = set()
+        for key, (_name, geoname_id) in list(admin1_entries.items()) + list(admin2_entries.items()):
+            country = key.split(".")[0]
+            if country in args.countries and country in COUNTRY_LANGUAGE:
+                wanted.add((geoname_id, COUNTRY_LANGUAGE[country]))
         try:
-            german_names = load_german_names(args.alternates, wanted_ids)
+            alternate_names = load_alternate_names(args.alternates, wanted)
         except (IOError, OSError, ValueError, zipfile.BadZipfile, csv.Error) as e:
             sys.stderr.write("error: cannot read alternate names: %s\n" % e)
             return 1
-    admin1_names = resolve_names(admin1_entries, german_names)
-    admin2_names = resolve_names(admin2_entries, german_names)
+    admin1_names = resolve_names(admin1_entries, alternate_names)
+    admin2_names = resolve_names(admin2_entries, alternate_names)
 
     try:
         rows = iter_rows(args.input)
