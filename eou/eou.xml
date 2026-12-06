@@ -89,6 +89,22 @@ section="Other"
 			<Translation lang="en">Other</Translation>
 		</Section>
 	</Sections>
+		<Version>
+        <VersionID>2.5.4_#9</VersionID>
+        <ReleaseDate>06.12.2026</ReleaseDate>
+        <DownloadUrl>https://github.com/nicmichael/efa/releases/download/2.5.4_9/efa2.5.4_9.zip</DownloadUrl>
+        <DownloadSize>TODO</DownloadSize>
+     	<MinimumJavaVersion>1.8</MinimumJavaVersion>
+		<MinimumEfaCloudVersion>2.3.3</MinimumEfaCloudVersion>
+        <ShowNotice lang="de">Wenn efaCloud eingesetzt wird, muss der Server mindestens Version 2.3.3 unterstützen. EfaCloud 2.4.0_12 und höher werden empfohlen.</ShowNotice>
+        <ShowNotice lang="en">If you use efaCloud, make sure your server at least supports efaCloud Version 2.3.3. It is recommended to upgrade to EfaCloud 2.4.0_12 or above.</ShowNotice>
+        <Changes lang="de">
+			<ChangeItem section="Admin/Configuration">Neu: Bei der Eingabe von Geokoordinaten (Tageszeit-Widget, Wetter-Widget) steht eine Orts-Auswahlliste zur Verfügung.</ChangeItem>
+		</Changes>
+		<Changes lang="en">
+			<ChangeItem section="Admin/Configuration">New: When entering geo-coordinates (daytime widget, weather widget), a place selection list is available.</ChangeItem>
+ 		</Changes>
+	</Version>
 	<Version>
         <VersionID>2.5.4_#8</VersionID>
         <ReleaseDate>03.12.2026</ReleaseDate>
