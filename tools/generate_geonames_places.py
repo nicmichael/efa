@@ -103,7 +103,7 @@ DEFAULT_MIN_POPULATION = 1000
 
 # Header of the generated file. efa's loader uses it to skip the first line.
 # Population is not written: efa does not display it, and the file stays smaller.
-# It is still used for filtering and sorting.
+# It is still used for filtering.
 OUTPUT_HEADER = ["name", "country", "latitude", "longitude"]
 
 DEFAULT_OUTPUT = os.path.normpath(os.path.join(SCRIPT_DIR, "..", "cfg", "geonames_places.tsv"))
@@ -431,7 +431,7 @@ def write_output(path, places):
     try:
         with io.open(tmp_path, "w", encoding="utf-8", newline="\n") as out:
             out.write("\t".join(OUTPUT_HEADER) + "\n")
-            # The population is only needed for selection and sorting, so it is not written.
+            # The population is only needed for selection, so it is not written.
             for place in places:
                 out.write("\t".join([place.name, place.country,
                                      place.latitude, place.longitude]) + "\n")
@@ -531,9 +531,10 @@ def main(argv=None):
 
     places = disambiguate(places, admin1_entries, admin1_names, admin2_names)
 
-    # Sorting by population (largest first) and then by name makes the output
-    # deterministic, so regenerated files can be compared with diff.
-    places.sort(key=lambda p: (-p.population, p.name))
+    # Sorting by name and then by country gives an alphabetical file that is easy
+    # to scan. The country only breaks ties between identical names, so the order
+    # stays deterministic and regenerated files can be compared with diff.
+    places.sort(key=lambda p: (p.name, p.country))
     # An empty result would replace a working base file with a header-only one,
     # so the existing file is kept and the run fails instead.
     if not places:
