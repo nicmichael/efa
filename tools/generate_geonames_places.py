@@ -23,6 +23,12 @@ Examples:
     python3 generate_geonames_places.py --input cities15000.zip \
         --countries DE --min-population 100000 --max-population 1000000
 
+    # Duplicate names get region and county added, e.g. "Bamberg (Bamberg, Bayern)".
+    # The two code files are optional and are read from the GeoNames download
+    # (https://download.geonames.org/export/dump/admin1CodesASCII.txt and admin2Codes.txt).
+    python3 generate_geonames_places.py --input cities15000.zip \
+        --admin1 admin1CodesASCII.txt --admin2 admin2Codes.txt
+
     # Custom output location
     python3 generate_geonames_places.py --input cities15000.txt --output ./places.tsv
 
@@ -36,7 +42,7 @@ import os
 import re
 import sys
 import zipfile
-from collections import Counter
+from collections import Counter, namedtuple
 
 # Column positions of the GeoNames "cities" dump (tab separated, no header).
 # Reference: https://download.geonames.org/export/dump/readme.txt
@@ -46,6 +52,13 @@ COL_LONGITUDE = 5
 COL_FEATURE_CLASS = 6
 COL_COUNTRY = 8
 COL_POPULATION = 14
+COL_ADMIN1 = 10  # state, region or province code, e.g. "02" for Bayern in DE
+COL_ADMIN2 = 11  # county code, e.g. "09162" for Landkreis Bamberg in DE
+
+# One selected place. The admin keys point into the GeoNames code files and are
+# None when the dump has no code for that level.
+Place = namedtuple("Place", ["name", "country", "latitude", "longitude",
+                             "population", "admin1_key", "admin2_key"])
 
 # "P" marks populated places (cities, towns, villages). Other classes such as
 # mountains or rivers are excluded because they are not meaningful as locations.
@@ -87,6 +100,14 @@ def parse_args(argv):
     parser.add_argument(
         "--max-population", type=int, default=None,
         help="Optional maximum number of inhabitants. Without this option there is no upper limit."
+    )
+    parser.add_argument(
+        "--admin1", default=None,
+        help="Optional GeoNames admin1CodesASCII.txt. Adds the region (e.g. Bayern) to duplicate place names."
+    )
+    parser.add_argument(
+        "--admin2", default=None,
+        help="Optional GeoNames admin2Codes.txt. Adds the county if the region does not separate duplicate names."
     )
     args = parser.parse_args(argv)
 
@@ -147,6 +168,44 @@ def format_coordinate(value):
     return text.rstrip("0").rstrip(".")
 
 
+def load_code_names(path):
+    # The GeoNames code files map a key such as "DE.02" to a display name in the
+    # second column. Keys are kept as text, because county codes can have leading zeros.
+    names = {}
+    with io.open(path, "r", encoding="utf-8", newline="") as text:
+        for row in csv.reader(text, delimiter="\t", quoting=csv.QUOTE_NONE):
+            if len(row) >= 2:
+                names[row[0]] = row[1].strip()
+    return names
+
+
+def disambiguate(places, admin1_names, admin2_names):
+    # Only names that occur more than once in the same country are ambiguous, so
+    # all other places keep their plain name and the picker list stays short.
+    name_counts = Counter((p.name, p.country) for p in places)
+    regions = [admin1_names.get(p.admin1_key, "") if p.admin1_key else "" for p in places]
+    # The region is tried first. The county is only added where name, country and
+    # region still do not tell the places apart.
+    region_counts = Counter((p.name, p.country, r) for p, r in zip(places, regions))
+    result = []
+    for place, region in zip(places, regions):
+        if name_counts[(place.name, place.country)] < 2:
+            result.append(place)
+            continue
+        qualifiers = []
+        if region_counts[(place.name, place.country, region)] > 1 and place.admin2_key:
+            county = admin2_names.get(place.admin2_key, "")
+            if county:
+                qualifiers.append(county)
+        if region:
+            qualifiers.append(region)
+        if qualifiers:
+            result.append(place._replace(name="%s (%s)" % (place.name, ", ".join(qualifiers))))
+        else:
+            result.append(place)
+    return result
+
+
 def select_places(rows, countries, min_population, max_population, stats):
     for row in rows:
         if len(row) <= COL_POPULATION:
@@ -174,8 +233,15 @@ def select_places(rows, countries, min_population, max_population, stats):
         if max_population is not None and population > max_population:
             continue
         stats["selected:" + country] += 1
-        yield (clean_name(row[COL_NAME]), country,
-               format_coordinate(latitude), format_coordinate(longitude), population)
+        # Admin keys follow the GeoNames code format, e.g. "DE.02" for a state and
+        # "DE.02.09162" for a county. A county code is meaningless without its state.
+        admin1 = row[COL_ADMIN1]
+        admin2 = row[COL_ADMIN2]
+        admin1_key = "%s.%s" % (country, admin1) if admin1 else None
+        admin2_key = "%s.%s.%s" % (country, admin1, admin2) if admin1 and admin2 else None
+        yield Place(clean_name(row[COL_NAME]), country,
+                    format_coordinate(latitude), format_coordinate(longitude),
+                    population, admin1_key, admin2_key)
 
 
 def write_output(path, places):
@@ -188,9 +254,10 @@ def write_output(path, places):
     try:
         with io.open(tmp_path, "w", encoding="utf-8", newline="\n") as out:
             out.write("\t".join(OUTPUT_HEADER) + "\n")
-            # The population is unpacked but not written; it was only needed for selection and sorting.
-            for name, country, latitude, longitude, _population in places:
-                out.write("\t".join([name, country, latitude, longitude]) + "\n")
+            # The population is only needed for selection and sorting, so it is not written.
+            for place in places:
+                out.write("\t".join([place.name, place.country,
+                                     place.latitude, place.longitude]) + "\n")
         os.replace(tmp_path, path)
     except BaseException:
         # Remove the partial temporary file so that a failed run leaves no stray
@@ -204,6 +271,9 @@ def main(argv=None):
     args = parse_args(sys.argv[1:] if argv is None else argv)
     stats = Counter()
     try:
+        # The code files are optional. Without them, duplicate names stay unchanged.
+        admin1_names = load_code_names(args.admin1) if args.admin1 else {}
+        admin2_names = load_code_names(args.admin2) if args.admin2 else {}
         rows = iter_rows(args.input)
         places = list(select_places(rows, args.countries, args.min_population,
                                     args.max_population, stats))
@@ -211,9 +281,11 @@ def main(argv=None):
         sys.stderr.write("error: cannot read input: %s\n" % e)
         return 1
 
+    places = disambiguate(places, admin1_names, admin2_names)
+
     # Sorting by population (largest first) and then by name makes the output
     # deterministic, so regenerated files can be compared with diff.
-    places.sort(key=lambda p: (-p[4], p[0]))
+    places.sort(key=lambda p: (-p.population, p.name))
     # An empty result would replace a working base file with a header-only one,
     # so the existing file is kept and the run fails instead.
     if not places:
