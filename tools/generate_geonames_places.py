@@ -256,7 +256,12 @@ def iter_rows(source_path):
             members = [m for m in archive.namelist() if m.lower().endswith(".txt")]
             if not members:
                 raise ValueError("no .txt file found in archive " + source_path)
-            with archive.open(members[0]) as raw:
+            # GeoNames archives can contain more than one .txt file, e.g.
+            # alternateNamesV2.zip also holds iso-languagecodes.txt. The data file
+            # has the same base name as the archive, so it is preferred.
+            data_name = os.path.splitext(os.path.basename(source_path))[0] + ".txt"
+            member = data_name if data_name in members else members[0]
+            with archive.open(member) as raw:
                 # GeoNames files are UTF-8. QUOTE_NONE is required because GeoNames
                 # names may contain quote characters that must not be interpreted.
                 with io.TextIOWrapper(raw, encoding="utf-8", newline="") as text:
@@ -294,6 +299,14 @@ def load_code_names(path):
     return entries
 
 
+def log_mapping(title, mapping):
+    # Entries are written sorted, so two runs can be compared line by line with diff.
+    # The title tells in the log which table the entries belong to.
+    log.debug("%s: %d entries", title, len(mapping))
+    for key in sorted(mapping):
+        log.debug("%s: %s = %s", title, key, mapping[key])
+
+
 def load_alternate_names(path, wanted):
     # alternateNamesV2 lists alternative names of all GeoNames features in all
     # languages. Only the preferred names listed in wanted, given as (GeoNames id,
@@ -311,6 +324,9 @@ def load_alternate_names(path, wanted):
         name = clean_name(row[COL_ALT_NAME])
         if key in wanted and name and key not in names:
             names[key] = name
+    # The raw alternate names are logged here, before resolve_names maps them to
+    # the codes, so a wrong GeoNames id or language can be told apart from a wrong mapping.
+    log_mapping("alternate names", names)
     return names
 
 
@@ -529,6 +545,10 @@ def main(argv=None):
         sys.stderr.write("error: cannot write output: %s\n" % e)
         return 1
 
+    # The final labels for regions and counties are logged last, because they are
+    # what ends up in the output. This makes a wrong region name visible in the log.
+    log_mapping("resolved admin1 names", admin1_names)
+    log_mapping("resolved admin2 names", admin2_names)
     print_summary(args, stats, per_country, places)
     return 0
 
