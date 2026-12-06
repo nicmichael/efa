@@ -53,7 +53,9 @@ DEFAULT_COUNTRIES = "AD,AL,AT,AU,BA,BE,BG,CA,CH,CY,CZ,DE,DK,EE,ES,FI,FR,GB,GR,HR
 DEFAULT_MIN_POPULATION = 1000
 
 # Header of the generated file. efa's loader uses it to skip the first line.
-OUTPUT_HEADER = ["name", "country", "latitude", "longitude", "population"]
+# Population is not written: efa does not display it, and the file stays smaller.
+# It is still used for filtering and sorting.
+OUTPUT_HEADER = ["name", "country", "latitude", "longitude"]
 
 DEFAULT_OUTPUT = os.path.join(
     os.path.dirname(os.path.abspath(__file__)), "..", "cfg", "geonames_places.tsv"
@@ -163,7 +165,7 @@ def select_places(rows, countries, min_population, max_population, stats):
             continue
         stats["selected:" + country] += 1
         yield (clean_name(row[COL_NAME]), country,
-               row[COL_LATITUDE], row[COL_LONGITUDE], population)
+               format_coordinate(latitude), format_coordinate(longitude), population)
 
 
 def write_output(path, places):
@@ -175,8 +177,9 @@ def write_output(path, places):
     tmp_path = path + ".tmp"
     with io.open(tmp_path, "w", encoding="utf-8", newline="\n") as out:
         out.write("\t".join(OUTPUT_HEADER) + "\n")
-        for name, country, latitude, longitude, population in places:
-            out.write("\t".join([name, country, latitude, longitude, str(population)]) + "\n")
+        # The population is unpacked but not written; it was only needed for selection and sorting.
+        for name, country, latitude, longitude, _population in places:
+            out.write("\t".join([name, country, latitude, longitude]) + "\n")
     os.replace(tmp_path, path)
 
 
