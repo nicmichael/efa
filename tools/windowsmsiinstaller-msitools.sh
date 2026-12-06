@@ -2,6 +2,7 @@
 # windowsmsiinstaller-msitools.sh
 #
 # Version history:
+#   1.4  2026-12-06  Added further comments in this script.
 #   1.3  2026-12-02  Desktop shortcuts as own feature (left out with msiexec REMOVE=DesktopShortcuts).
 #                    Same-version builds (e.g. 2.4.1#19 -> #20) replace each other.
 #                    ARP entry shows install location, no "Change" button; package comments added.
@@ -14,6 +15,8 @@
 #   1.0  2026-12-02  First wixl variant (version not documented).
 #
 # Builds the efa Windows Installer package (MSI) on Linux with msitools (wixl).
+# Creates a ZIP with the MSI, the license and the bilingual notes. The MSI is 64-bit only,
+# as the needed Java distributions are 64-bit only. 
 # Design and requirements: see windowsmsiinstaller-msitools.md
 #
 # Usage:
@@ -31,8 +34,13 @@
 
 set -euo pipefail
 
-# Fixed product family GUID. Why: identical to the WiX 5 variant, so both packages describe
-# the same product. It must never change between releases.
+# Fixed product family GUID. Used for the same product. It must never change between releases.
+# Why: the UpgradeCode is used by Windows Installer to identify the product family and to
+# replace older versions instead of installing side by side. It must be a valid GUID.
+
+# Recommendation when to change: only if the product is renamed or fundamentally changed 
+# (for instance, a new version is created that is not compatible with the old one).
+# Then a new UpgradeCode has to be generated and the old one is retired.
 UPGRADE_CODE="0AD4CBBC-324F-4378-925B-D8F86218FAEA"
 
 WIXL=${WIXL:-wixl}
@@ -232,9 +240,9 @@ echo "Files: $FILE_COUNT, directories: $DIR_COUNT"
 echo "Writing wixl source ..."
 echo "------------------------------------------------------------------"
 PRODUCT="$WORK/Product.wxs"
-# Why InstallScope perUser: efa is installed for the current user only, so no administrator
+# InstallScope perUser: efa is installed for the current user only, so no administrator
 # rights are required and the files stay in the user's profile.
-# Why no wizard: wixl cannot build WixUI_InstallDir. The default folder is used; another
+# no wizard: wixl cannot build WixUI_InstallDir. The default folder is used; another
 # folder can only be set with msiexec INSTALLDIR=... (see the documentation).
 cat > "$PRODUCT" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
@@ -246,22 +254,23 @@ cat > "$PRODUCT" <<EOF
              InstallPrivileges="limited" Description="efa2 Logbook installer"
              Comments="efa2 Logbook - Installation fuer den aktuellen Benutzer" />
 
-    <!-- Why MajorUpgrade: replaces older efa versions instead of installing side by side. -->
-    <!-- Why AllowSameVersionUpgrades: beta builds with the same numeric version (e.g. 2.4.1#19
-         and 2.4.1#20) must replace each other instead of being rejected. -->
+    <!-- MajorUpgrade: replaces older efa versions instead of installing side by side. -->
+    <!-- AllowSameVersionUpgrades: beta builds with the same numeric version (e.g. 2.4.1_#19
+         and 2.4.1_#20) must replace each other instead of being rejected. -->
     <MajorUpgrade DowngradeErrorMessage="Eine neuere Version von efa2 ist bereits installiert."
                   AllowSameVersionUpgrades="yes" />
 
-    <!-- Why EmbedCab: a single MSI file is easier to distribute and to validate. -->
+    <!-- EmbedCab: a single MSI file is easier to distribute and to validate. -->
     <Media Id="1" Cabinet="efa.cab" EmbedCab="yes" />
 
     <Icon Id="efa.ico" SourceFile="$(xml_escape "$STAGE/efa.ico")" />
     <Property Id="ARPPRODUCTICON" Value="efa.ico" />
-    <!-- Why ARP properties: the Windows uninstall list links to the support forum and project page. -->
+    <!-- ARP properties: the Windows uninstall list links to the support forum and project page. -->
     <Property Id="ARPHELPLINK" Value="http://forum.nmichael.de" />
     <Property Id="ARPURLINFOABOUT" Value="http://efa.nmichael.de" />
 
-    <!-- Why LocalAppDataFolder: user-writable, no administrator rights needed. -->
+    <!-- LocalAppDataFolder: user-writable, no administrator rights needed.
+         This enables the integrated Online-Update of efa2 to update an existing version. -->
     <Directory Id="TARGETDIR" Name="SourceDir">
       <Directory Id="LocalAppDataFolder">
         <Directory Id="INSTALLDIR" Name="efa">
@@ -272,22 +281,22 @@ $(cat "$TREE")
       <Directory Id="ProgramMenuFolder">
         <Directory Id="AppMenuDir" Name="efa">
 
-          <!-- Why a RegistryValue key path: a per-user shortcut component needs a key path,
+          <!-- RegistryValue key path: a per-user shortcut component needs a key path,
                and the HKCU value keeps it tied to the current user. -->
           <Component Id="cmpStartMenuShortcuts" Guid="*">
             <Shortcut Id="scStartBths" Name="efa Bootshaus" Description="efa Bootshaus"
                       Target="[#fBths]" WorkingDirectory="INSTALLDIR" Icon="efa.ico" />
             <Shortcut Id="scStartBase" Name="efa Base" Description="efa Base"
                       Target="[#fBase]" WorkingDirectory="INSTALLDIR" Icon="efa.ico" />
-            <!-- Why a Start Menu entry: the documentation is reachable without searching the install folder. -->
+            <!-- Start Menu entry: the documentation is reachable without searching the install folder. -->
             <Shortcut Id="scStartDoc" Name="efa Dokumentation" Description="efa Dokumentation"
                       Target="[#fDocIndex]" />
-            <!-- Why a Start Menu entry for Java: the page explains which Java version efa needs. -->
+            <!-- Start Menu entry for Java: the page explains which Java version efa needs. -->
             <Shortcut Id="scStartJava" Name="efa Java-Download" Description="efa Java-Download"
                       Target="[#fJavaDownload]" />
             <RegistryValue Root="HKCU" Key="Software\efa\Installer" Name="StartMenuShortcuts"
                            Type="integer" Value="1" KeyPath="yes" />
-            <!-- Why RemoveFolder: the Start Menu folder "efa" is removed on uninstall if empty. -->
+            <!-- RemoveFolder: the Start Menu folder "efa" is removed on uninstall if empty. -->
             <RemoveFolder Id="rfAppMenuDir" On="uninstall" />
           </Component>
 
@@ -311,7 +320,7 @@ $(cat "$COMPREFS")
       <ComponentRef Id="cmpStartMenuShortcuts" />
     </Feature>
 
-    <!-- Why a separate feature: the desktop shortcuts can be left out with
+    <!-- Separate feature DesktopShortcuts: the desktop shortcuts can be left out with
          msiexec ... REMOVE=DesktopShortcuts without touching the program files. -->
     <Feature Id="DesktopShortcuts" Title="Desktop-Verknuepfungen" Level="1"
              Description="Legt Verknuepfungen auf dem Desktop an.">
@@ -325,7 +334,7 @@ EOF
 echo "Building MSI with msitools (wixl) ..."
 echo "------------------------------------------------------------------"
 mkdir -p "$(dirname "$OUTMSI")"
-# Why -a x64: the package targets 64-bit Windows, matching the WiX 5 variant.
+# parameter -a x64: the package targets 64-bit Windows, matching the WiX 5 variant.
 "$WIXL" -v -a x64 -o "$OUTMSI" "$PRODUCT"
 
 # ==========================================================================
@@ -349,45 +358,49 @@ if [ ! -f "$OUTMSI" ]; then
 fi
 
 echo "MSI created: $OUTMSI (ProductVersion $MSI_VERSION)"
-# Why this line: the kept wixl configuration and staging copy are easy to find.
+# the kept wixl configuration and staging copy are easy to find.
+# and makes it easy to run the validation batch file next, which checks the MSI and the ZIP.
 echo "Build files kept in: $WORK"
 echo "Next step on Windows: validatemsi-msitools.bat (see windowsmsiinstaller-msitools.md, section 7)."
 
 # ==========================================================================
 # INSTALLATION PACKAGE (ZIP)
-# Why a ZIP: the MSI, the licenses, the bilingual notes and the Java instructions are
+# Creating a ZIP: the MSI, the licenses, the bilingual notes and the Java instructions are
 # delivered together, so no file is lost when the package is passed on.
+# As the MSI provides no wizard or automatic installation of a JRE, 
+# the user can read the notes before starting the installation and does not
+# feel overwhelmed with an almost 'silent' installer that explains very little.
 # ==========================================================================
 ZIPDIR="$WORK/zip"
 rm -rf "$ZIPDIR"
 mkdir -p "$ZIPDIR"
 
-# Why CRLF: Windows Notepad shows LF-only text files as one long line.
+# CRLF: Windows Notepad shows LF-only text files as one long line.
 to_crlf() { sed -e 's/\r$//' -e 's/$/\r/'; }
 
-# Why a sanitized name: versions such as 2.4.1#19 would otherwise put a '#' into the file name.
+# sanitized name: versions such as 2.4.1_#19 would otherwise put a '#' into the file name.
 SAFE_VERSION=${VERSION//[^0-9A-Za-z._-]/_}
 ZIPFILE="$(cd "$(dirname "$OUTMSI")" && pwd)/efa${SAFE_VERSION}-msi-windows-installer.zip"
 
-# Why a copy: the archive gets exactly these files, and the source files stay untouched.
+# create copy: the archive gets exactly these files, and the source files stay untouched.
 cp "$OUTMSI" "$ZIPDIR/$(basename "$OUTMSI")"
 to_crlf < "$COPYING_SRC" > "$ZIPDIR/COPYING.TXT"
 sed "s|@EFA_VERSION@|$VERSION|g" "$README_DE_SRC" | to_crlf > "$ZIPDIR/README_DE.txt"
 sed "s|@EFA_VERSION@|$VERSION|g" "$README_EN_SRC" | to_crlf > "$ZIPDIR/README_EN.txt"
 
-# Why a subdirectory: the changelogs and images are grouped under changelog/, so the top level
+# changelog subdirectory: the changelogs and images are grouped under changelog/, so the top level
 # of the archive stays limited to the MSI and the main documents.
-# Why no CRLF conversion: HTML and PNG files are copied byte for byte, converting them would corrupt the PNG images.
+# no CRLF conversion: HTML and PNG files are copied byte for byte, converting them would corrupt the PNG images.
 mkdir -p "$ZIPDIR/changelog"
 for docfile in "${DOC_FILES[@]}"; do
   cp "$DISTDIR/doc/$docfile" "$ZIPDIR/changelog/$docfile"
 done
 
-# Why rm -f: zip would otherwise add files to an old archive instead of replacing it.
+# rm -f: zip would otherwise add files to an old archive instead of replacing it.
 rm -f "$ZIPFILE"
-# Why an explicit file list: the archive contains exactly the intended files.
-# Why cd: zip stores the names as given, so the archive has no folder structure.
-# Why -X: no extra file attributes, so the archive does not depend on the build host.
+# explicit file list: the archive contains exactly the intended files.
+# cd: zip stores the names as given, so the archive has no folder structure.
+# -X: no extra file attributes, so the archive does not depend on the build host.
 (cd "$ZIPDIR" && zip -q -X -r "$ZIPFILE" \
   "$(basename "$OUTMSI")" COPYING.TXT README_DE.txt README_EN.txt "changelog")
 
