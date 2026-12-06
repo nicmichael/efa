@@ -409,8 +409,8 @@ Aerodrom	UA	47.1322	37.5587
 Aeroflotskyi	UA	45.0195	34.0017
 Aeropuerto	ES	40.4761	-3.5586
 Aerzen	DE	52.0495	9.2586
-Aesch (Kanton Basel-Landschaft)	CH	47.471	7.5973
-Aesch (Kanton Zürich)	CH	47.3297	8.6541
+Aesch (Basel-Landschaft)	CH	47.471	7.5973
+Aesch (Zürich)	CH	47.3297	8.6541
 Aeschi b. Spiez	CH	46.6585	7.6965
 Aetós	GR	37.2454	21.8326
 Afa	FR	41.984	8.7983
@@ -1092,7 +1092,7 @@ Alfatar	BG	43.9469	27.2859
 Alfdorf	DE	48.8439	9.7186
 Alfeizerão	PT	39.4997	-9.1034
 Alfeld (Bayern)	DE	49.4333	11.55
-Alfeld (Lower Saxony)	DE	51.9838	9.8199
+Alfeld (Niedersachsen)	DE	51.9838	9.8199
 Alfena	PT	41.2367	-8.5245
 Alferrarede	PT	39.4833	-8.1667
 Alfhausen	DE	52.5017	7.9553
@@ -2862,8 +2862,8 @@ Ascot Park	AU	-34.9918	138.5577
 Ascot Park	NZ	-41.1183	174.8702
 Ascot Vale	AU	-37.7799	144.9228
 Ascó	ES	41.1833	0.5667
-Asendorf (Lower Saxony, 52.7722, 9.0049)	DE	52.7722	9.0049
-Asendorf (Lower Saxony, 53.2927, 9.9791)	DE	53.2927	9.9791
+Asendorf (Niedersachsen, 52.7722, 9.0049)	DE	52.7722	9.0049
+Asendorf (Niedersachsen, 53.2927, 9.9791)	DE	53.2927	9.9791
 Asenovgrad	BG	42.0167	24.8667
 Aseri	EE	59.4526	26.8716
 Asfordby	GB	52.7633	-0.9586
@@ -3184,10 +3184,10 @@ Atzara	IT	39.9925	9.0762
 Atzendorf	DE	51.9195	11.5991
 Atzeneta d'Albaida	ES	38.8333	-0.5
 Au	DE	47.95	7.8333
-Au (Kanton St. Gallen)	CH	47.4309	9.6345
-Au (Kanton Zürich)	CH	47.2418	8.6441
-Au (Land Salzburg)	AT	47.7	13.0667
+Au (Salzburg)	AT	47.7	13.0667
+Au (St. Gallen)	CH	47.4309	9.6345
 Au (Vorarlberg)	AT	47.3218	9.9807
+Au (Zürich)	CH	47.2418	8.6441
 Au / Mittel-Dorf	CH	47.243	8.6459
 Au / Unter-Dorf	CH	47.2473	8.6327
 Au Sable	US	44.4109	-83.3322
@@ -6054,7 +6054,7 @@ Bergem	LU	49.525	6.0422
 Bergen	NL	52.6692	4.7042
 Bergen	NO	60.393	5.3242
 Bergen	US	43.0853	-77.9422
-Bergen (Lower Saxony)	DE	52.8084	9.9637
+Bergen (Niedersachsen)	DE	52.8084	9.9637
 Bergen (Regierungsbezirk Mittelfranken, Bayern)	DE	49.0735	11.114
 Bergen (Regierungsbezirk Oberbayern, Bayern)	DE	47.8084	12.5898
 Bergen (Sachsen)	DE	50.471	12.2745
@@ -7174,11 +7174,11 @@ Blanes	ES	41.6742	2.7904
 Blangy-sur-Bresle	FR	49.9321	1.6251
 Blankenbach	DE	50.0667	9.2333
 Blankenberge	BE	51.3131	3.1323
-Blankenburg (Land Berlin)	DE	52.5929	13.4552
+Blankenburg (Berlin)	DE	52.5929	13.4552
 Blankenburg (Sachsen-Anhalt)	DE	51.7903	10.9551
 Blankenese	DE	53.557	9.8059
+Blankenfelde (Berlin)	DE	52.6186	13.3906
 Blankenfelde (Brandenburg)	DE	52.3372	13.4121
-Blankenfelde (Land Berlin)	DE	52.6186	13.3906
 Blankenfelde-Mahlow	DE	52.3364	13.4132
 Blankenhain	DE	50.8599	11.3439
 Blankenheim (Nordrhein-Westfalen)	DE	50.4333	6.65
@@ -7278,7 +7278,7 @@ Bloemendaal (Zuid-Holland)	NL	52.0288	4.6944
 Bloemhof	NL	51.8972	4.4994
 Blois	FR	47.5943	1.3291
 Blokzijl	NL	52.7267	5.9611
-Blomberg (Lower Saxony)	DE	53.5768	7.5582
+Blomberg (Niedersachsen)	DE	53.5768	7.5582
 Blomberg (Nordrhein-Westfalen)	DE	51.9433	9.0907
 Blomstermåla	SE	56.9833	16.3333
 Blonay	CH	46.4678	6.8961
@@ -7456,7 +7456,7 @@ Bockenem	DE	52.0099	10.132
 Bockenheim	DE	49.6067	8.1849
 Bockfließ	AT	48.36	16.6039
 Bockhorn (Bayern)	DE	48.3147	11.9869
-Bockhorn (Lower Saxony)	DE	53.3951	8.0201
+Bockhorn (Niedersachsen)	DE	53.3951	8.0201
 Bockhorst	DE	53.033	7.5758
 Bockum	DE	51.347	6.6159
 Bocsig	RO	46.4167	21.95
@@ -8487,7 +8487,7 @@ Brachenfeld-Ruthenberg	DE	54.0715	10.0092
 Brachterbeek	NL	51.1469	5.9045
 Bracieux	FR	47.5489	1.5412
 Bracigliano	IT	40.8188	14.7077
-Brackel (Lower Saxony)	DE	53.2997	10.0486
+Brackel (Niedersachsen)	DE	53.2997	10.0486
 Brackel (Nordrhein-Westfalen)	DE	51.5257	7.5444
 Bracken Ridge	AU	-27.3171	153.031
 Brackenheim	DE	49.0779	9.066
@@ -9166,8 +9166,8 @@ Britten	DE	49.5206	6.6765
 Brittnau	CH	47.2595	7.9469
 Britton	US	45.7916	-97.7509
 Britwell	GB	51.5358	-0.6277
+Britz (Berlin)	DE	52.4429	13.4339
 Britz (Brandenburg)	DE	52.8873	13.8112
-Britz (Land Berlin)	DE	52.4429	13.4339
 Brive-la-Gaillarde	FR	45.1589	1.5333
 Brives-Charensac	FR	45.0478	3.9288
 Briviesca	ES	42.5499	-3.3232
@@ -9515,8 +9515,8 @@ Brunflo	SE	63.0759	14.832
 Brunico	IT	46.7994	11.9343
 Brunn	SE	59.28	18.43
 Brunn (Bayern)	DE	49.2363	12.1916
-Brunn (Land Salzburg)	AT	47.8903	13.135
 Brunn (Mecklenburg-Vorpommern)	DE	53.6708	13.3703
+Brunn (Salzburg)	AT	47.8903	13.135
 Brunn (Steiermark)	AT	46.7294	15.3
 Brunn am Gebirge	AT	48.107	16.2847
 Brunn an der Schneebergbahn	AT	47.8238	16.1593
@@ -9653,7 +9653,7 @@ Brückl	AT	46.7517	14.5367
 Brüel	DE	53.7371	11.7154
 Brügg	CH	47.1237	7.2789
 Brügge	DE	54.1758	10.0691
-Brüggen (Lower Saxony)	DE	52.0425	9.7745
+Brüggen (Niedersachsen)	DE	52.0425	9.7745
 Brüggen (Nordrhein-Westfalen)	DE	51.2405	6.1838
 Brühl (Baden-Württemberg)	DE	49.3972	8.5336
 Brühl (Nordrhein-Westfalen)	DE	50.8293	6.905
@@ -9714,7 +9714,7 @@ Bucecea	RO	47.7667	26.4333
 Bucelas	PT	38.9019	-9.1189
 Buceş	RO	46.1833	22.9333
 Bucești	RO	45.6525	27.5301
-Buch (Land Berlin)	DE	52.6347	13.4968
+Buch (Berlin)	DE	52.6347	13.4968
 Buch (Regierungsbezirk Niederbayern, Bayern)	DE	48.6523	12.1631
 Buch (Regierungsbezirk Schwaben, Bayern)	DE	48.2248	10.1806
 Buch am Ahorn	DE	49.5391	9.5556
@@ -9740,15 +9740,15 @@ Buchenberg	DE	47.6959	10.2393
 Buchforst	DE	50.9509	7.0058
 Buchheim	DE	50.9515	7.0209
 Buchholterberg	CH	46.8135	7.6746
-Buchholz (Lower Saxony)	DE	53.0113	9.5612
+Buchholz (Niedersachsen)	DE	53.0113	9.5612
 Buchholz (Schleswig-Holstein)	DE	53.9883	9.2236
 Buchholz in der Nordheide	DE	53.3304	9.866
 Buchin	RO	45.3667	22.25
 Buchloe	DE	48.0372	10.7255
 Buchlovice	CZ	49.0863	17.3385
 Buchrain	CH	47.0962	8.3473
-Buchs (Kanton Aargau)	CH	47.3936	8.0823
-Buchs (Kanton St. Gallen)	CH	47.1674	9.4779
+Buchs (Aargau)	CH	47.3936	8.0823
+Buchs (St. Gallen)	CH	47.1674	9.4779
 Buchten	NL	51.0433	5.8097
 Buchy	FR	49.5851	1.3585
 Buchères	FR	48.2351	4.1131
@@ -9784,8 +9784,8 @@ Buckley	GB	53.1667	-3.0833
 Buckley	US	47.1632	-122.0268
 Buckner (Kentucky)	US	38.3837	-85.44
 Buckner (Missouri)	US	39.1325	-94.1986
+Buckow (Berlin)	DE	52.4216	13.4361
 Buckow (Brandenburg)	DE	52.5661	14.0743
-Buckow (Land Berlin)	DE	52.4216	13.4361
 Bucksport	US	44.5737	-68.7956
 Bucov	RO	44.9667	26.0833
 Bucova	RO	45.5091	22.6373
@@ -10104,7 +10104,7 @@ Bureå	SE	64.6167	21.2
 Burford	CA	43.1029	-80.4287
 Burford	GB	51.8092	-1.6363
 Burg (Brandenburg)	DE	51.8345	14.1486
-Burg (Lower Saxony)	DE	52.4039	9.6929
+Burg (Niedersachsen)	DE	52.4039	9.6929
 Burg (Schleswig-Holstein)	DE	53.9977	9.2571
 Burg Stargard	DE	53.4954	13.3102
 Burg auf Fehmarn	DE	54.4333	11.2
@@ -10123,8 +10123,8 @@ Burgemeesterswijk	NL	51.9894	5.896
 Burgeo	CA	47.6167	-57.6152
 Burgess Hill	GB	50.9584	-0.1329
 Burgettstown	US	40.382	-80.3928
-Burgfried (Land Salzburg)	AT	47.68	13.1118
 Burgfried (Oberösterreich)	AT	48.5199	14.2957
+Burgfried (Salzburg)	AT	47.68	13.1118
 Burggen	DE	47.7769	10.8172
 Burgh Heath	GB	51.306	-0.2217
 Burgh by Sands	GB	54.9218	-3.0567
@@ -10682,8 +10682,8 @@ Bünde	DE	52.1984	8.5864
 Büren	DE	51.5511	8.5596
 Bürgel	DE	50.9422	11.7563
 Bürgerpark	DE	52.2514	10.5284
-Bürglen (Kanton Thurgau)	CH	47.5492	9.1495
-Bürglen (Kanton Uri)	CH	46.8757	8.6654
+Bürglen (Thurgau)	CH	47.5492	9.1495
+Bürglen (Uri)	CH	46.8757	8.6654
 Bürgstadt	DE	49.7148	9.2692
 Bürmoos	AT	47.9834	12.9179
 Büron	CH	47.2119	8.0942
@@ -17399,7 +17399,7 @@ Dagenham	GB	51.55	0.1667
 Daglish	AU	-31.9518	115.8088
 Dagmersellen	CH	47.2141	7.9852
 Dagneux	FR	45.8514	5.0778
-Dahlem (Land Berlin)	DE	52.4581	13.287
+Dahlem (Berlin)	DE	52.4581	13.287
 Dahlem (Nordrhein-Westfalen)	DE	50.3861	6.5477
 Dahlen	DE	51.365	12.9988
 Dahlenburg	DE	53.1884	10.7374
@@ -20460,7 +20460,7 @@ Ebersbach-Musbach	DE	47.9667	9.5833
 Ebersberg	DE	48.0771	11.9706
 Eberschwang	AT	48.155	13.5619
 Ebersdorf (Bayern)	DE	50.329	11.1527
-Ebersdorf (Lower Saxony)	DE	53.5251	9.049
+Ebersdorf (Niedersachsen)	DE	53.5251	9.049
 Ebersheim	FR	48.3044	7.499
 Eberstadt	DE	49.1803	9.3211
 Eberstalzell	AT	48.0439	13.9832
@@ -20686,8 +20686,8 @@ Eger	HU	47.9027	20.3733
 Egerkingen	CH	47.3196	7.7842
 Egersund	NO	58.4513	5.9997
 Egerszalók	HU	47.8667	20.3333
-Egestorf (Lower Saxony, 52.2857, 9.5168)	DE	52.2857	9.5168
-Egestorf (Lower Saxony, 53.193, 10.063)	DE	53.193	10.063
+Egestorf (Niedersachsen, 52.2857, 9.5168)	DE	52.2857	9.5168
+Egestorf (Niedersachsen, 53.193, 10.063)	DE	53.193	10.063
 Egg	AT	47.4315	9.8976
 Egg	CH	47.2998	8.6903
 Egg	DE	48.0871	10.285
@@ -21204,7 +21204,7 @@ Elsau-Räterschen	CH	47.5024	8.7987
 Elsau-Räterschen / Räterschen	CH	47.4993	8.796
 Elsberry	US	39.1667	-90.781
 Elsbethen	AT	47.7646	13.081
-Elsdorf (Lower Saxony)	DE	53.2412	9.3506
+Elsdorf (Niedersachsen)	DE	53.2412	9.3506
 Elsdorf (Nordrhein-Westfalen)	DE	50.9374	6.5683
 Elsdorf-Westermühlen	DE	54.2667	9.5167
 Elsegem	BE	50.8236	3.536
@@ -21266,8 +21266,8 @@ Elyria	US	41.3684	-82.1077
 Elysburg	US	40.8645	-76.5525
 Elz	DE	50.4167	8.0333
 Elzach	DE	48.1725	8.0699
-Elze (Lower Saxony, 52.1226, 9.736)	DE	52.1226	9.736
-Elze (Lower Saxony, 52.5816, 9.7349)	DE	52.5816	9.7349
+Elze (Niedersachsen, 52.1226, 9.736)	DE	52.1226	9.736
+Elze (Niedersachsen, 52.5816, 9.7349)	DE	52.5816	9.7349
 Eláteia	GR	38.6277	22.7649
 Előszállás	HU	46.8309	18.8348
 Emba	CY	34.807	32.4241
@@ -21523,7 +21523,7 @@ Eppelborn	DE	49.4	6.9667
 Eppelheim	DE	49.4019	8.6364
 Eppelsheim	DE	49.7056	8.1653
 Eppenbrunn	DE	49.1167	7.5667
-Eppendorf (Freie und Hansestadt Hamburg)	DE	53.5924	9.9875
+Eppendorf (Hamburg)	DE	53.5924	9.9875
 Eppendorf (Sachsen)	DE	50.8	13.2333
 Eppertshausen	DE	49.9506	8.8539
 Eppeville	FR	49.7407	3.0511
@@ -21823,7 +21823,7 @@ Essars	FR	50.5487	2.6662
 Essel	DE	52.6913	9.6414
 Esselbach	DE	49.8553	9.5258
 Essen	BE	51.4679	4.469
-Essen (Lower Saxony)	DE	52.7228	7.9372
+Essen (Niedersachsen)	DE	52.7228	7.9372
 Essen (Nordrhein-Westfalen)	DE	51.4566	7.0123
 Essenbach	DE	48.6133	12.2183
 Essendon	AU	-37.7498	144.9109
@@ -21891,8 +21891,8 @@ Estissac	FR	48.2692	3.8051
 Estivareilles	FR	46.4253	2.6187
 Estivella	ES	39.7167	-0.35
 Eston	GB	54.5593	-1.1434
-Estorf (Lower Saxony, 52.5885, 9.1415)	DE	52.5885	9.1415
-Estorf (Lower Saxony, 53.576, 9.2027)	DE	53.576	9.2027
+Estorf (Niedersachsen, 52.5885, 9.1415)	DE	52.5885	9.1415
+Estorf (Niedersachsen, 53.576, 9.2027)	DE	53.576	9.2027
 Estoril	PT	38.7057	-9.3977
 Estrablin	FR	45.5155	4.9617
 Estreito da Calheta	PT	32.737	-17.1867
@@ -22326,9 +22326,9 @@ Falisolle	BE	50.4181	4.621
 Falkenau	DE	50.8556	13.1172
 Falkenberg	SE	56.9055	12.4912
 Falkenberg (Bayern)	DE	48.4615	12.7305
+Falkenberg (Berlin)	DE	52.568	13.546
 Falkenberg (Brandenburg, 51.5856, 13.2435)	DE	51.5856	13.2435
 Falkenberg (Brandenburg, 52.8051, 13.958)	DE	52.8051	13.958
-Falkenberg (Land Berlin)	DE	52.568	13.546
 Falkenburg	AT	47.5	14.0833
 Falkenfels	DE	49.0042	12.5948
 Falkenhagener Feld	DE	52.5519	13.168
@@ -24036,8 +24036,8 @@ Friedersdorf (Sachsen-Anhalt)	DE	51.6481	12.3656
 Friedewald (Hessen)	DE	50.8833	9.8667
 Friedewald (Rheinland-Pfalz)	DE	50.7111	7.9604
 Friedland (Brandenburg)	DE	52.1049	14.264
-Friedland (Lower Saxony)	DE	51.4192	9.9176
 Friedland (Mecklenburg-Vorpommern)	DE	53.672	13.5506
+Friedland (Niedersachsen)	DE	51.4192	9.9176
 Friedrichroda	DE	50.8575	10.5651
 Friedrichsbrunn	DE	51.6903	11.0374
 Friedrichsdorf (Hessen)	DE	50.2496	8.6428
@@ -24808,7 +24808,7 @@ Garston (Hertfordshire, England)	GB	51.689	-0.3951
 Garston (Liverpool, England)	GB	53.3333	-2.9
 Garswood	GB	53.4888	-2.6722
 Gartcosh	GB	55.8884	-4.0817
-Gartenstadt (Lower Saxony)	DE	52.2347	10.5057
+Gartenstadt (Niedersachsen)	DE	52.2347	10.5057
 Gartenstadt (Rheinland-Pfalz)	DE	49.4594	8.4038
 Gartenstadt (Schleswig-Holstein)	DE	54.0926	9.9697
 Gartow	DE	53.0247	11.462
@@ -25242,7 +25242,7 @@ Gestratz	DE	47.65	9.9833
 Gesturi	IT	39.7324	9.0208
 Gesté	FR	47.1818	-1.1092
 Gesualdo	IT	41.0055	15.0726
-Gesundbrunnen (Land Berlin)	DE	52.5504	13.3914
+Gesundbrunnen (Berlin)	DE	52.5504	13.3914
 Gesundbrunnen (Sachsen)	DE	51.19	14.4425
 Gesves	BE	50.4015	5.0746
 Gesztely	HU	48.1	20.9667
@@ -26226,8 +26226,8 @@ Gosnells	AU	-32.081	116.0054
 Gosné	FR	48.2467	-1.4653
 Gospić	HR	44.5461	15.3747
 Gosport	GB	50.7951	-1.129
-Gossau (Kanton St. Gallen)	CH	47.4155	9.2548
-Gossau (Kanton Zürich)	CH	47.3051	8.7583
+Gossau (St. Gallen)	CH	47.4155	9.2548
+Gossau (Zürich)	CH	47.3051	8.7583
 Gosselies	BE	50.4694	4.4332
 Gossersweiler-Stein	DE	49.15	7.9333
 Gossolengo	IT	45.0025	9.618
@@ -27081,7 +27081,7 @@ Gromlongo	IT	45.7289	9.541
 Gromnik	PL	49.8384	20.9612
 Gron	FR	48.1597	3.2635
 Gronant	GB	53.3367	-3.3603
-Gronau (Lower Saxony)	DE	52.0846	9.7768
+Gronau (Niedersachsen)	DE	52.0846	9.7768
 Gronau (Nordrhein-Westfalen)	DE	52.2116	7.0241
 Grong	NO	64.4646	12.316
 Groningen	NL	53.2192	6.5667
@@ -27999,8 +27999,8 @@ Hagavik	NO	60.1808	5.4015
 Hage	DE	53.6028	7.2844
 Hagelstadt	DE	48.9	12.2167
 Hagen	LU	49.6494	5.9317
-Hagen (Lower Saxony, 52.1962, 7.9797)	DE	52.1962	7.9797
-Hagen (Lower Saxony, 52.2679, 10.5253)	DE	52.2679	10.5253
+Hagen (Niedersachsen, 52.1962, 7.9797)	DE	52.1962	7.9797
+Hagen (Niedersachsen, 52.2679, 10.5253)	DE	52.2679	10.5253
 Hagen (Nordrhein-Westfalen)	DE	51.3608	7.4717
 Hagen im Bremischen	DE	53.3571	8.6434
 Hagenbach (Baden-Württemberg)	DE	49.239	9.2275
@@ -28145,7 +28145,7 @@ Hallandale Beach	US	25.9812	-80.1484
 Hallau	CH	47.6965	8.4583
 Hallbergmoos	DE	48.3275	11.7514
 Halle (Antwerpen, Vlaams Gewest)	BE	51.2407	4.6433
-Halle (Lower Saxony)	DE	51.9912	9.5653
+Halle (Niedersachsen)	DE	51.9912	9.5653
 Halle (Nordrhein-Westfalen)	DE	52.0601	8.3608
 Halle (Saale)	DE	51.4816	11.9795
 Halle (Vlaams-Brabant, Vlaams Gewest)	BE	50.7338	4.2345
@@ -28266,7 +28266,7 @@ Hamlin (West Virginia)	US	38.2787	-82.1029
 Hamlyn Heights	AU	-38.1211	144.328
 Hamlyn Terrace	AU	-33.2512	151.4763
 Hamm	LU	49.6069	6.1686
-Hamm (Freie und Hansestadt Hamburg)	DE	53.5549	10.0574
+Hamm (Hamburg)	DE	53.5549	10.0574
 Hamm (Nordrhein-Westfalen)	DE	51.6803	7.8209
 Hamm (Sieg)	DE	50.7653	7.6776
 Hammah	DE	53.6179	9.367
@@ -28451,7 +28451,7 @@ Harbour Village	CA	49.2667	-122.8167
 Harbourview	CA	44.6772	-63.5854
 Harboøre	DK	56.6175	8.1807
 Harburg (Bayern)	DE	48.7867	10.6893
-Harburg (Freie und Hansestadt Hamburg)	DE	53.4606	9.9839
+Harburg (Hamburg)	DE	53.4606	9.9839
 Harbury	GB	52.2354	-1.4571
 Harbutowice	PL	49.8124	19.7804
 Harchies	BE	50.4796	3.6935
@@ -29102,7 +29102,7 @@ Heidelberg Heights	AU	-37.7431	145.057
 Heidelberg West	AU	-37.7392	145.0403
 Heiden	CH	47.4425	9.5329
 Heiden	DE	51.8283	6.9333
-Heidenau (Lower Saxony)	DE	53.3144	9.6521
+Heidenau (Niedersachsen)	DE	53.3144	9.6521
 Heidenau (Sachsen)	DE	50.9722	13.8674
 Heidenheim	DE	49.0172	10.7435
 Heidenheim an der Brenz	DE	48.678	10.1516
@@ -29259,7 +29259,7 @@ Hemlock Farms	US	41.3268	-75.0366
 Hemmant	AU	-27.4478	153.1317
 Hemmesta	SE	59.3227	18.4868
 Hemmingen (Baden-Württemberg)	DE	48.8667	9.0333
-Hemmingen (Lower Saxony)	DE	52.3143	9.7236
+Hemmingen (Niedersachsen)	DE	52.3143	9.7236
 Hemmingstedt	DE	54.1547	9.0806
 Hemmoor	DE	53.6884	9.1524
 Hemnesberget	NO	66.2249	13.6164
@@ -29441,7 +29441,7 @@ Hermitage (Tennessee)	US	36.1962	-86.6225
 Hermon	US	44.8101	-68.9134
 Hermonville	FR	49.3366	3.9101
 Hermosa Beach	US	33.8622	-118.3995
-Hermsdorf (Land Berlin)	DE	52.6142	13.3059
+Hermsdorf (Berlin)	DE	52.6142	13.3059
 Hermsdorf (Sachsen)	DE	50.9234	13.7348
 Hermsdorf (Sachsen-Anhalt)	DE	52.1874	11.4756
 Hermsdorf (Thüringen)	DE	50.8969	11.8555
@@ -30102,9 +30102,9 @@ Hoeven (Gemeente Halderberge, Noord-Brabant)	NL	51.5792	4.5833
 Hoeven (Maashorst, Noord-Brabant)	NL	51.6721	5.6344
 Hoevenen	BE	51.306	4.402
 Hof (Bayern)	DE	50.313	11.9126
-Hof (Land Salzburg)	AT	47.35	13.3167
 Hof (Oberösterreich)	AT	47.8667	13.3167
 Hof (Rheinland-Pfalz)	DE	50.6667	8.0167
+Hof (Salzburg)	AT	47.35	13.3167
 Hof am Leithaberge	AT	47.95	16.5833
 Hof bei Salzburg	AT	47.8193	13.2149
 Hofbieber	DE	50.5863	9.8353
@@ -30568,7 +30568,7 @@ Horlivka	UA	48.2999	38.0171
 Hormersdorf	DE	50.6741	12.8819
 Horn	AT	48.6627	15.6566
 Horn	CH	47.4943	9.4625
-Horn (Freie und Hansestadt Hamburg)	DE	53.5541	10.0899
+Horn (Hamburg)	DE	53.5541	10.0899
 Horn (Nordrhein-Westfalen)	DE	51.8715	8.9451
 Horn Lake	US	34.9554	-90.0348
 Hornachos	ES	38.5543	-6.0683
@@ -31182,7 +31182,7 @@ Hustisford	US	43.3461	-88.6007
 Hustopeče	CZ	48.9408	16.7376
 Hustopeče Nad Bečvou	CZ	49.5305	17.8699
 Husum	SE	63.3333	19.1667
-Husum (Lower Saxony)	DE	52.5667	9.25
+Husum (Niedersachsen)	DE	52.5667	9.25
 Husum (Schleswig-Holstein)	DE	54.4858	9.0524
 Husów	PL	49.9797	22.2864
 Hut	UA	48.3108	22.5854
@@ -31840,8 +31840,8 @@ Innenheim	FR	48.4966	7.5744
 Inner Harbor	US	39.2836	-76.6063
 Inner Harbour	CA	44.2379	-76.4835
 Innerbraz	AT	47.15	9.9167
-Innere Stadt (Bundesland Wien)	AT	48.2091	16.3713
 Innere Stadt (Steiermark)	AT	47.0665	15.4405
+Innere Stadt (Wien)	AT	48.2091	16.3713
 Innerleithen	GB	55.6193	-3.063
 Innernzell	DE	48.8515	13.2754
 Innerschwand	AT	47.8333	13.4
@@ -33719,7 +33719,7 @@ Kaukauna	US	44.278	-88.272
 Kauklahti	FI	60.1927	24.6004
 Kaukovainio	FI	64.9921	25.518
 Kaulille	BE	51.1876	5.5237
-Kaulsdorf (Land Berlin)	DE	52.5173	13.5887
+Kaulsdorf (Berlin)	DE	52.5173	13.5887
 Kaulsdorf (Thüringen)	DE	50.6167	11.4329
 Kaumakani-Hanapepe	US	21.9236	-159.5428
 Kaunakakai	US	21.0894	-157.0225
@@ -34536,11 +34536,11 @@ Kirchanschöring	DE	47.953	12.8344
 Kirchardt	DE	49.205	8.9917
 Kirchberg	LU	49.6239	6.1494
 Kirchberg (Bayern)	DE	48.9001	13.182
-Kirchberg (Kanton Bern)	CH	47.0854	7.5829
-Kirchberg (Kanton St. Gallen)	CH	47.4116	9.0402
+Kirchberg (Bern)	CH	47.0854	7.5829
 Kirchberg (Rheinland-Pfalz)	DE	49.944	7.407
 Kirchberg (Sachsen, 50.6219, 12.5245)	DE	50.6219	12.5245
 Kirchberg (Sachsen, 50.7614, 12.7648)	DE	50.7614	12.7648
+Kirchberg (St. Gallen)	CH	47.4116	9.0402
 Kirchberg am Wagram	AT	48.4318	15.8969
 Kirchberg am Wechsel	AT	47.6074	15.991
 Kirchberg an der Iller	DE	48.1333	10.0833
@@ -34553,7 +34553,7 @@ Kirchbichl	AT	47.5174	12.0963
 Kirchbrak	DE	51.9659	9.5751
 Kirchderne	DE	51.5533	7.5092
 Kirchdorf (Baden-Württemberg)	DE	48.0767	10.1263
-Kirchdorf (Lower Saxony)	DE	52.5952	8.8349
+Kirchdorf (Niedersachsen)	DE	52.5952	8.8349
 Kirchdorf (Regierungsbezirk Oberbayern, Bayern, 48.1754, 12.1965)	DE	48.1754	12.1965
 Kirchdorf (Regierungsbezirk Oberbayern, Bayern, 48.4594, 11.6544)	DE	48.4594	11.6544
 Kirchdorf am Inn	DE	48.2475	12.9845
@@ -37512,8 +37512,8 @@ Langelsheim	DE	51.9379	10.3326
 Langemark	BE	50.9131	2.9196
 Langen	AT	47.5167	9.8167
 Langen (Hessen)	DE	49.9896	8.6685
-Langen (Lower Saxony, 52.5399, 7.4674)	DE	52.5399	7.4674
-Langen (Lower Saxony, 53.6055, 8.5951)	DE	53.6055	8.5951
+Langen (Niedersachsen, 52.5399, 7.4674)	DE	52.5399	7.4674
+Langen (Niedersachsen, 53.6055, 8.5951)	DE	53.6055	8.5951
 Langenaltheim	DE	48.8932	10.9311
 Langenargen	DE	47.5986	9.5416
 Langenau	DE	48.4962	10.1185
@@ -37540,7 +37540,7 @@ Langenfeld (Bayern)	DE	49.6167	10.5167
 Langenfeld (Nordrhein-Westfalen)	DE	51.1082	6.9483
 Langenhagen	DE	52.4422	9.7365
 Langenhahn	DE	50.5833	7.9167
-Langenhorn (Freie und Hansestadt Hamburg)	DE	53.6667	10.0167
+Langenhorn (Hamburg)	DE	53.6667	10.0167
 Langenhorn (Schleswig-Holstein)	DE	54.6667	8.9167
 Langenlebarn-Oberaigen	AT	48.3302	16.1106
 Langenleuba-Niederhain	DE	50.9599	12.5886
@@ -37613,7 +37613,7 @@ Languidic	FR	47.8336	-3.1581
 Langula	DE	51.15	10.4167
 Langwarrin	AU	-38.1667	145.1667
 Langwarrin South	AU	-38.1895	145.1935
-Langwedel (Lower Saxony)	DE	52.9791	9.1843
+Langwedel (Niedersachsen)	DE	52.9791	9.1843
 Langwedel (Schleswig-Holstein)	DE	54.2103	9.9276
 Langweer	NL	52.9584	5.7217
 Langweid	DE	48.4909	10.8531
@@ -38691,7 +38691,7 @@ Lengefeld	DE	50.7191	13.1929
 Lengenfeld	AT	48.4719	15.5987
 Lengenfeld	DE	50.5694	12.3641
 Lengenwang	DE	47.7	10.6
-Lengerich (Lower Saxony)	DE	52.5538	7.5316
+Lengerich (Niedersachsen)	DE	52.5538	7.5316
 Lengerich (Nordrhein-Westfalen)	DE	52.186	7.8594
 Lengfelden	AT	47.85	13.05
 Lenggries	DE	47.6827	11.5747
@@ -39205,7 +39205,7 @@ Lichtenau (Bayern)	DE	49.1598	10.3794
 Lichtenau (Nordrhein-Westfalen)	DE	51.6171	8.8966
 Lichtenberg	NL	50.9022	6.0252
 Lichtenberg (Bayern)	DE	50.3834	11.6762
-Lichtenberg (Land Berlin)	DE	52.514	13.4998
+Lichtenberg (Berlin)	DE	52.514	13.4998
 Lichtenberg (Sachsen, 50.8349, 13.4248)	DE	50.8349	13.4248
 Lichtenberg (Sachsen, 51.1833, 13.9667)	DE	51.1833	13.9667
 Lichtenegg	AT	48.15	14
@@ -39246,7 +39246,7 @@ Lidzbark	PL	53.2628	19.8266
 Lidzbark Warmiński	PL	54.1259	20.5795
 Liebenau	AT	47.0333	15.4667
 Liebenau (Hessen)	DE	51.497	9.2821
-Liebenau (Lower Saxony)	DE	52.6036	9.0972
+Liebenau (Niedersachsen)	DE	52.6036	9.0972
 Liebenburg	DE	52.0218	10.4317
 Liebenwalde	DE	52.8713	13.3947
 Lieberose	DE	51.9849	14.2999
@@ -39488,9 +39488,9 @@ Linden	CH	46.8469	7.6783
 Linden (Alabama)	US	32.3062	-87.7981
 Linden (Arizona)	US	34.285	-110.1571
 Linden (California)	US	38.0213	-121.0838
-Linden (Lower Saxony)	DE	52.3645	9.7116
 Linden (Michigan)	US	42.8145	-83.7824
 Linden (New Jersey)	US	40.6221	-74.2446
+Linden (Niedersachsen)	DE	52.3645	9.7116
 Linden (Rheinland-Pfalz)	DE	49.35	7.65
 Linden (Texas)	US	33.0123	-94.3655
 Linden Park	AU	-34.9435	138.6473
@@ -39499,7 +39499,7 @@ Linden-Mitte	DE	52.3661	9.7007
 Linden-Nord	DE	52.372	9.7068
 Linden-Süd	DE	52.3584	9.7128
 Lindenberg (Bayern)	DE	47.6028	9.8855
-Lindenberg (Lower Saxony)	DE	52.2458	10.5619
+Lindenberg (Niedersachsen)	DE	52.2458	10.5619
 Lindenberg (Rheinland-Pfalz)	DE	49.3803	8.0986
 Lindenfels	DE	49.6837	8.7815
 Lindenheuvel	NL	50.9851	5.8167
@@ -40107,8 +40107,8 @@ Lohfelden	DE	51.2667	9.5333
 Lohja	FI	60.2486	24.0653
 Lohmar	DE	50.8387	7.214
 Lohmen	DE	50.9883	14.0027
-Lohne (Lower Saxony, 52.5007, 7.2209)	DE	52.5007	7.2209
-Lohne (Lower Saxony, 52.6656, 8.2383)	DE	52.6656	8.2383
+Lohne (Niedersachsen, 52.5007, 7.2209)	DE	52.5007	7.2209
+Lohne (Niedersachsen, 52.6656, 8.2383)	DE	52.6656	8.2383
 Lohr am Main	DE	49.9892	9.5722
 Lohra	DE	50.7333	8.6333
 Lohsa	DE	51.3833	14.4
@@ -42504,7 +42504,7 @@ Mariental	DE	52.2759	10.9837
 Marienthal	DE	53.5667	10.0833
 Marienville	US	41.4689	-79.1231
 Marienwerder (Brandenburg)	DE	52.8421	13.5993
-Marienwerder (Lower Saxony)	DE	52.406	9.6244
+Marienwerder (Niedersachsen)	DE	52.406	9.6244
 Mariestad	SE	58.7097	13.8237
 Marietta (Georgia)	US	33.9526	-84.5499
 Marietta (Ohio)	US	39.4153	-81.4548
@@ -45063,8 +45063,8 @@ Mitroúsi	GR	41.0704	23.4606
 Mitry-Mory	FR	48.9833	2.6167
 Mitrópoli	GR	39.3393	21.8375
 Mittagong	AU	-34.45	150.4457
-Mitte (Land Berlin)	DE	52.52	13.4049
-Mitte (Lower Saxony)	DE	52.3746	9.738
+Mitte (Berlin)	DE	52.52	13.4049
+Mitte (Niedersachsen)	DE	52.3746	9.738
 Mittegroßefehn	DE	53.3905	7.5605
 Mittel-Gründau	DE	50.2292	9.1104
 Mittelberg	AT	47.3513	10.172
@@ -46365,7 +46365,7 @@ Morsbach	FR	49.1681	6.8719
 Morschwiller-le-Bas	FR	47.7362	7.2695
 Morshyn	UA	49.1552	23.8706
 Morske	UA	44.8259	34.8031
-Morsum (Lower Saxony)	DE	52.9535	9.0796
+Morsum (Niedersachsen)	DE	52.9535	9.0796
 Morsum (Schleswig-Holstein)	DE	54.8699	8.4394
 Mortagne-au-Perche	FR	48.5202	0.5473
 Mortagne-du-Nord	FR	50.5035	3.4535
@@ -47038,8 +47038,8 @@ Murgenthal	CH	47.2715	7.8393
 Murgeşti	RO	45.4	26.8833
 Murgia	ES	42.9569	-2.8194
 Murgon	AU	-26.2417	151.9405
-Muri (Kanton Aargau)	CH	47.2743	8.3385
-Muri (Kanton Bern)	CH	46.9312	7.4866
+Muri (Aargau)	CH	47.2743	8.3385
+Muri (Bern)	CH	46.9312	7.4866
 Murighiol	RO	45.0333	29.1667
 Murillo Colonia	US	26.2565	-98.1133
 Murillo de Río Leza	ES	42.401	-2.3246
@@ -48243,14 +48243,14 @@ Neu-Moresnet	BE	50.7157	6.0212
 Neu-Pattern	DE	50.8885	6.2769
 Neu-Ulm	DE	48.3928	10.0111
 Neualm	AT	47.6934	13.0876
-Neubau (Bundesland Wien)	AT	48.2017	16.3471
 Neubau (Oberösterreich)	AT	48.219	14.193
+Neubau (Wien)	AT	48.2017	16.3471
 Neuberend	DE	54.5503	9.528
 Neubeuern	DE	47.7737	12.14
 Neubiberg	DE	48.0771	11.6581
 Neubrandenburg	DE	53.5573	13.261
 Neubrunn	DE	49.7309	9.6716
-Neubrück (Lower Saxony)	DE	52.3709	10.4176
+Neubrück (Niedersachsen)	DE	52.3709	10.4176
 Neubrück (Nordrhein-Westfalen)	DE	51.1343	6.6386
 Neubulach	DE	48.6609	8.6961
 Neuburg (Mecklenburg-Vorpommern)	DE	53.4068	11.9174
@@ -48282,12 +48282,12 @@ Neuenhagen	DE	52.5299	13.6891
 Neuenhaus	DE	52.4973	6.9666
 Neuenhof	CH	47.4498	8.3268
 Neuenkirch	CH	47.0999	8.2042
-Neuenkirchen (Lower Saxony, 52.1378, 8.3884)	DE	52.1378	8.3884
-Neuenkirchen (Lower Saxony, 52.5104, 8.0637)	DE	52.5104	8.0637
-Neuenkirchen (Lower Saxony, 52.7763, 8.7504)	DE	52.7763	8.7504
-Neuenkirchen (Lower Saxony, 53.0326, 9.7064)	DE	53.0326	9.7064
-Neuenkirchen (Lower Saxony, 53.2307, 8.5234)	DE	53.2307	8.5234
 Neuenkirchen (Mecklenburg-Vorpommern)	DE	53.5973	13.3694
+Neuenkirchen (Niedersachsen, 52.1378, 8.3884)	DE	52.1378	8.3884
+Neuenkirchen (Niedersachsen, 52.5104, 8.0637)	DE	52.5104	8.0637
+Neuenkirchen (Niedersachsen, 52.7763, 8.7504)	DE	52.7763	8.7504
+Neuenkirchen (Niedersachsen, 53.0326, 9.7064)	DE	53.0326	9.7064
+Neuenkirchen (Niedersachsen, 53.2307, 8.5234)	DE	53.2307	8.5234
 Neuenkirchen (Nordrhein-Westfalen)	DE	52.2447	7.3718
 Neuenmarkt	DE	50.0919	11.5803
 Neuenrade	DE	51.2828	7.7825
@@ -48412,9 +48412,9 @@ Neusitz	DE	49.3719	10.2256
 Neusorg	DE	49.9333	11.9667
 Neuss	DE	51.1981	6.685
 Neussargues	FR	45.1283	2.9763
-Neustadt (Freie und Hansestadt Hamburg)	DE	53.552	9.9856
+Neustadt (Hamburg)	DE	53.552	9.9856
 Neustadt (Hessen)	DE	50.85	9.1167
-Neustadt (Lower Saxony)	DE	52.268	10.52
+Neustadt (Niedersachsen)	DE	52.268	10.52
 Neustadt Vogtland	DE	50.461	12.3322
 Neustadt am Kulm	DE	49.8264	11.8391
 Neustadt am Main	DE	49.9302	9.5681
@@ -50821,7 +50821,7 @@ Obernbreit	DE	49.6586	10.1642
 Obernburg am Main	DE	49.8358	9.131
 Oberndorf (Baden-Württemberg)	DE	48.2905	8.5722
 Oberndorf (Bayern)	DE	48.6692	10.8675
-Oberndorf (Lower Saxony)	DE	53.7517	9.1438
+Oberndorf (Niedersachsen)	DE	53.7517	9.1438
 Oberndorf an der Melk	AT	48.0639	15.2243
 Oberndorf bei Salzburg	AT	47.9391	12.9511
 Oberndorf in Tirol	AT	47.5	12.3833
@@ -51319,8 +51319,8 @@ Oldehove	NL	53.3033	6.3958
 Oldemarkt	NL	52.8208	5.975
 Oldenburg	DE	53.1404	8.2148
 Oldenburg in Holstein	DE	54.295	10.8904
-Oldendorf (Lower Saxony, 53.1561, 10.2153)	DE	53.1561	10.2153
-Oldendorf (Lower Saxony, 53.5907, 9.2532)	DE	53.5907	9.2532
+Oldendorf (Niedersachsen, 53.1561, 10.2153)	DE	53.1561	10.2153
+Oldendorf (Niedersachsen, 53.5907, 9.2532)	DE	53.5907	9.2532
 Oldendorf (Schleswig-Holstein)	DE	53.9534	9.4586
 Oldenswort	DE	54.3724	8.94
 Oldenzaal	NL	52.3133	6.9292
@@ -52102,7 +52102,7 @@ Osceola Mills	US	40.8501	-78.2706
 Oschatz	DE	51.3	13.1098
 Oschersleben	DE	52.0304	11.229
 Oschiri	IT	40.7198	9.101
-Osdorf (Freie und Hansestadt Hamburg)	DE	53.5798	9.8583
+Osdorf (Hamburg)	DE	53.5798	9.8583
 Osdorf (Schleswig-Holstein)	DE	54.4265	10.0163
 Osdorp	NL	52.3569	4.8008
 Osebiți	RO	46.5384	26.8395
@@ -54365,8 +54365,8 @@ Pfunds	AT	46.9667	10.55
 Pfungen	CH	47.5139	8.6423
 Pfungstadt	DE	49.8056	8.6031
 Pfyn	CH	47.5969	8.9542
-Pfäffikon (Kanton Schwyz)	CH	47.2011	8.7782
-Pfäffikon (Kanton Zürich)	CH	47.3645	8.792
+Pfäffikon (Schwyz)	CH	47.2011	8.7782
+Pfäffikon (Zürich)	CH	47.3645	8.792
 Pfäffikon / Irgenhausen	CH	47.3624	8.7927
 Pfäffikon / Pfäffikon (Dorfkern)	CH	47.3694	8.7831
 Phalempin	FR	50.5169	3.0158
@@ -58711,8 +58711,8 @@ Reillanne	FR	43.879	5.6592
 Reimarla	FI	60.2279	24.8526
 Reimlingen	DE	48.8167	10.5167
 Reims	FR	49.2653	4.0285
-Reinach (Kanton Aargau)	CH	47.2573	8.1809
-Reinach (Kanton Basel-Landschaft)	CH	47.497	7.5917
+Reinach (Aargau)	CH	47.2573	8.1809
+Reinach (Basel-Landschaft)	CH	47.497	7.5917
 Reinbach	AT	47.3467	13.1907
 Reinbeck	US	42.3236	-92.5994
 Reinbek	DE	53.5177	10.2486
@@ -58788,7 +58788,7 @@ Remington (Indiana)	US	40.7609	-87.1509
 Remington (Maryland)	US	39.3201	-76.6228
 Remiremont	FR	48.0175	6.5882
 Remlingen (Bayern)	DE	49.8048	9.6948
-Remlingen (Lower Saxony)	DE	52.1137	10.6741
+Remlingen (Niedersachsen)	DE	52.1137	10.6741
 Remolinos	ES	41.8395	-1.1777
 Remouillé	FR	47.0559	-1.3773
 Remoulins	FR	43.9397	4.566
@@ -58975,14 +58975,14 @@ Rezé	FR	47.1906	-1.5689
 Reńska Wieś	PL	50.3159	18.1261
 Reşiţa	RO	45.3008	21.8892
 Rešetari	HR	45.2623	17.4235
-Rhade (Lower Saxony)	DE	53.3287	9.1135
+Rhade (Niedersachsen)	DE	53.3287	9.1135
 Rhade (Nordrhein-Westfalen)	DE	51.7519	6.9361
 Rhatigan Ridge	CA	53.4749	-113.5885
 Rhaunen	DE	49.8638	7.342
 Rhawnhurst	US	40.0618	-75.0557
 Rhayader	GB	52.3015	-3.5115
 Rheda-Wiedenbrück	DE	51.8497	8.3002
-Rhede (Lower Saxony)	DE	53.0596	7.2695
+Rhede (Niedersachsen)	DE	53.0596	7.2695
 Rhede (Nordrhein-Westfalen)	DE	51.8354	6.696
 Rheden	DE	52.0578	9.7871
 Rheden	NL	52.005	6.0292
@@ -59831,7 +59831,7 @@ Rodenberg	DE	52.3115	9.3564
 Rodengo	IT	46.8	11.7
 Rodengo - Rodeneck	IT	46.7795	11.6905
 Rodengo-Saiano	IT	45.5996	10.1072
-Rodenkirchen (Lower Saxony)	DE	53.402	8.4532
+Rodenkirchen (Niedersachsen)	DE	53.402	8.4532
 Rodenkirchen (Nordrhein-Westfalen)	DE	50.8933	6.9948
 Rodeo	US	38.033	-122.2669
 Rodero	IT	45.824	8.9152
@@ -59891,8 +59891,8 @@ Roggendorf	DE	53.6929	11.0144
 Roggentin	DE	54.0707	12.2042
 Roggiano Gravina	IT	39.6179	16.1617
 Roggione	IT	45.1838	9.8074
-Roggwil (Kanton Bern)	CH	47.2412	7.8214
-Roggwil (Kanton Thurgau)	CH	47.4998	9.3958
+Roggwil (Bern)	CH	47.2412	7.8214
+Roggwil (Thurgau)	CH	47.4998	9.3958
 Roghudi	IT	37.925	15.7654
 Rogiet	GB	51.5885	-2.7787
 Rogliano	IT	39.1784	16.3171
@@ -60249,8 +60249,8 @@ Rosenheim	DE	47.8564	12.1225
 Rosenow	DE	53.6297	13.0385
 Rosental	DE	48.726	9.0903
 Rosental an der Kainach	AT	47.0519	15.122
+Rosenthal (Berlin)	DE	52.5998	13.3777
 Rosenthal (Hessen)	DE	50.9744	8.8674
-Rosenthal (Land Berlin)	DE	52.5998	13.3777
 Rosenthal (Thüringen)	DE	50.4044	11.7029
 Rosenthal Heights	AU	-28.2401	152.0133
 Rosepine	US	30.9199	-93.2824
@@ -60387,7 +60387,7 @@ Rothem	NL	50.8767	5.7389
 Rothenberg	DE	49.4992	8.9192
 Rothenbergen	DE	50.199	9.1118
 Rothenbuch	DE	49.9653	9.3939
-Rothenburg (Lower Saxony)	DE	52.2435	10.4783
+Rothenburg (Niedersachsen)	DE	52.2435	10.4783
 Rothenburg (Sachsen)	DE	51.334	14.9687
 Rothenburg ob der Tauber	DE	49.3788	10.1871
 Rothenburgsort	DE	53.535	10.0408
@@ -63752,7 +63752,7 @@ Sankt Lambrecht	AT	47.0667	14.3
 Sankt Leon	DE	49.2675	8.5997
 Sankt Leon-Rot	DE	49.2659	8.618
 Sankt Leonhard (Kärnten)	AT	46.6253	13.8587
-Sankt Leonhard (Land Salzburg)	AT	47.7259	13.0458
+Sankt Leonhard (Salzburg)	AT	47.7259	13.0458
 Sankt Leonhard (Steiermark)	AT	47.0692	15.4578
 Sankt Leonhard am Forst	AT	48.1423	15.2846
 Sankt Leonhard am Wonneberg	DE	47.9153	12.7193
@@ -64609,8 +64609,8 @@ Schalksmühle	DE	51.2412	7.5279
 Schall Circle	US	26.7156	-80.115
 Schallstadt	DE	47.9586	7.7576
 Schaltin	BE	50.3595	5.1254
-Schapen (Lower Saxony, 52.2805, 10.6052)	DE	52.2805	10.6052
-Schapen (Lower Saxony, 52.4016, 7.5591)	DE	52.4016	7.5591
+Schapen (Niedersachsen, 52.2805, 10.6052)	DE	52.2805	10.6052
+Schapen (Niedersachsen, 52.4016, 7.5591)	DE	52.4016	7.5591
 Scharbeutz	DE	54.0239	10.7521
 Scharendijke	NL	51.7358	3.8431
 Scharfenstein	DE	50.7041	13.0565
@@ -65255,9 +65255,9 @@ Seebergen	DE	50.9208	10.7992
 Seeboden	AT	46.8191	13.5143
 Seeburg	DE	51.5667	10.15
 Seedorf (Baden-Württemberg)	DE	48.2491	8.4899
-Seedorf (Kanton Bern)	CH	47.0344	7.3125
-Seedorf (Kanton Uri)	CH	46.882	8.6161
+Seedorf (Bern)	CH	47.0344	7.3125
 Seedorf (Schleswig-Holstein)	DE	54.0507	10.4094
+Seedorf (Uri)	CH	46.882	8.6161
 Seefeld	DE	48.035	11.214
 Seefeld in Tirol	AT	47.3302	11.1879
 Seeg	DE	47.65	10.6
@@ -65290,8 +65290,8 @@ Seer Green	GB	51.618	-0.6059
 Seesen	DE	51.8909	10.1785
 Seeshaupt	DE	47.8247	11.3022
 Seevetal	DE	53.4	9.9667
-Seewalchen (Land Salzburg)	AT	47.9029	13.1313
 Seewalchen (Oberösterreich)	AT	47.9525	13.5838
+Seewalchen (Salzburg)	AT	47.9029	13.1313
 Seffner	US	27.9836	-82.2756
 Sefkerin	RS	45.005	20.4826
 Seftigen	CH	46.7876	7.5394
@@ -68728,7 +68728,7 @@ Steinen	DE	47.6445	7.7391
 Steinenbronn	DE	48.6667	9.1167
 Steinfeld (Bayern)	DE	49.9528	9.6694
 Steinfeld (Kärnten)	AT	46.7581	13.2493
-Steinfeld (Lower Saxony)	DE	52.5853	8.2107
+Steinfeld (Niedersachsen)	DE	52.5853	8.2107
 Steinfeld (Oberösterreich)	AT	47.7125	13.6326
 Steinfeld (Rheinland-Pfalz)	DE	49.0483	8.0369
 Steinfort	LU	49.6614	5.9192
@@ -68750,7 +68750,7 @@ Steinhöfel	DE	52.4	14.1667
 Steinhöring	DE	48.0868	12.0314
 Steinigtwolmsdorf	DE	51.0631	14.3454
 Steinkirchen (Bayern)	DE	48.3833	12.0833
-Steinkirchen (Lower Saxony)	DE	53.566	9.6111
+Steinkirchen (Niedersachsen)	DE	53.566	9.6111
 Steinkjer	NO	64.0149	11.4954
 Steinmauern	DE	48.901	8.1969
 Steinmaur	CH	47.4971	8.4522
@@ -69580,8 +69580,8 @@ Sulsted	DK	57.1634	9.9567
 Sultan	US	47.8626	-121.8165
 Sultana	RO	44.2606	26.8542
 Sulz	AT	47.2872	9.6518
-Sulz (Kanton Aargau)	CH	47.536	8.0963
-Sulz (Kanton Zürich)	CH	47.5395	8.7889
+Sulz (Aargau)	CH	47.536	8.0963
+Sulz (Zürich)	CH	47.5395	8.7889
 Sulz am Neckar	DE	48.3624	8.6331
 Sulzano	IT	45.6873	10.0999
 Sulzbach (Hessen)	DE	50.134	8.528
@@ -70390,8 +70390,8 @@ Süderlügum	DE	54.8739	8.9111
 Süderstapel	DE	54.3501	9.2191
 Südliche Innenstadt	DE	52.3917	13.0695
 Südlohn	DE	51.9447	6.8672
-Südstadt (Lower Saxony, 52.2335, 10.5581)	DE	52.2335	10.5581
-Südstadt (Lower Saxony, 52.3597, 9.7508)	DE	52.3597	9.7508
+Südstadt (Niedersachsen, 52.2335, 10.5581)	DE	52.2335	10.5581
+Südstadt (Niedersachsen, 52.3597, 9.7508)	DE	52.3597	9.7508
 Sükösd	HU	46.2818	18.9952
 Sülfeld	DE	53.8008	10.2307
 Sülldorf	DE	53.5786	9.7998
@@ -74185,8 +74185,8 @@ Utrera	ES	37.1852	-5.7809
 Utrillas	ES	40.8127	-0.8455
 Utschtal	AT	47.4	15.2
 Utsjoki	FI	69.9086	27.0284
-Uttendorf (Land Salzburg)	AT	47.2833	12.5667
 Uttendorf (Oberösterreich)	AT	48.1589	13.1218
+Uttendorf (Salzburg)	AT	47.2833	12.5667
 Uttenreuth	DE	49.5968	11.0722
 Uttenweiler	DE	48.15	9.6167
 Uttigen	CH	46.7944	7.5779
@@ -77513,7 +77513,7 @@ Waldfischbach-Burgalben	DE	49.2833	7.6667
 Waldhausen	DE	52.3455	9.7632
 Waldhausen im Strudengau	AT	48.2738	14.9475
 Waldheim	CA	52.621	-106.653
-Waldheim (Lower Saxony)	DE	52.3499	9.7813
+Waldheim (Niedersachsen)	DE	52.3499	9.7813
 Waldheim (Sachsen)	DE	51.0728	13.02
 Waldighofen	FR	47.5504	7.3151
 Walding	AT	48.3521	14.1576
@@ -77732,10 +77732,10 @@ Wanfried	DE	51.1821	10.1728
 Wang	DE	48.4955	11.9364
 Wangaratta	AU	-36.3585	146.3206
 Wangels	DE	54.2718	10.7641
-Wangen (Kanton Solothurn)	CH	47.3436	7.8698
-Wangen (Kanton Zürich)	CH	47.4118	8.6452
 Wangen (Regierungsbezirk Stuttgart, Baden-Württemberg)	DE	48.7293	9.6118
+Wangen (Solothurn)	CH	47.3436	7.8698
 Wangen (Tübingen Region, Baden-Württemberg)	DE	47.6895	9.8325
+Wangen (Zürich)	CH	47.4118	8.6452
 Wangen an der Aare	CH	47.2321	7.6525
 Wangenbourg-Engenthal	FR	48.6281	7.3047
 Wangenies	BE	50.4802	4.5202
@@ -77901,7 +77901,7 @@ Wartberg	AT	47.5272	15.4809
 Wartberg an der Krems	AT	47.9891	14.1186
 Wartberg ob der Aist	AT	48.3479	14.508
 Wartenberg (Bayern)	DE	48.406	11.9886
-Wartenberg (Land Berlin)	DE	52.5752	13.5156
+Wartenberg (Berlin)	DE	52.5752	13.5156
 Warthausen	DE	48.1286	9.7975
 Wartmannsroth	DE	50.1667	9.7833
 Warton (Lancashire, England, 53.7499, -2.8933)	GB	53.7499	-2.8933
@@ -78364,7 +78364,7 @@ Weißenfels	DE	51.2015	11.9684
 Weißenhorn	DE	48.305	10.1605
 Weißenohe	DE	49.6309	11.2537
 Weißensberg	DE	47.5813	9.7259
-Weißensee (Land Berlin)	DE	52.5563	13.4665
+Weißensee (Berlin)	DE	52.5563	13.4665
 Weißensee (Thüringen)	DE	51.1999	11.0691
 Weißenthurm	DE	50.4172	7.4507
 Weißig	DE	51.2919	13.4412
@@ -78478,7 +78478,7 @@ Wendell (Massachusetts)	US	42.5481	-72.3967
 Wendell (North Carolina)	US	35.781	-78.3697
 Wendelsheim	DE	49.7667	8
 Wendelstein	DE	49.3523	11.1507
-Wenden (Lower Saxony)	DE	52.324	10.5139
+Wenden (Niedersachsen)	DE	52.324	10.5139
 Wenden (Nordrhein-Westfalen)	DE	50.9667	7.8667
 Wendisch Evern	DE	53.2157	10.4713
 Wendisch Rietz	DE	52.2161	14.0084
@@ -79885,8 +79885,8 @@ Winona Lake	US	41.2273	-85.8219
 Winooski	US	44.4914	-73.1857
 Winschoten	NL	53.1442	7.0347
 Winscombe	GB	51.3181	-2.8322
-Winsen (Lower Saxony, 52.6825, 9.9096)	DE	52.6825	9.9096
-Winsen (Lower Saxony, 53.3578, 10.2116)	DE	53.3578	10.2116
+Winsen (Niedersachsen, 52.6825, 9.9096)	DE	52.6825	9.9096
+Winsen (Niedersachsen, 53.3578, 10.2116)	DE	53.3578	10.2116
 Winsford	GB	53.1915	-2.524
 Winsloe	CA	46.2934	-63.1776
 Winslow	GB	51.9428	-0.8813
@@ -80024,8 +80024,8 @@ Wittmund	DE	53.5768	7.7757
 Wittnau	CH	47.4814	7.9758
 Wittnau	DE	47.95	7.8167
 Witton Gilbert	GB	54.8057	-1.6369
-Wittorf (Lower Saxony, 53.0099, 9.5155)	DE	53.0099	9.5155
-Wittorf (Lower Saxony, 53.3304, 10.3756)	DE	53.3304	10.3756
+Wittorf (Niedersachsen, 53.0099, 9.5155)	DE	53.0099	9.5155
+Wittorf (Niedersachsen, 53.3304, 10.3756)	DE	53.3304	10.3756
 Wittorf (Schleswig-Holstein)	DE	54.0565	9.967
 Wittstock	DE	53.1612	12.4829
 Witzenhausen	DE	51.341	9.8554
@@ -80063,8 +80063,8 @@ Woesten	BE	50.8997	2.7896
 Wofford Heights	US	35.7069	-118.4562
 Wognum	NL	52.6833	5.0222
 Wohldorf-Ohlstedt	DE	53.6928	10.1312
-Wohlen (Kanton Aargau)	CH	47.3507	8.2752
-Wohlen (Kanton Bern)	CH	46.9712	7.3568
+Wohlen (Aargau)	CH	47.3507	8.2752
+Wohlen (Bern)	CH	46.9712	7.3568
 Wohltorf	DE	53.5174	10.2911
 Wohnbach	DE	50.4286	8.8292
 Wohyń	PL	51.7564	22.7858
@@ -80169,7 +80169,7 @@ Wolsingham	GB	54.7308	-1.8832
 Wolston	GB	52.3772	-1.3954
 Wolsztyn	PL	52.1155	16.1171
 Woltersdorf (Brandenburg)	DE	52.4555	13.7499
-Woltersdorf (Lower Saxony)	DE	52.9545	11.2191
+Woltersdorf (Niedersachsen)	DE	52.9545	11.2191
 Woluwe-Saint-Lambert	BE	50.8439	4.4291
 Wolvega	NL	52.8755	5.9969
 Wolvercote	GB	51.7841	-1.2934
@@ -80492,8 +80492,8 @@ Wusterhausen	DE	52.8912	12.4602
 Wusterhusen	DE	54.1131	13.6161
 Wustermark	DE	52.5453	12.9447
 Wusterwitz	DE	52.3667	12.3849
-Wustrow (Lower Saxony)	DE	52.9237	11.1285
 Wustrow (Mecklenburg-Vorpommern)	DE	53.4773	13.1555
+Wustrow (Niedersachsen)	DE	52.9237	11.1285
 Wutöschingen	DE	47.6602	8.3675
 Wuustwezel	BE	51.3921	4.5955
 Wy Yung	AU	-37.8	147.5833
