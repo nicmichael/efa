@@ -252,18 +252,21 @@ public class WeatherWidget extends Widget implements IItemFactory {
             items[i].setFieldGrid(WEATHERWIDGET_GRIDWIDTH-2, -1, GridBagConstraints.HORIZONTAL);
             items[i++].setPadding(0,0,0,2);
 
-            items[i] = new ItemTypeLongLat(PARAM_LATITUDE, ItemTypeLongLat.ORIENTATION_NORTH, 52, 25, 9,
+            ItemTypeLongLat latItem = new ItemTypeLongLat(PARAM_LATITUDE, ItemTypeLongLat.ORIENTATION_NORTH, 52, 25, 9,
             				IItemType.TYPE_PUBLIC, "", International.getString("geographische Breite"));
-            items[i].setFieldGrid(-1, -1, GridBagConstraints.HORIZONTAL);
-            items[i++].setFieldSize(SMALL_FIELDWIDTH, -1);
+            latItem.setFieldGrid(-1, -1, GridBagConstraints.HORIZONTAL);
+            latItem.setFieldSize(SMALL_FIELDWIDTH, -1);
+            items[i++] = latItem;
 
             
-            curItem = new ItemTypeLongLat(PARAM_LONGITUDE, ItemTypeLongLat.ORIENTATION_EAST, 13, 10, 15,
+            ItemTypeLongLat lonItem = new ItemTypeLongLat(PARAM_LONGITUDE, ItemTypeLongLat.ORIENTATION_EAST, 13, 10, 15,
             				IItemType.TYPE_PUBLIC, "", International.getString("geographische Länge"));
-            curItem.setIsItemOnSameRowAsPreviousItem(true);
-            curItem.setFieldSize(SMALL_FIELDWIDTH, -1);
-            curItem.setFieldGrid(-1, -1, GridBagConstraints.HORIZONTAL);
-            items[i++] = curItem;
+            lonItem.setIsItemOnSameRowAsPreviousItem(true);
+            lonItem.setFieldSize(SMALL_FIELDWIDTH, -1);
+            lonItem.setFieldGrid(-1, -1, GridBagConstraints.HORIZONTAL);
+            // Link both halves, so the place picker can read the partner coordinate.
+            ItemTypeLongLat.pair(latItem, lonItem);
+            items[i++] = lonItem;
            
             items [i]= new ItemTypeStringList(PARAM_WEATHER_POSITION, POSITION_MULTIWIDGET,
                     new String[]{POSITION_TOP, POSITION_BOTTOM, POSITION_LEFT, POSITION_RIGHT, POSITION_CENTER, POSITION_MULTIWIDGET},
