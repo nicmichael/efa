@@ -29,6 +29,11 @@ Examples:
     python3 generate_geonames_places.py --input cities15000.zip \
         --admin1 admin1CodesASCII.txt --admin2 admin2Codes.txt
 
+    # Same, with German names (preferred name from GeoNames alternateNamesV2.zip, ~ large file)
+    python3 generate_geonames_places.py --input cities15000.zip \
+        --admin1 admin1CodesASCII.txt --admin2 admin2Codes.txt \
+        --alternates alternateNamesV2.zip
+
     # Custom output location
     python3 generate_geonames_places.py --input cities15000.txt --output ./places.tsv
 
@@ -54,6 +59,16 @@ COL_COUNTRY = 8
 COL_POPULATION = 14
 COL_ADMIN1 = 10  # state, region or province code, e.g. "02" for Bayern in DE
 COL_ADMIN2 = 11  # county code, e.g. "09162" for Landkreis Bamberg in DE
+
+# admin1CodesASCII.txt and admin2Codes.txt: key, name, asciiname, GeoNames id.
+COL_CODE_GEONAME_ID = 3
+
+# alternateNamesV2.txt: alternateNameId, geonameid, isolanguage, name, isPreferredName, ...
+COL_ALT_GEONAME_ID = 1
+COL_ALT_LANGUAGE = 2
+COL_ALT_NAME = 3
+COL_ALT_PREFERRED = 4
+ALTERNATE_LANGUAGE = "de"
 
 # One selected place. The admin keys point into the GeoNames code files and are
 # None when the dump has no code for that level.
@@ -109,6 +124,11 @@ def parse_args(argv):
         "--admin2", default=None,
         help="Optional GeoNames admin2Codes.txt. Adds the county if the region does not separate duplicate names."
     )
+    parser.add_argument(
+        "--alternates", default=None,
+        help="Optional GeoNames alternateNamesV2.zip or .txt. Replaces the English region and county names "
+             "with the German preferred names. Requires --admin1 and/or --admin2."
+    )
     args = parser.parse_args(argv)
 
     # Validate here, so that a typo fails early with a clear message instead of
@@ -118,6 +138,8 @@ def parse_args(argv):
         parser.error("--min-population must not be negative")
     if args.max_population is not None and args.max_population < args.min_population:
         parser.error("--max-population must not be smaller than --min-population")
+    if args.alternates and not (args.admin1 or args.admin2):
+        parser.error("--alternates needs --admin1 and/or --admin2")
     return args
 
 
@@ -127,7 +149,7 @@ def parse_countries(value, parser):
         code = part.strip().upper()
         if not code:
             continue
-        if not re.match(r"^[A-Z]{2}$", code):
+        if not re.fullmatch(r"[A-Z]{2}", code):
             parser.error("invalid country code: '%s' (expected two letters, e.g. DE)" % part.strip())
         codes.add(code)
     if not codes:
@@ -169,14 +191,39 @@ def format_coordinate(value):
 
 
 def load_code_names(path):
-    # The GeoNames code files map a key such as "DE.02" to a display name in the
-    # second column. Keys are kept as text, because county codes can have leading zeros.
-    names = {}
+    # Each code file row is: key, name, asciiname, GeoNames id. The id is kept so
+    # the German alternate name can be looked up, because the code file names are English.
+    entries = {}
     with io.open(path, "r", encoding="utf-8", newline="") as text:
         for row in csv.reader(text, delimiter="\t", quoting=csv.QUOTE_NONE):
-            if len(row) >= 2:
-                names[row[0]] = row[1].strip()
+            if len(row) > COL_CODE_GEONAME_ID:
+                entries[row[0]] = (clean_name(row[1]), row[COL_CODE_GEONAME_ID].strip())
+    return entries
+
+
+def load_german_names(path, wanted_ids):
+    # alternateNamesV2 lists alternative names of all GeoNames features in all
+    # languages. Only the German preferred name of the needed features is kept, so
+    # memory stays small even though the file itself is large.
+    names = {}
+    for row in iter_rows(path):
+        if len(row) <= COL_ALT_PREFERRED:
+            continue
+        if row[COL_ALT_LANGUAGE] != ALTERNATE_LANGUAGE or row[COL_ALT_PREFERRED] != "1":
+            continue
+        geoname_id = row[COL_ALT_GEONAME_ID]
+        # An empty name would replace the English fallback with nothing, so it is skipped.
+        name = clean_name(row[COL_ALT_NAME])
+        if geoname_id in wanted_ids and name and geoname_id not in names:
+            names[geoname_id] = name
     return names
+
+
+def resolve_names(entries, german_names):
+    # Falls back to the English name where GeoNames has no German preferred name,
+    # so every region and county still gets a readable label.
+    return {key: german_names.get(geoname_id, name)
+            for key, (name, geoname_id) in entries.items()}
 
 
 def disambiguate(places, admin1_names, admin2_names):
@@ -270,10 +317,29 @@ def write_output(path, places):
 def main(argv=None):
     args = parse_args(sys.argv[1:] if argv is None else argv)
     stats = Counter()
+    # Code files are optional and are read before the large city dump, so a wrong
+    # path fails early with a message that names the affected option.
     try:
-        # The code files are optional. Without them, duplicate names stay unchanged.
-        admin1_names = load_code_names(args.admin1) if args.admin1 else {}
-        admin2_names = load_code_names(args.admin2) if args.admin2 else {}
+        admin1_entries = load_code_names(args.admin1) if args.admin1 else {}
+        admin2_entries = load_code_names(args.admin2) if args.admin2 else {}
+    except (IOError, OSError, csv.Error) as e:
+        sys.stderr.write("error: cannot read code file: %s\n" % e)
+        return 1
+
+    # Without the German names, duplicate names keep the English labels.
+    german_names = {}
+    if args.alternates:
+        wanted_ids = set(geoname_id for _name, geoname_id in admin1_entries.values())
+        wanted_ids.update(geoname_id for _name, geoname_id in admin2_entries.values())
+        try:
+            german_names = load_german_names(args.alternates, wanted_ids)
+        except (IOError, OSError, ValueError, zipfile.BadZipfile, csv.Error) as e:
+            sys.stderr.write("error: cannot read alternate names: %s\n" % e)
+            return 1
+    admin1_names = resolve_names(admin1_entries, german_names)
+    admin2_names = resolve_names(admin2_entries, german_names)
+
+    try:
         rows = iter_rows(args.input)
         places = list(select_places(rows, args.countries, args.min_population,
                                     args.max_population, stats))
