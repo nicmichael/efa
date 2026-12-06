@@ -9,33 +9,35 @@ Creative Commons Attribution 4.0 (CC BY 4.0). The attribution is shown in
 efa's place picker, so keep the license notice when redistributing the data.
 
 Download (Linux):
-    wget https://download.geonames.org/export/dump/cities15000.zip
+    wget https://download.geonames.org/export/dump/cities500.zip
+
+Default files are looked up next to this script when their option is not given:
+cities500.zip (or cities500.txt), admin1CodesASCII.txt, admin2Codes.txt and
+alternateNamesV2.zip (or alternateNamesV2.txt). Missing optional files only
+produce a warning.
 
 Examples:
-    # European, American, British cities with at least 15000 inhabitants
-    # including other countries that are very active in rowing and canoeing sports.
-    # The cities15000 dump contains no smaller places, so the default limit of 1000
-    # has no effect with this file. The default country list keeps the output file
-    # size small and efa's place picker responsive.
-    python3 generate_geonames_places.py --input cities15000.zip
+    # Default run with the default files next to this script. The default country
+    # list keeps the output file size small and efa's place picker responsive.
+    python3 generate_geonames_places.py
 
     # Only Germany, cities between 100,000 and 1,000,000 inhabitants
-    python3 generate_geonames_places.py --input cities15000.zip \
+    python3 generate_geonames_places.py --input cities500.zip \
         --countries DE --min-population 100000 --max-population 1000000
 
     # Duplicate names get region and county added, e.g. "Bamberg (Bamberg, Bayern)".
     # The two code files are optional and are read from the GeoNames download
     # (https://download.geonames.org/export/dump/admin1CodesASCII.txt and admin2Codes.txt).
-    python3 generate_geonames_places.py --input cities15000.zip \
+    python3 generate_geonames_places.py --input cities500.zip \
         --admin1 admin1CodesASCII.txt --admin2 admin2Codes.txt
 
     # Same, with local names (preferred name in the language of each country)
-    python3 generate_geonames_places.py --input cities15000.zip \
+    python3 generate_geonames_places.py --input cities500.zip \
         --admin1 admin1CodesASCII.txt --admin2 admin2Codes.txt \
         --alternates alternateNamesV2.zip
 
     # Custom output location
-    python3 generate_geonames_places.py --input cities15000.txt --output ./places.tsv
+    python3 generate_geonames_places.py --input cities500.txt --output ./places.tsv
 
 Requirements: Python 3.4 or newer, standard library only.
 """
@@ -43,11 +45,16 @@ Requirements: Python 3.4 or newer, standard library only.
 import argparse
 import csv
 import io
+import logging
 import os
 import re
 import sys
 import zipfile
 from collections import Counter, namedtuple
+
+# Directory of this script. All default paths are relative to it, so the script
+# works from any current directory.
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 
 # Column positions of the GeoNames "cities" dump (tab separated, no header).
 # Reference: https://download.geonames.org/export/dump/readme.txt
@@ -99,9 +106,66 @@ DEFAULT_MIN_POPULATION = 1000
 # It is still used for filtering and sorting.
 OUTPUT_HEADER = ["name", "country", "latitude", "longitude"]
 
-DEFAULT_OUTPUT = os.path.join(
-    os.path.dirname(os.path.abspath(__file__)), "..", "cfg", "geonames_places.tsv"
-)
+DEFAULT_OUTPUT = os.path.normpath(os.path.join(SCRIPT_DIR, "..", "cfg", "geonames_places.tsv"))
+
+# Standard file names looked up next to this script when an option is not given.
+# The first existing name in each list is used, so the .zip is preferred over the .txt.
+DEFAULT_FILES = {
+    "input": ("cities500.zip", "cities500.txt"),
+    "admin1": ("admin1CodesASCII.txt",),
+    "admin2": ("admin2Codes.txt",),
+    "alternates": ("alternateNamesV2.zip", "alternateNamesV2.txt"),
+}
+GEONAMES_DUMP_URL = "https://download.geonames.org/export/dump/"
+
+# The debug log sits next to this script. A fixed name lets the user find the
+# latest log without searching.
+LOG_FILE = os.path.join(SCRIPT_DIR, "generate_geonames_places.log")
+
+# Module logger, so messages can be filtered by name and do not depend on the root logger.
+log = logging.getLogger("generate_geonames_places")
+
+
+def find_default_file(option):
+    # Returns the first default file that exists next to this script, or None.
+    for file_name in DEFAULT_FILES[option]:
+        path = os.path.join(SCRIPT_DIR, file_name)
+        if os.path.isfile(path):
+            return path
+    return None
+
+
+def warn_if_missing(option, path):
+    # Optional files may be absent. A warning tells the user what is skipped,
+    # but the run continues because a usable base file is still produced.
+    if path is None:
+        sys.stderr.write("warning: no --%s given and no default file found next to the script "
+                         "(expected one of: %s). Continuing without it.\n"
+                         % (option, ", ".join(DEFAULT_FILES[option])))
+
+
+def resolve_default_files(args, parser):
+    # An explicit option always wins. Without it, the default file next to the
+    # script is used, so a normal run needs no options at all.
+    if args.input is None:
+        args.input = find_default_file("input")
+        if args.input is None:
+            parser.error("no --input given and no default file found next to the script "
+                         "(expected one of: %s). Download: %s"
+                         % (", ".join(DEFAULT_FILES["input"]), GEONAMES_DUMP_URL))
+    if args.admin1 is None:
+        args.admin1 = find_default_file("admin1")
+    if args.admin2 is None:
+        args.admin2 = find_default_file("admin2")
+    # Alternate names only replace the labels of the code files, so the default
+    # alternate file is ignored when neither code file is in use.
+    if args.alternates is None and (args.admin1 or args.admin2):
+        args.alternates = find_default_file("alternates")
+
+    warn_if_missing("admin1", args.admin1)
+    warn_if_missing("admin2", args.admin2)
+    if args.admin1 or args.admin2:
+        warn_if_missing("alternates", args.alternates)
 
 
 def parse_args(argv):
@@ -109,8 +173,8 @@ def parse_args(argv):
         description="Filter a GeoNames dump by country and population and write a tab separated base file for efa."
     )
     parser.add_argument(
-        "--input", required=True,
-        help="GeoNames file, either the .txt or the .zip archive (e.g. cities15000.zip)."
+        "--input", default=None,
+        help="GeoNames file, either the .txt or the .zip archive (default: cities500.zip next to this script)."
     )
     parser.add_argument(
         "--output", default=DEFAULT_OUTPUT,
@@ -142,7 +206,15 @@ def parse_args(argv):
              "with the preferred name in the language of the country (see COUNTRY_LANGUAGE). "
              "Requires --admin1 and/or --admin2."
     )
+    parser.add_argument(
+        "--debug", action="store_true",
+        help="Also print debug messages to the console. The debug log file %s is written in every run."
+             % os.path.basename(LOG_FILE)
+    )
     args = parser.parse_args(argv)
+    # Defaults are resolved before validation, so the checks below see the
+    # files that will actually be used.
+    resolve_default_files(args, parser)
 
     # Validate here, so that a typo fails early with a clear message instead of
     # silently producing an empty or wrong file.
@@ -153,6 +225,12 @@ def parse_args(argv):
         parser.error("--max-population must not be smaller than --min-population")
     if args.alternates and not (args.admin1 or args.admin2):
         parser.error("--alternates needs --admin1 and/or --admin2")
+    # The input files are not downloaded by this script. Checking them here
+    # reports a missing file with its option name before any long processing starts.
+    for option, path in (("--input", args.input), ("--admin1", args.admin1),
+                         ("--admin2", args.admin2), ("--alternates", args.alternates)):
+        if path and not os.path.isfile(path):
+            parser.error("file not found for %s: %s" % (option, path))
     return args
 
 
@@ -207,7 +285,9 @@ def load_code_names(path):
     # Each code file row is: key, name, asciiname, GeoNames id. The id is kept so
     # the local alternate name can be looked up, because the code file names are English.
     entries = {}
-    with io.open(path, "r", encoding="utf-8", newline="") as text:
+    # utf-8-sig silently drops a byte order mark if an editor (e.g. Windows PowerShell)
+    # added one. Without it, the first key would read as "\ufeffDE.02" and never match.
+    with io.open(path, "r", encoding="utf-8-sig", newline="") as text:
         for row in csv.reader(text, delimiter="\t", quoting=csv.QUOTE_NONE):
             if len(row) > COL_CODE_GEONAME_ID:
                 entries[row[0]] = (clean_name(row[1]), row[COL_CODE_GEONAME_ID].strip())
@@ -245,7 +325,7 @@ def resolve_names(entries, alternate_names):
     return resolved
 
 
-def disambiguate(places, admin1_names, admin2_names):
+def disambiguate(places, admin1_entries, admin1_names, admin2_names):
     # Only names that occur more than once in the same country are ambiguous, so
     # all other places keep their plain name and the picker list stays short.
     name_counts = Counter((p.name, p.country) for p in places)
@@ -253,18 +333,33 @@ def disambiguate(places, admin1_names, admin2_names):
     # The region is tried first. The county is only added where name, country and
     # region still do not tell the places apart.
     region_counts = Counter((p.name, p.country, r) for p, r in zip(places, regions))
-    result = []
+    labelled = []
     for place, region in zip(places, regions):
-        if name_counts[(place.name, place.country)] < 2:
-            result.append(place)
-            continue
         qualifiers = []
-        if region_counts[(place.name, place.country, region)] > 1 and place.admin2_key:
-            county = admin2_names.get(place.admin2_key, "")
-            if county:
-                qualifiers.append(county)
-        if region:
-            qualifiers.append(region)
+        if name_counts[(place.name, place.country)] >= 2:
+            if region_counts[(place.name, place.country, region)] > 1 and place.admin2_key:
+                county = admin2_names.get(place.admin2_key, "")
+                if county:
+                    qualifiers.append(county)
+            if region:
+                qualifiers.append(region)
+                # The English name is only available in the code entries, because
+                # admin1_names already holds the local name. Logging both makes a wrong
+                # translation or a wrong region easy to spot.
+                english_region = admin1_entries.get(place.admin1_key, ("", ""))[0]
+                log.debug("Region added: place=%s, country=%s, region_en=%s, region_local=%s",
+                          place.name, place.country, english_region, region)
+        labelled.append((place, qualifiers))
+
+    # Labels that are still identical after region and county get the coordinates
+    # appended, because a second check on the final labels is the only reliable way
+    # to know which places still collide.
+    label_counts = Counter((p.name, p.country, tuple(q)) for p, q in labelled)
+    result = []
+    for place, qualifiers in labelled:
+        if label_counts[(place.name, place.country, tuple(qualifiers))] > 1:
+            qualifiers = qualifiers + [place.latitude, place.longitude]
+            log.debug("Coordinates added: place=%s, country=%s", place.name, place.country)
         if qualifiers:
             result.append(place._replace(name="%s (%s)" % (place.name, ", ".join(qualifiers))))
         else:
@@ -272,7 +367,7 @@ def disambiguate(places, admin1_names, admin2_names):
     return result
 
 
-def select_places(rows, countries, min_population, max_population, stats):
+def select_places(rows, countries, min_population, max_population, stats, per_country):
     for row in rows:
         if len(row) <= COL_POPULATION:
             stats["malformed"] += 1
@@ -298,7 +393,7 @@ def select_places(rows, countries, min_population, max_population, stats):
             continue
         if max_population is not None and population > max_population:
             continue
-        stats["selected:" + country] += 1
+        per_country[country] += 1
         # Admin keys follow the GeoNames code format, e.g. "DE.02" for a state and
         # "DE.02.09162" for a county. A county code is meaningless without its state.
         admin1 = row[COL_ADMIN1]
@@ -328,22 +423,41 @@ def write_output(path, places):
     except BaseException:
         # Remove the partial temporary file so that a failed run leaves no stray
         # .tmp file next to the target. The error is re-raised for the caller.
-        if os.path.exists(tmp_path):
-            os.remove(tmp_path)
+        # A failed removal must not hide the original error, so it is ignored here.
+        try:
+            if os.path.exists(tmp_path):
+                os.remove(tmp_path)
+        except OSError:
+            pass
         raise
 
 
-def main(argv=None):
-    args = parse_args(sys.argv[1:] if argv is None else argv)
-    stats = Counter()
+def setup_logging(debug):
+    # The log file is written on every run, so each run leaves a record of its
+    # region decisions. Mode "w" truncates it, so it only holds the latest run.
+    log.setLevel(logging.DEBUG)
+    formatter = logging.Formatter("%(asctime)s %(levelname)s: %(message)s")
+    handler = logging.FileHandler(LOG_FILE, mode="w", encoding="utf-8")
+    handler.setFormatter(formatter)
+    log.addHandler(handler)
+    # Console output is opt-in, so normal runs only show the short summary.
+    if debug:
+        console = logging.StreamHandler(sys.stderr)
+        console.setFormatter(formatter)
+        log.addHandler(console)
+
+
+def load_names(args):
     # Code files are optional and are read before the large city dump, so a wrong
     # path fails early with a message that names the affected option.
     try:
         admin1_entries = load_code_names(args.admin1) if args.admin1 else {}
         admin2_entries = load_code_names(args.admin2) if args.admin2 else {}
-    except (IOError, OSError, csv.Error) as e:
+    # A file with invalid UTF-8 raises UnicodeDecodeError, which is a ValueError, so it is
+    # caught here as well to report a clean message instead of a traceback.
+    except (IOError, OSError, ValueError, csv.Error) as e:
         sys.stderr.write("error: cannot read code file: %s\n" % e)
-        return 1
+        return None
 
     # Without alternate names, duplicate names keep the English labels. Only the
     # codes of the selected countries are needed, which keeps the lookup set small.
@@ -358,19 +472,48 @@ def main(argv=None):
             alternate_names = load_alternate_names(args.alternates, wanted)
         except (IOError, OSError, ValueError, zipfile.BadZipfile, csv.Error) as e:
             sys.stderr.write("error: cannot read alternate names: %s\n" % e)
-            return 1
-    admin1_names = resolve_names(admin1_entries, alternate_names)
-    admin2_names = resolve_names(admin2_entries, alternate_names)
+            return None
+    return (admin1_entries, admin2_entries,
+            resolve_names(admin1_entries, alternate_names),
+            resolve_names(admin2_entries, alternate_names))
+
+
+def print_summary(args, stats, per_country, places):
+    # The summary lets the user check the result without opening the output file.
+    sys.stderr.write("written: %s (%d places)\n" % (os.path.abspath(args.output), len(places)))
+    # Only countries with matches are listed, so the summary stays short even
+    # when the default list of many countries is used.
+    for country in sorted(per_country):
+        sys.stderr.write("  %s: %d\n" % (country, per_country[country]))
+    if stats["malformed"]:
+        sys.stderr.write("skipped malformed rows: %d\n" % stats["malformed"])
+    sys.stderr.write("Attribution: GeoNames (https://www.geonames.org/), CC BY 4.0\n")
+
+
+def main(argv=None):
+    args = parse_args(sys.argv[1:] if argv is None else argv)
+    stats = Counter()
+    per_country = Counter()
+    try:
+        setup_logging(args.debug)
+    except (IOError, OSError) as e:
+        sys.stderr.write("error: cannot open log file: %s\n" % e)
+        return 1
+
+    loaded = load_names(args)
+    if loaded is None:
+        return 1
+    admin1_entries, admin2_entries, admin1_names, admin2_names = loaded
 
     try:
         rows = iter_rows(args.input)
         places = list(select_places(rows, args.countries, args.min_population,
-                                    args.max_population, stats))
+                                    args.max_population, stats, per_country))
     except (IOError, OSError, ValueError, zipfile.BadZipfile, csv.Error) as e:
         sys.stderr.write("error: cannot read input: %s\n" % e)
         return 1
 
-    places = disambiguate(places, admin1_names, admin2_names)
+    places = disambiguate(places, admin1_entries, admin1_names, admin2_names)
 
     # Sorting by population (largest first) and then by name makes the output
     # deterministic, so regenerated files can be compared with diff.
@@ -386,12 +529,7 @@ def main(argv=None):
         sys.stderr.write("error: cannot write output: %s\n" % e)
         return 1
 
-    sys.stderr.write("written: %s (%d places)\n" % (os.path.abspath(args.output), len(places)))
-    for country in sorted(args.countries):
-        sys.stderr.write("  %s: %d\n" % (country, stats["selected:" + country]))
-    if stats["malformed"]:
-        sys.stderr.write("skipped malformed rows: %d\n" % stats["malformed"])
-    sys.stderr.write("Attribution: GeoNames (https://www.geonames.org/), CC BY 4.0\n")
+    print_summary(args, stats, per_country, places)
     return 0
 
 
