@@ -62,6 +62,8 @@ import de.nmichael.efa.core.items.ItemTypeFile;
 import de.nmichael.efa.core.items.ItemTypeFontName;
 import de.nmichael.efa.core.items.ItemTypeHashtable;
 import de.nmichael.efa.core.items.ItemTypeImage;
+import de.nmichael.efa.core.items.ItemTypeLongLat;
+
 import de.nmichael.efa.core.items.ItemTypeInteger;
 import de.nmichael.efa.core.items.ItemTypeInternationalReplacement;
 import de.nmichael.efa.core.items.ItemTypeItemList;
@@ -3492,8 +3494,45 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 
 	public Vector<IItemType> getGuiItems() {
 		Vector<IItemType> items = new Vector<IItemType>();
-		for (int i = 0; i < configValueNames.size(); i++) {
-			items.add(getExternalGuiItem(configValueNames.get(i)));
+		// Maps each original coordinate item to its copy, so partners can be re-linked
+		// between the copies (copyOf() does not carry the partner over).
+		/*
+		 * Background info:
+		 * efaConfig has a base configuration (in background) and for the view it creates copies of the items.
+		 * The copies are used in the GUI, so that changes in the GUI do not directly affect the base configuration.
+		 * Otherwise, every change in the GUI would immediately change the configuration, which is not desired.
+		 * We want to be able to cancel changes in the GUI, so we need to work with copies of the items.
+		 * 
+		 * On the other hand, ItemTypeLongLat items have a partner item (e.g. start and end coordinates), 
+		 * which are linked to each other. These items cannot be copied with the partner link.
+		 * At the time copyOf() is called, the partner item may not yet have been copied, so the link cannot be established.
+		 * 
+		 * Therefore, we need to keep track of the original items and their copies. 
+		 * So that after all items have been copied, we can re-link the partner items between the copies, 
+		 * so that the GUI items are linked to each other and not to the original items.
+		 */
+		
+		HashMap<ItemTypeLongLat, ItemTypeLongLat> copies = new HashMap<ItemTypeLongLat, ItemTypeLongLat>();
+		synchronized (configValues) {
+			for (int i = 0; i < configValueNames.size(); i++) {
+				String name = configValueNames.get(i);
+				IItemType copy = getExternalGuiItem(name);
+				// Add the copy to the list of items to be returned
+				items.add(copy);
+				IItemType original = configValues.get(name);
+				// ...and if it is a coordinate item, add it to the map of copies for later re-linking of partners
+				if (original instanceof ItemTypeLongLat && copy instanceof ItemTypeLongLat) {
+					copies.put((ItemTypeLongLat) original, (ItemTypeLongLat) copy);
+				}
+			}
+			// Pair the copies with the copies of their partners, so the GUI items are linked
+			// to each other and not to the original items.
+			for (Map.Entry<ItemTypeLongLat, ItemTypeLongLat> entry : copies.entrySet()) {
+				ItemTypeLongLat partnerCopy = copies.get(entry.getKey().getOtherField());
+				if (partnerCopy != null) {
+					entry.getValue().setOtherField(partnerCopy);
+				}
+			}
 		}
 		return items;
 	}
