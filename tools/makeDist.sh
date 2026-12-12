@@ -212,7 +212,9 @@ cp ${PLUGINS:?}/pdf/*.jar ${MAKEDIST_PLUGINS:?}/
 echo "Copying Config Files ..."
 echo "------------------------------------------------------------------"
 mkdir -p ${MAKEDIST_CFG:?}
-cp ${EFACFG:?}/*.cfg ${MAKEDIST_CFG:?} 
+cp ${EFACFG:?}/*.cfg ${MAKEDIST_CFG:?}
+# include the tsv files for location database
+cp ${EFACFG:?}/*.tsv ${MAKEDIST_CFG:?}
 
 echo "Creating Documentation ..."
 echo "------------------------------------------------------------------"

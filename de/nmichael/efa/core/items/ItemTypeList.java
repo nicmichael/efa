@@ -79,6 +79,7 @@ public class ItemTypeList extends ItemType implements ActionListener, DocumentLi
     private int iconWidth = 0;
     private int iconHeight = 0;
     private ItemTypeListThreeColumnCellRenderer listCellRenderer = null;
+    private static final int FILTER_DELAY_TIMER_MSEC = 300; // delay in milliseconds before applying the filter after typing
 
     protected static final String LIST_SECTION_STRING = "";//"----";
 
@@ -88,6 +89,10 @@ public class ItemTypeList extends ItemType implements ActionListener, DocumentLi
     private Color _separatorBackground = new Color(240,240,240);
 	private Color _filterTextfieldDefaultBackground = Color.WHITE;
     private boolean showFilterField = false;
+    // Fires once, 200 ms after the last keystroke in the filter text field.
+    // javax.swing.Timer runs on the EDT, so filter() is called thread-safely without extra synchronization.
+    private javax.swing.Timer filterDelayTimer;
+
     protected String other_item_text=""; //item text of the element for <other boat> or <other person>
         
 
@@ -156,6 +161,13 @@ public class ItemTypeList extends ItemType implements ActionListener, DocumentLi
         this.category = category;
         this.description = description;
         this.showFilterField = showFilterField;
+        // Timer is created once here; setRepeats(false) makes it a one-shot delay that is restarted on each keystroke
+        filterDelayTimer = new javax.swing.Timer(FILTER_DELAY_TIMER_MSEC, e -> filter());
+        filterDelayTimer.setRepeats(false);
+        // Lightweight popups draw tooltips inside the existing window instead of creating a native
+        // popup window for each tooltip. On Wayland/XWayland (e.g. Raspberry Pi) this window creation
+        // causes the visible flickering. Setting is idempotent, so repeated calls are harmless.
+        ToolTipManager.sharedInstance().setLightWeightPopupEnabled(true);
         data = new DefaultListModel<ItemTypeListData>();
         //overwrite standard separator color with efaFlatBackgroundColor if efaFlat is the current look
         if (Daten.isEfaFlatLafActive()) {
@@ -193,8 +205,9 @@ public class ItemTypeList extends ItemType implements ActionListener, DocumentLi
 	}
 
 	/**
-	 * Add an item to the list. The list will be filtered after adding the item.
-	 * This is rather expensive if you add many items, as the filter is applied after each item.
+     * Adds an item to the list. The list will be filtered after adding the item.
+	 * Not affected by the filter delay: filter() is called immediately, as adding an item
+	 * is not a text change in the filter field and must be visible at once.
 	 * Use addItems() to add several items at once and filter only once.
 	 * 
 	 * @param text The primary text of the item
@@ -212,6 +225,8 @@ public class ItemTypeList extends ItemType implements ActionListener, DocumentLi
 
     /**
 	 * Add an item to the list. The list will be filtered after adding the item.
+	 * Not affected by the filter delay: filter() is called immediately, as adding an item
+	 * is not a text change in the filter field and must be visible at once.
 	 * This is rather expensive if you add many items, as the filter is applied after each item.
 	 * Use addItems() to add several items at once and filter only once.
 	 * 
@@ -224,7 +239,6 @@ public class ItemTypeList extends ItemType implements ActionListener, DocumentLi
 	 * @param separatorHotkey The hotkey for this separator (if applicable)
 	 * @param image The image path for the item icon
 	 * @param colors The colors for the item icon (if applicable)
-	 * 
 	 */
     public void addItem(String text, String toolTipText, String secondaryItem, String tertiaryItem, Object object, boolean separator, char separatorHotkey,
             String image, Color[] colors) {
@@ -255,6 +269,8 @@ public class ItemTypeList extends ItemType implements ActionListener, DocumentLi
  
     /**
 	 * Removes an item from the list by index and filters the list afterwards.
+	 * Not affected by the filter delay: filter() is called immediately, as the removal
+	 * is not a text change in the filter field.
 	 *
 	 * @param idx the index of the item to remove, referring to the unfiltered data (all items),
 	 *            not to the filtered view
@@ -275,7 +291,10 @@ public class ItemTypeList extends ItemType implements ActionListener, DocumentLi
     }
 
     /**
-	 * Sets the items of the list, replacing any existing items, and filters the list afterwards
+	 * Sets the items of the list, replacing any existing items, and filters the list afterwards.
+	 * Not affected by the filter delay: filter() is called immediately, as replacing the items
+	 * is not a text change in the filter field.
+
 	 * @param items the new items to set
 	 */
     public void setItems(Vector<ItemTypeListData> items) {
@@ -752,7 +771,10 @@ public class ItemTypeList extends ItemType implements ActionListener, DocumentLi
         }
         
     	if (this.showFilterField && (this.filterTextField != null)) {
-			this.filterTextField.setText(""); // this also triggers the DocumentListener, which will call filter() automatically
+			this.filterTextField.setText(""); // triggers the DocumentListener, which restarts the delay timer
+    		// stop the pending delayed filter and filter immediately, so the reset is visible without the 200 ms delay
+    		filterDelayTimer.stop();
+    		filter();
         	updateLastFilterChange();
     		if (!this.filterTextField.hasFocus()) {
     			this.filterTextField.setBackground(_filterTextfieldDefaultBackground);
@@ -970,8 +992,8 @@ public class ItemTypeList extends ItemType implements ActionListener, DocumentLi
     }
 
     /** 
-	 * Returns the value from the field. This method is not used, as the list does
-	 * not have a single value to return. It always returns null.
+	 * Returns the value from the field. This method is not used, as the list does not have
+	 * a single value to return. It always returns null.
 	 * 
 	 * return null
 	 */
@@ -1084,7 +1106,7 @@ public class ItemTypeList extends ItemType implements ActionListener, DocumentLi
      * This method triggers the filtering of the list items based on the current text in the filter text field.
      */
     public void insertUpdate(DocumentEvent e) {
-        filter();
+        restartFilterDelay();
     }
 
     /**
@@ -1092,7 +1114,7 @@ public class ItemTypeList extends ItemType implements ActionListener, DocumentLi
      * This method triggers the filtering of the list items based on the current text in the filter text field.
      */
     public void removeUpdate(DocumentEvent e) {
-        filter();
+        restartFilterDelay();
     }
 
     /**
@@ -1100,7 +1122,16 @@ public class ItemTypeList extends ItemType implements ActionListener, DocumentLi
 	 * This method triggers the filtering of the list items based on the current text in the filter text field.
 	 */
     public void changedUpdate(DocumentEvent e) {
-        filter();
+        restartFilterDelay();
+    }
+
+    /**
+     * Restarts the delay timer on every text change in the filter text field.
+     * Filtering therefore starts only 200 ms after the user has stopped typing,
+     * which avoids rebuilding the list on every single keystroke.
+     */
+    private void restartFilterDelay() {
+        filterDelayTimer.restart();
     }
 
     /** 

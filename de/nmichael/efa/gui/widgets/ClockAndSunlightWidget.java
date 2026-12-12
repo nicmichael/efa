@@ -66,14 +66,18 @@ public class ClockAndSunlightWidget extends Widget {
         addParameterInternal(new ItemTypeBoolean(PARAM_SHOWSUNRISE, true,
                 IItemType.TYPE_PUBLIC, "",
                 International.getString("Sonnenaufgangs- und -untergangszeit anzeigen")));
-        addParameterInternal(new ItemTypeLongLat(PARAM_LATITUDE,
+        ItemTypeLongLat latItem = new ItemTypeLongLat(PARAM_LATITUDE,
                 ItemTypeLongLat.ORIENTATION_NORTH,52,25,9,
                 IItemType.TYPE_PUBLIC, "",
-                International.getString("geographische Breite")));
-        addParameterInternal(new ItemTypeLongLat(PARAM_LONGITUDE,
+                International.getString("geographische Breite"));
+        ItemTypeLongLat lonItem = new ItemTypeLongLat(PARAM_LONGITUDE,
                 ItemTypeLongLat.ORIENTATION_EAST,13,10,15,
                 IItemType.TYPE_PUBLIC, "",
-                International.getString("geographische Länge")));
+                International.getString("geographische Länge"));
+        // Link both halves, so the place picker can read the partner coordinate.
+        ItemTypeLongLat.pair(latItem, lonItem);
+        addParameterInternal(latItem);
+        addParameterInternal(lonItem);
         
         addHeader(NOT_STORED_ITEM_PREFIX+"WidgetMeteoAstroWarning",IItemType.TYPE_PUBLIC, "", International.getString("Warnhinweise bei Dunkelheit"), 3);          
         addParameterInternal(new ItemTypeBoolean(PARAM_WARNDARKNESS, true,
