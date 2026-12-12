@@ -398,6 +398,7 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 	private ItemTypeBoolean efaDirekt_tabelleEasyFindEntriesWithSpecialCharacters;
 
 	private ItemTypeBoolean efaGuiToolTipSpecialColors;
+	private ItemTypeBoolean efaGuiToolTipDropShadow;
 	private ItemTypeColor efaGuiToolTipBackground;
 	private ItemTypeColor efaGuiToolTipForeground;
 	private ItemTypeColor efaGuiToolTipHeaderBackground;
@@ -1063,6 +1064,13 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 					BaseTabbedDialog.makeCategory(CATEGORY_COMMON, CATEGORY_GUI), International.getString("Tooltips"),
 					3);
 
+			// Drop shadows make FlatLaf use heavyweight tooltip windows, which flicker on
+			// Raspberry Pi. Default is off on a Pi and on everywhere else.
+			addParameter(efaGuiToolTipDropShadow = new ItemTypeBoolean("EfaGuiToolTipDropShadow",
+					!Daten.isRaspberryPi(), IItemType.TYPE_EXPERT,
+					BaseTabbedDialog.makeCategory(CATEGORY_COMMON, CATEGORY_GUI),
+					International.getString("Tooltipps mit Schlagschatten anzeigen (Langsam auf Raspberry Pi)")));
+			
 			addParameter(efaGuiToolTipSpecialColors = new ItemTypeBoolean("EfaGuiToolTipSpecialColors", true,
 					IItemType.TYPE_PUBLIC, BaseTabbedDialog.makeCategory(CATEGORY_COMMON, CATEGORY_GUI),
 					International.getString("Tooltipps mit eigener Farbgebung")));
@@ -1218,7 +1226,7 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 
 			addParameter(efaDirekt_locked = new ItemTypeBoolean("LockEfaLocked", false, IItemType.TYPE_PUBLIC,
 					BaseTabbedDialog.makeCategory(CATEGORY_BOATHOUSE, CATEGORY_BOATHOUSE_ADMIN, CATEGORY_LOCKEFA),
-					International.getString("efa ist für die Benutzung gesperrt")));
+							International.getString("efa ist für die Benutzung gesperrt")));
 			addParameter(efaDirekt_lockEfaShowHtml = new ItemTypeString("LockEfaPage", "", IItemType.TYPE_PUBLIC,
 					BaseTabbedDialog.makeCategory(CATEGORY_BOATHOUSE, CATEGORY_BOATHOUSE_ADMIN, CATEGORY_LOCKEFA),
 					International.getString("efa sperren") + ": " + International.getString("HTML-Seite anzeigen")));
@@ -3446,6 +3454,10 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 		return efaGuiToolTipSpecialColors.getValue();
 	}
 
+	public boolean getToolTipDropShadow() {
+		return efaGuiToolTipDropShadow.getValue();
+	}
+
 	public Color getToolTipBackgroundColor() {
 		Color myColor = efaGuiToolTipBackground.getColor();
 		return (myColor != null ? myColor : standardToolTipBackgroundColor);
@@ -3566,7 +3578,8 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 							|| item == windowYOffset || item == screenWidth || item == screenHeight
 							|| item == efaHeaderUseForTabbedPanes || item == lookAndFeel || item == efa_otherFontSize
 							|| item == efa_otherFontStyle || item == efa_otherTableFontSize
-							|| item == languageReplacement || item == efaGuiToolTipSpecialColors) {
+							|| item == languageReplacement || item == efaGuiToolTipSpecialColors
+							|| item == efaGuiToolTipDropShadow) {
 						changedSettings.put(item.getDescription(), "foo");
 					}
 				}
@@ -4130,3 +4143,4 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 	}
 
 }
+

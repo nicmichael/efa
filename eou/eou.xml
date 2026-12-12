@@ -101,10 +101,12 @@ section="Other"
         <Changes lang="de">
 			<ChangeItem section="Admin/Configuration">Neu: Bei der Eingabe von Geokoordinaten (Tageszeit-Widget, Wetter-Widget) steht eine Orts-Auswahlliste zur Verfügung.</ChangeItem>
 			<ChangeItem section="Boathouse">Neu: Eingaben im Filterfeld der Bootshauslisten werden erst nach 300msec angewandt, statt direkt nach jedem Tastendruck. Dadurch höhere Performance auf Raspi3B.</ChangeItem>
+			<ChangeItem section="Boathouse">Neu: Tooltip-Schatten sind auf Raspberry Pi standardmäßig deaktiviert (bessere Performance auf efaLive 2.11.3+ auf Raspi 3b).</ChangeItem>
 		</Changes>
 		<Changes lang="en">
 			<ChangeItem section="Admin/Configuration">New: When entering geo-coordinates (daytime widget, weather widget), a place selection list is available.</ChangeItem>
 			<ChangeItem section="Boathouse">New: Entries in the filter field of the boathouse lists are applied only after 300msec, instead of immediately after each keystroke. This results in higher performance on Raspi3B.</ChangeItem>
+ 			<ChangeItem section="Boathouse">New: Tooltip shadows are disabled by default on Raspberry Pi (better performance on efaLive 2.11.3+ on Raspi 3b).</ChangeItem>
  		</Changes>
 	</Version>
 	<Version>

@@ -27,6 +27,9 @@ import java.io.FileReader;
 import java.lang.management.ManagementFactory;
 import java.net.InetAddress;
 import java.net.NetworkInterface;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.Enumeration;
 import java.util.Vector;
 import java.util.jar.JarFile;
@@ -1415,12 +1418,26 @@ public class Daten {
 	}
 
 	public static boolean isOsLinux() {
-		return "Linux".equals(osName);
+		return (osName != null && "linux".equals(osName.toLowerCase()));
 	}
 
 	public static boolean isOsWindows() {
-		return (osName != null && osName.startsWith("Windows"));
+		return (osName != null && osName.toLowerCase().startsWith("windows"));
 	}
+	
+	public static boolean isRaspberryPi() {
+	    if (!isOsLinux()) {
+	        return false;
+	    }
+	    try {
+	        byte[] raw = Files.readAllBytes(Paths.get("/proc/device-tree/model"));
+	        return new String(raw, StandardCharsets.UTF_8).contains("Raspberry Pi");
+	    } catch (Exception e) {
+	        // A missing file is the normal case on non-Pi Linux systems, so this is not an error.
+	        return false;
+	    }
+	}
+
 
 	private static boolean checkAndCreateDirectory(String dir) {
 		File f = new File(dir);

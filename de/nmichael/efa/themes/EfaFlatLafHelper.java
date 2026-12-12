@@ -82,6 +82,9 @@ public class EfaFlatLafHelper {
         	if (Daten.efaConfig.getToolTipSpecialColors()) {
         		myCustomSettings.put("@efaToolTipBorderColor", "#"+EfaUtil.getColor(Daten.efaConfig.getToolTipForegroundColor()));
         	}
+        	// A drop shadow makes FlatLaf use heavyweight tooltip windows, which flicker on
+        	// Wayland/Raspberry Pi. The user setting decides; its default depends on the platform.
+        	myCustomSettings.put("Popup.dropShadowPainted", Daten.efaConfig.getToolTipDropShadow() ? "true" : "false");
         	// efaBths uses menu bars as title bar when "window not movable" is used.
         	// in efaBths this needs to be blue so everything looks fine.
         	// all other apps need standard settings
