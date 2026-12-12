@@ -164,6 +164,10 @@ public class ItemTypeList extends ItemType implements ActionListener, DocumentLi
         // Timer is created once here; setRepeats(false) makes it a one-shot delay that is restarted on each keystroke
         filterDelayTimer = new javax.swing.Timer(FILTER_DELAY_TIMER_MSEC, e -> filter());
         filterDelayTimer.setRepeats(false);
+        // Lightweight popups draw tooltips inside the existing window instead of creating a native
+        // popup window for each tooltip. On Wayland/XWayland (e.g. Raspberry Pi) this window creation
+        // causes the visible flickering. Setting is idempotent, so repeated calls are harmless.
+        ToolTipManager.sharedInstance().setLightWeightPopupEnabled(true);
         data = new DefaultListModel<ItemTypeListData>();
         //overwrite standard separator color with efaFlatBackgroundColor if efaFlat is the current look
         if (Daten.isEfaFlatLafActive()) {
@@ -988,8 +992,8 @@ public class ItemTypeList extends ItemType implements ActionListener, DocumentLi
     }
 
     /** 
-	 * Returns the value from the field. This method is not used, as the list does
-	 * not have a single value to return. It always returns null.
+	 * Returns the value from the field. This method is not used, as the list does not have
+	 * a single value to return. It always returns null.
 	 * 
 	 * return null
 	 */
