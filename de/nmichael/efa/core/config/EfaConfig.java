@@ -754,9 +754,10 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 					BaseTabbedDialog.makeCategory(CATEGORY_COMMON), International.getString("Trace-Level")));
 
 			// ============================= COMMON:INPUT =============================
-			addHeader("efaCommonInputCommon", IItemType.TYPE_PUBLIC,
+			IItemType myitem = addHeader("efaCommonInputCommon", IItemType.TYPE_PUBLIC,
 					BaseTabbedDialog.makeCategory(CATEGORY_COMMON, CATEGORY_INPUT),
 					International.getString("Allgemein"), 3);
+			myitem.setPadding(0, 0, 0, 10);
 
 			addParameter(nameFormat = new ItemTypeStringList("NameFormat", NAMEFORMAT_LASTFIRST,
 					new String[] { NAMEFORMAT_FIRSTLAST, NAMEFORMAT_LASTFIRST },
@@ -775,7 +776,7 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 					BaseTabbedDialog.makeCategory(CATEGORY_COMMON, CATEGORY_INPUT),
 					International.getString("Standard-Obmann für ungesteuerte Boote")));
 
-			IItemType myitem = addDescription("weeklyReservationConflictBehaviourDescription", IItemType.TYPE_PUBLIC,
+			myitem = addDescription("weeklyReservationConflictBehaviourDescription", IItemType.TYPE_PUBLIC,
 					BaseTabbedDialog.makeCategory(CATEGORY_COMMON, CATEGORY_INPUT),
 					International.getString(
 							"Wenn Reservierungskonflikte zwischen einmaligen und wöchentlichen Reservierungen auftreten..."),
@@ -858,7 +859,7 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 					BaseTabbedDialog.makeCategory(CATEGORY_COMMON, CATEGORY_INPUT),
 					International.getString("Besatzung"), 3);
 
-			addParameter(fixCoxForCoxlessUnknownBoats = new ItemTypeBoolean("fixCoxForCoxlessUnknownBoats", false,
+			addParameter(fixCoxForCoxlessUnknownBoats = new ItemTypeBoolean("fixCoxForCoxlessUnknownBoats", true,
 					IItemType.TYPE_PUBLIC, BaseTabbedDialog.makeCategory(CATEGORY_COMMON, CATEGORY_INPUT),
 					International.getString(
 							"Ein-Personen-Fahrt mit unbekanntem Boot: Person als Crew eintragen (anstatt als Steuermann)")));
@@ -917,9 +918,10 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 
 			// ============================= COMMON:GUI =============================
 
-			addHeader("efaGuiMainWindowSize", IItemType.TYPE_PUBLIC,
+			myitem = addHeader("efaGuiMainWindowSize", IItemType.TYPE_PUBLIC,
 					BaseTabbedDialog.makeCategory(CATEGORY_COMMON, CATEGORY_GUI_WINDOW),
 					International.getString("Hauptfenster Position und Größe"), 3);
+			myitem.setPadding(0, 0, 0, 10);
 
 			addParameter(windowXOffset = new ItemTypeInteger("WindowOffsetX", 0, Integer.MIN_VALUE, Integer.MAX_VALUE,
 					false, IItemType.TYPE_PUBLIC, BaseTabbedDialog.makeCategory(CATEGORY_COMMON, CATEGORY_GUI_WINDOW),
@@ -953,9 +955,10 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 					BaseTabbedDialog.makeCategory(CATEGORY_COMMON, CATEGORY_GUI_WINDOW),
 					International.getString("Alle Fenster in Bildschirmmitte zentrieren")));
 
-			addHeader("efaGuiWindowLook", IItemType.TYPE_PUBLIC,
+			myitem = addHeader("efaGuiWindowLook", IItemType.TYPE_PUBLIC,
 					BaseTabbedDialog.makeCategory(CATEGORY_COMMON, CATEGORY_GUI),
 					International.getString("LookAndFeel"), 3);
+			myitem.setPadding(0, 0, 0, 10);
 
 			addParameter(lookAndFeel = new ItemTypeStringList("LookAndFeelNewSetting", getDefaultLookAndFeel(),
 					makeLookAndFeelArray(STRINGLIST_VALUES), makeLookAndFeelArray(STRINGLIST_DISPLAY),
@@ -993,7 +996,7 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 			addHeader("efaGuiHeaders", IItemType.TYPE_PUBLIC,
 					BaseTabbedDialog.makeCategory(CATEGORY_COMMON, CATEGORY_GUI),
 					International.getString("Überschriften-Darstellung"), 3);
-
+			
 			addParameter(efaHeaderUseHighlightColor = new ItemTypeBoolean("efaBoathouseHeaderUseHighlightColor", true,
 					IItemType.TYPE_PUBLIC, BaseTabbedDialog.makeCategory(CATEGORY_COMMON, CATEGORY_GUI),
 					International.getString("Überschriften hervorheben")));
@@ -1015,7 +1018,7 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 			addHeader("efaGuiTablesColors", IItemType.TYPE_PUBLIC,
 					BaseTabbedDialog.makeCategory(CATEGORY_COMMON, CATEGORY_GUI),
 					International.getString("Tabellenfarben"), 3);
-
+			
 			addParameter(efaGuiTableHeaderBackground = new ItemTypeColor("efaGuiTableHeaderBackground",
 					EfaUtil.getColor(standardTableHeaderBackgroundColor),
 					EfaUtil.getColor(standardTableHeaderBackgroundColor), IItemType.TYPE_PUBLIC,
@@ -1046,7 +1049,7 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 			addHeader("efaGuiTables", IItemType.TYPE_PUBLIC,
 					BaseTabbedDialog.makeCategory(CATEGORY_COMMON, CATEGORY_GUI),
 					International.getString("Tabellendarstellung"), 3);
-
+			
 			addParameter(efaDirekt_tabelleShowTooltip = new ItemTypeBoolean("EfaBoathouseTablesShowTooltip", true,
 					IItemType.TYPE_EXPERT, BaseTabbedDialog.makeCategory(CATEGORY_COMMON, CATEGORY_GUI),
 					International.getString("Tabellen mit Tooltipps für zu lange Texte")));
@@ -1056,7 +1059,7 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 					International.getString("Tabellen mit alternierenden Zeilenfarben")));
 
 			addParameter(efaDirekt_tabelleEasyFindEntriesWithSpecialCharacters = new ItemTypeBoolean(
-					"EfaBoathouseTablesEasyFindEntriesWithSpecialCharacters", false, IItemType.TYPE_EXPERT,
+					"EfaBoathouseTablesEasyFindEntriesWithSpecialCharacters", false, IItemType.TYPE_PUBLIC,
 					BaseTabbedDialog.makeCategory(CATEGORY_COMMON, CATEGORY_GUI), International
 							.getString("Tabellen sollen bei Filterung Einträge mit Sonderzeichen einfacher finden")));
 
@@ -1095,9 +1098,10 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 					BaseTabbedDialog.makeCategory(CATEGORY_COMMON, CATEGORY_GUI),
 					International.getString("Tooltipp-Überschriften Textfarbe"), false));
 
-			addHeader("efaGuiOtherFont", IItemType.TYPE_PUBLIC,
+			myitem = addHeader("efaGuiOtherFont", IItemType.TYPE_PUBLIC,
 					BaseTabbedDialog.makeCategory(CATEGORY_BASE, CATEGORY_BASE_GUI),
 					International.getString("Schriftart für efaBase"), 3);
+			myitem.setPadding(0, 0, 0, 10);
 
 			addHintWordWrap("efaGuiOtherFontHint", IItemType.TYPE_PUBLIC,
 					BaseTabbedDialog.makeCategory(CATEGORY_BASE, CATEGORY_BASE_GUI),
@@ -1157,9 +1161,10 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 					IItemType.TYPE_INTERNAL, BaseTabbedDialog.makeCategory(CATEGORY_COMMON, CATEGORY_COMMON),
 					"Last project opened by efaBoathouse"));
 
-			addHeader("efaBthsCommonFahrtbeginn", IItemType.TYPE_PUBLIC,
+			myitem = addHeader("efaBthsCommonFahrtbeginn", IItemType.TYPE_PUBLIC,
 					BaseTabbedDialog.makeCategory(CATEGORY_BOATHOUSE, CATEGORY_COMMON),
 					International.getString("Fahrtbeginn"), 3);
+			myitem.setPadding(0, 0, 0, 10);
 
 			addParameter(efaDirekt_showBootsschadenButton = new ItemTypeBoolean("BoatDamageEnableReporting", true,
 					IItemType.TYPE_PUBLIC, BaseTabbedDialog.makeCategory(CATEGORY_BOATHOUSE, CATEGORY_COMMON),
@@ -1276,9 +1281,10 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 							International.getString("Allgemein"), International.getString("Eingabe")),
 					3, 10, 10, HINT_WIDTH);
 
-			addHeader("efaBthsInputCommon", IItemType.TYPE_EXPERT,
+			myitem = addHeader("efaBthsInputCommon", IItemType.TYPE_EXPERT,
 					BaseTabbedDialog.makeCategory(CATEGORY_BOATHOUSE, CATEGORY_BOATHOUSE_INPUT),
 					International.getString("Allgemein"), 3);
+			myitem.setPadding(0, 0, 0, 10);
 			addParameter(efaDirekt_eintragHideUnnecessaryInputFields = new ItemTypeBoolean("InputHideUnnecessaryFields",
 					true, IItemType.TYPE_EXPERT,
 					BaseTabbedDialog.makeCategory(CATEGORY_BOATHOUSE, CATEGORY_BOATHOUSE_INPUT),
@@ -1428,19 +1434,21 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 							International.getString("Allgemein"), International.getString("Erscheinungsbild")),
 					3, 10, 10, HINT_WIDTH);
 
-			addHeader("efaGuiBoathouseWindow", IItemType.TYPE_EXPERT,
+			myitem = addHeader("efaGuiBoathouseWindow", IItemType.TYPE_PUBLIC,
 					BaseTabbedDialog.makeCategory(CATEGORY_BOATHOUSE, CATEGORY_BOATHOUSE_GUI),
 					International.getString("Fensterpositionierung"), 3);
-			addHintWordWrap("efaDirekt_startMaximizedHint", IItemType.TYPE_EXPERT,
+			myitem.setPadding(0, 0, 0, 10);
+			
+			addHintWordWrap("efaDirekt_startMaximizedHint", IItemType.TYPE_PUBLIC,
 					BaseTabbedDialog.makeCategory(CATEGORY_BOATHOUSE, CATEGORY_BOATHOUSE_GUI),
 					International.getString(
 							"Auf Bildschirmgroesse bzw. auf die Breite-Hoehe in Allgemein->Fenster maximieren"),
 					3, 0, 6, HINT_WIDTH);
 			addParameter(efaDirekt_startMaximized = new ItemTypeBoolean("EfaBoathouseWindowMaximized", true,
-					IItemType.TYPE_EXPERT, BaseTabbedDialog.makeCategory(CATEGORY_BOATHOUSE, CATEGORY_BOATHOUSE_GUI),
+					IItemType.TYPE_PUBLIC, BaseTabbedDialog.makeCategory(CATEGORY_BOATHOUSE, CATEGORY_BOATHOUSE_GUI),
 					International.getString("efa maximiert starten")));
 			addParameter(efaDirekt_fensterNichtVerschiebbar = new ItemTypeBoolean("EfaBoathouseWindowFixedPosition",
-					true, IItemType.TYPE_EXPERT,
+					true, IItemType.TYPE_PUBLIC,
 					BaseTabbedDialog.makeCategory(CATEGORY_BOATHOUSE, CATEGORY_BOATHOUSE_GUI),
 					International.getString("Hauptfenster nicht verschiebbar")));
 			//efaDirekt_fensterNichtVerschiebbar.setPadding(0, 0, 20, 2);
@@ -1495,9 +1503,10 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 					BaseTabbedDialog.makeCategory(CATEGORY_BOATHOUSE, CATEGORY_BOATHOUSE_GUI),
 					International.getString("Vereinslogo")));
 
-			addHeader("efaGuiBoathouseBoatListsCommon", IItemType.TYPE_PUBLIC,
+			myitem = addHeader("efaGuiBoathouseBoatListsCommon", IItemType.TYPE_PUBLIC,
 					BaseTabbedDialog.makeCategory(CATEGORY_BOATHOUSE, CATEGORY_BOATHOUSE_BOATLIST),
 					International.getString("Bootslisten allgemein"), 3);
+			myitem.setPadding(0, 0, 0, 10);
 
 			addParameter(
 					efaDirekt_statusLeiste = new ItemTypeBoolean("EfaBoathouseShowStatus", false, IItemType.TYPE_PUBLIC,
@@ -1537,7 +1546,7 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 			// ===================== BOATHOUSE: Contents and Look of Boat Lists
 			// ============================
 
-			addHeader("efaGuiBoathouseBoatListsFilter", IItemType.TYPE_EXPERT,
+			addHeader("efaGuiBoathouseBoatListsFilter", IItemType.TYPE_PUBLIC,
 					BaseTabbedDialog.makeCategory(CATEGORY_BOATHOUSE, CATEGORY_BOATHOUSE_BOATLIST),
 					International.getString("Filter-Felder"), 3);
 
@@ -1556,7 +1565,7 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 					International.getString("Filter-Feld soll Einträge mit Sonderzeichen einfacher finden")));
 
 			addParameter(efaBoathouseFilterTextAutoClearAfterAction = new ItemTypeBoolean(
-					"efaBoathouseFilterTextAutoClearAfterAction", false, IItemType.TYPE_EXPERT,
+					"efaBoathouseFilterTextAutoClearAfterAction", false, IItemType.TYPE_PUBLIC,
 					BaseTabbedDialog.makeCategory(CATEGORY_BOATHOUSE, CATEGORY_BOATHOUSE_BOATLIST),
 					International.getString("Filter-Felder leeren nach Abschluss von Aktivitäten")));
 
@@ -1638,22 +1647,22 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 
 			// ===================== BOATHOUSE: Boat Lists sortorder
 			// ============================
-			addHeader("efaGuiBoathouseBoatListsSortorder", IItemType.TYPE_EXPERT,
+			addHeader("efaGuiBoathouseBoatListsSortorder", IItemType.TYPE_PUBLIC,
 					BaseTabbedDialog.makeCategory(CATEGORY_BOATHOUSE, CATEGORY_BOATHOUSE_BOATLIST),
 					International.getString("Bootslisten Sortierung"), 3);
 			addParameter(
-					efaDirekt_sortByAnzahl = new ItemTypeBoolean("BoatListSortBySeats", true, IItemType.TYPE_EXPERT,
+					efaDirekt_sortByAnzahl = new ItemTypeBoolean("BoatListSortBySeats", true, IItemType.TYPE_PUBLIC,
 							BaseTabbedDialog.makeCategory(CATEGORY_BOATHOUSE, CATEGORY_BOATHOUSE_BOATLIST),
 							International.getString("sortiere Boote nach Anzahl der Bootsplätze")));
 			addParameter(
-					efaDirekt_sortByRigger = new ItemTypeBoolean("BoatListSortByRigger", false, IItemType.TYPE_EXPERT,
+					efaDirekt_sortByRigger = new ItemTypeBoolean("BoatListSortByRigger", false, IItemType.TYPE_PUBLIC,
 							BaseTabbedDialog.makeCategory(CATEGORY_BOATHOUSE, CATEGORY_BOATHOUSE_BOATLIST),
 							International.getString("sortiere Boote nach Riggerung")));
-			addParameter(efaDirekt_sortByType = new ItemTypeBoolean("BoatListSortByType", false, IItemType.TYPE_EXPERT,
+			addParameter(efaDirekt_sortByType = new ItemTypeBoolean("BoatListSortByType", false, IItemType.TYPE_PUBLIC,
 					BaseTabbedDialog.makeCategory(CATEGORY_BOATHOUSE, CATEGORY_BOATHOUSE_BOATLIST),
 					International.getString("sortiere Boote nach Bootstyp")));
 			addParameter(efaDirekt_boatListIndividualOthers = new ItemTypeBoolean("BoatListIndividualOthers", false,
-					IItemType.TYPE_EXPERT,
+					IItemType.TYPE_PUBLIC,
 					BaseTabbedDialog.makeCategory(CATEGORY_BOATHOUSE, CATEGORY_BOATHOUSE_BOATLIST),
 					International.getString("andere Boote in Bootslisten individuell gruppieren")));
 
@@ -1667,7 +1676,7 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 					3, 6, 6, HINT_WIDTH);
 
 			addParameter(
-					efaDirekt_showButtonHotkey = new ItemTypeBoolean("ButtonShowHotkeys", false, IItemType.TYPE_EXPERT,
+					efaDirekt_showButtonHotkey = new ItemTypeBoolean("ButtonShowHotkeys", false, IItemType.TYPE_PUBLIC,
 							BaseTabbedDialog.makeCategory(CATEGORY_BOATHOUSE, CATEGORY_BOATHOUSE_GUIBUTTONS),
 							International.getString("Hotkeys für Buttons anzeigen")));
 
@@ -1940,9 +1949,10 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 
 			// ============================= LOCALE =============================
 
-			addHeader("LanguageHeader", IItemType.TYPE_PUBLIC,
+			myitem = addHeader("LanguageHeader", IItemType.TYPE_PUBLIC,
 					BaseTabbedDialog.makeCategory(CATEGORY_COMMON, CATEGORY_LOCALE),
 					International.getStringWithMnemonic("Sprache & Region").replace("&&", "&"), 3);
+			myitem.setPadding(0, 0, 0, 10);
 
 			addParameter(language = new ItemTypeStringList("_Language", Daten.efaBaseConfig.language,
 					makeLanguageArray(STRINGLIST_VALUES), makeLanguageArray(STRINGLIST_DISPLAY), IItemType.TYPE_PUBLIC,
@@ -2232,6 +2242,7 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 		// ensure that the header value does not get saved in efaConfig file by adding a
 		// special prefix
 		IItemType item = EfaGuiUtils.createHeader(uniqueName, type, category, caption, gridWidth);
+		item.setPadding(0, 0, 30, 10);
 		addParameter(item);
 		return item;
 	}
