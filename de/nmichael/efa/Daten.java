@@ -15,6 +15,8 @@ import static de.nmichael.efa.core.config.EfaTypes.TYPE_SESSION_JUMREGATTA;
 import static de.nmichael.efa.core.config.EfaTypes.TYPE_SESSION_TOUR;
 import static de.nmichael.efa.core.config.EfaTypes.TYPE_SESSION_TRAINING;
 
+import de.nmichael.efa.core.update.VersionIdComparator;
+
 import java.awt.Color;
 import java.awt.Frame;
 import java.awt.GraphicsConfiguration;
@@ -1077,8 +1079,11 @@ public class Daten {
 				haltProgram(HALT_EFATYPES);
 			}
 		}
-		if (efaPreviousVersionID != null && (Daten.VERSIONID.compareTo(efaPreviousVersionID) > 0
-				&& "2.2.2".compareTo(efaPreviousVersionID) > 0)) {
+		// Numeric version comparison: String.compareTo would rank "2.10.0" below "2.9.0".
+		// Runs only if the previous version is older than both the current version and 2.2.2.
+		if (efaPreviousVersionID != null
+				&& VersionIdComparator.isNewer(Daten.VERSIONID, efaPreviousVersionID)
+				&& VersionIdComparator.isNewer("2.2.2", efaPreviousVersionID)) {
 			StringBuilder changes = new StringBuilder();
 			if (efaTypes.isConfigured(CATEGORY_SESSION, TYPE_SESSION_TRAINING)) {
 				changes.append((changes.length() > 0 ? ", " : "") + TYPE_SESSION_TRAINING + "("
