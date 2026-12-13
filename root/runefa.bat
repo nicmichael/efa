@@ -32,6 +32,10 @@ REM # ##########################################
 :RUN
 REM Preparing to run ...
 
+REM Apply pending JAR updates before the classpath is built and the JVM starts,
+REM so the JVM never loads a JAR that is about to be replaced.
+CALL :APPLYUPDATES
+
 
 REM # ##########################################
 REM # Classpath                                #
@@ -126,3 +130,30 @@ IF "%EFA_RUN_CLI%" == "1" GOTO EXIT
 IF "%EFA_RUN_DEBUG%" == "1" GOTO EXIT
 @CLS
 :EXIT
+REM GOTO :EOF at top level ends the script. It is placed here so the normal flow
+REM never falls through into the subroutines below. Inside a subroutine that was
+REM started with CALL, GOTO :EOF returns to the caller instead of ending the script.
+GOTO :EOF
+
+
+REM # ##########################################
+REM # Subroutines                              #
+REM # ##########################################
+
+REM Replace every pending *.jar.new below program\ with its *.jar counterpart.
+REM This mirrors check_online_update() in runefa.sh.
+:APPLYUPDATES
+FOR /R program %%F IN (*.jar.new) DO CALL :APPLYONEUPDATE "%%F"
+GOTO :EOF
+
+REM Move one pending update over its jar, e.g. efa.jar.new -> efa.jar.
+REM MOVE /Y replaces the target directly, which is the equivalent of cp plus rm in runefa.sh.
+:APPLYONEUPDATE
+SET "NEWFILE=%~1"
+REM %~dpn1 keeps drive and path and strips the ".new" extension
+SET "OLDFILE=%~dpn1"
+echo found updated JAR file: %NEWFILE%
+echo copying %NEWFILE% to %OLDFILE%
+MOVE /Y "%NEWFILE%" "%OLDFILE%" >NUL
+IF ERRORLEVEL 1 ECHO WARNING: could not replace %OLDFILE%, the update stays pending until the next start
+GOTO :EOF

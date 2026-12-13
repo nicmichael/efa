@@ -89,6 +89,22 @@ section="Other"
 			<Translation lang="en">Other</Translation>
 		</Section>
 	</Sections>
+	<Version>
+        <VersionID>2.5.4_#11</VersionID>
+        <ReleaseDate>13.12.2026</ReleaseDate>
+        <DownloadUrl>https://github.com/nicmichael/efa/releases/download/2.5.4_11/efa2.5.4_11.zip</DownloadUrl>
+        <DownloadSize>TODO</DownloadSize>
+        <MinimumJavaVersion>1.8</MinimumJavaVersion>
+		<MinimumEfaCloudVersion>2.3.3</MinimumEfaCloudVersion>
+        <ShowNotice lang="de">Wenn efaCloud eingesetzt wird, muss der Server mindestens Version 2.3.3 unterstützen. EfaCloud 2.4.0_12 und höher werden empfohlen.</ShowNotice>
+        <ShowNotice lang="en">If you use efaCloud, make sure your server at least supports efaCloud Version 2.3.3. It is recommended to upgrade to EfaCloud 2.4.0_12 or above.</ShowNotice>
+        <Changes lang="de">
+			<ChangeItem section="Admin/Online-Update">BugFix: Online-Update unter Windows funktioniert nun, sofern Schreibzugriff auf das Verzeichnis besteht. Der Fehler beim Entpacken der gesperrten Dateien unter Windows ist gelöst.</ChangeItem>
+		</Changes>
+		<Changes lang="en">
+			<ChangeItem section="Admin/Online-Update">BugFix: Online update on Windows now works if there is write access to the directory. The error when unpacking the locked files under Windows has been resolved.</ChangeItem>
+ 		</Changes>
+	 </Version>
   	<Version>
         <VersionID>2.5.4_#10</VersionID>
         <ReleaseDate>13.12.2026</ReleaseDate>

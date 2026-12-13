@@ -10,6 +10,7 @@
 
 package de.nmichael.efa.core;
 
+import java.io.IOException;
 import java.io.InputStream;
 import java.util.Arrays;
 import java.util.Hashtable;
@@ -195,11 +196,16 @@ public class Plugins {
     }
 
     public static Plugins getPluginInfoFromLocalFile() {
-        try {
+        // Close the stream explicitly: on Windows an open handle keeps efa.jar locked,
+        // which prevents the online update from replacing the jar.
+        try (InputStream in = Plugins.class.getResourceAsStream(Daten.FILEPATH + Daten.PLUGIN_INFO_FILE)) {
+            // Fail with a clear message instead of a confusing parser error when the resource is missing.
+            if (in == null) {
+                throw new IOException("Resource not found: " + Daten.FILEPATH + Daten.PLUGIN_INFO_FILE);
+            }
             XMLReader parser = EfaUtil.getXMLReader();
             PluginInfoFileParser pp = new PluginInfoFileParser();
             parser.setContentHandler(pp);
-            InputStream in = Plugins.class.getResourceAsStream(Daten.FILEPATH + Daten.PLUGIN_INFO_FILE);
             parser.parse(new InputSource(in));
             return new Plugins(pp.getPlugins());
         } catch (Exception e) {
