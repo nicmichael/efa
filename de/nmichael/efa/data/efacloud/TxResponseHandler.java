@@ -62,19 +62,14 @@ public class TxResponseHandler {
      * @param resultCode the resultCode of the transaction container.
      */
     void handleAuthenticationError(int resultCode) {
-        String errorMessage = International.getMessage(
-                "Anmeldung von {username} auf efaCloud Server {efaCloudUrl} fehlgeschlagen.",
-                txq.getAdminUserID(), txq.efaCloudUrl) +
-                " " + International.getMessage("Fehler: {resultCode}", resultCode);
+        String errorMessage = International.getMessage("Anmeldung von {username} auf efaCloud Server {efaCloudUrl} fehlgeschlagen.", txq.getAdminUserID(), txq.efaCloudUrl);
+        errorMessage=errorMessage+ " " + International.getMessage("Fehler: {resultCode}", resultCode);
         if ((resultCode == 402) || (resultCode == 403)) {
             errorMessage = International
-                    .getMessage("Anmeldung von {username} auf efaCloud Server {efaCloudUrl} abgelehnt.",
-                            txq.getAdminUserID(),
-                            txq.efaCloudUrl);
+                    .getMessage("Anmeldung von {username} auf efaCloud Server {efaCloudUrl} abgelehnt.", txq.getAdminUserID(), txq.efaCloudUrl);
         } else if (resultCode == 506) {
             errorMessage = International
-                    .getMessage("Anmeldung von {username} auf efaCloud Server {efaCloudUrl} fehlgeschlagen.",
-                            txq.getAdminUserID(), txq.efaCloudUrl) +
+                    .getMessage("Anmeldung von {username} auf efaCloud Server {efaCloudUrl} fehlgeschlagen.", txq.getAdminUserID(), txq.efaCloudUrl) +
                     " " + International.getString("Fehler bei der Internet-Verbindung oder der Serverkonfiguration.");
         }
         txq.saveAuditInformation();
@@ -222,9 +217,7 @@ public class TxResponseHandler {
                     String[] counts = tx.getResultMessage().split(";");
                     if (counts.length < 10) {
                         String warningMessage = International.getMessage(
-                                "Auf dem efaCloud-Server wurden nur {count} Tabellen und damit weniger als die " +
-                                        "erforderliche Anzahl gefunden. " +
-                                        "Bitte prüfe die Server-Installation.", counts.length);
+                                "Auf dem efaCloud-Server wurden nur {count} Tabellen und damit weniger als die erforderliche Anzahl gefunden. Bitte prüfe die Server-Installation.", counts.length);
                         Dialog.infoDialog(International.getString("Server Datenbank unvollständig."), warningMessage);
                     }
                 } else if (tx.type == Transaction.TX_TYPE.NOP) {

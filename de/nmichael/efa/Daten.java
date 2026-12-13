@@ -1221,12 +1221,12 @@ public class Daten {
 				} catch (NoClassDefFoundError e) {
 					flatLafInitializationOK = false;
 					Logger.log(Logger.ERROR, Logger.MSG_WARN_CANTSETLOOKANDFEEL,
-							International.getString("Konnte Flatlaf nicht initialisieren:") + " " + e.getMessage());
+							International.getString("Konnte Flatlaf nicht initialisieren") + ": " + e.getMessage());
 
 				} catch (Exception e) {
 					flatLafInitializationOK = false;
 					Logger.log(Logger.ERROR, Logger.MSG_WARN_CANTSETLOOKANDFEEL,
-							International.getString("Konnte Flatlaf nicht initialisieren:") + " " + e.getMessage());
+							International.getString("Konnte Flatlaf nicht initialisieren") + ": " + e.getMessage());
 					Logger.logdebug(e);
 				}
 
@@ -1240,7 +1240,7 @@ public class Daten {
 						} catch (Exception e) {
 							flatLafInitializationOK = false;
 							Logger.log(Logger.ERROR, Logger.MSG_WARN_CANTSETLOOKANDFEEL,
-									International.getString("Konnte Flatlaf nicht initialisieren") + " "
+									International.getString("Konnte Flatlaf nicht initialisieren") + ": "
 											+ e.getMessage());
 							Logger.logdebug(e);
 						}

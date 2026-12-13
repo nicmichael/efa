@@ -8,9 +8,15 @@ output shows only real changes.
 Requirements: Python 3.6 or newer. Only the standard library is used,
 so no packages need to be installed.
 
-Version: 1.1.0
+Version: 1.2.0
 
 Changelog:
+    1.2.0 (2026-12-13): Changes to the initial version:
+        - The sort rule of the default mode is a copy of the one in i18n_make_keys.py, which
+          is used for its flat output. Both must stay identical so that the orders match.
+        - The "ascii" mode gives the exact key order, the same order i18n_make_keys.py keeps
+          with -s.
+        - Duplicate comment in logical_lines removed.
     1.1.0 (2026-12-13): Changes to the initial version:
         - The default sort order folds German umlauts (ä, ö, ü, ß) into their two-letter
           forms and decodes unicode escapes.
@@ -39,6 +45,8 @@ PROPERTIES_ENCODING = "iso-8859-1"
 
 # German umlauts are sorted as their two-letter transliteration, so that a key starting
 # with "Ä" is found among the "AE" keys. ß is sorted as "ss", the usual convention.
+# This is a copy of the rule in i18n_make_keys.py; both must stay identical so that the
+# order of the generated file matches the order produced by this script.
 UMLAUT_FOLD = str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss"})
 
 # Java writes non-ASCII characters as \uXXXX escapes, so the escapes are decoded for
@@ -61,8 +69,6 @@ def logical_lines(handle) -> Iterator[str]:
     @param handle an open text file with the properties content
     @return an iterator of logical lines without line terminators
     """
-    # Joining such lines keeps a multi-line value together as one entry, so it is not split
-    # and sorted as two unrelated lines.
     pending = None
     for raw in handle:
         # Line endings are stripped here so that the output always uses the single
@@ -191,7 +197,8 @@ def sort_key(key: str, mode: str) -> Tuple[str, str]:
     compare equal after folding keep a fixed relative order.
 
     @param key the raw property key as written in the file
-    @param mode "ascii" for code point order, any other value for the German-aware order
+    @param mode "ascii" for exact code point order (the order i18n_make_keys.py keeps with -s),
+           any other value for the German-aware order
     @return a tuple used as sort key
     """
     if mode == "ascii":
@@ -257,7 +264,8 @@ def main(argv=None) -> int:
     parser.add_argument("-o", "--output",
                         help="write the result to this file instead of stdout")
     parser.add_argument("--mode", choices=["lower", "ascii"], default="lower",
-                        help="sort order: case-insensitive (default) or plain ASCII")
+                        help="sort order: German-aware, case-insensitive (default) or exact "
+                             "code point order (same as i18n_make_keys.py -s)")
     args = parser.parse_args(argv)
 
     # Warnings go to stderr, so that stdout stays a clean property file when it is redirected.
