@@ -107,7 +107,6 @@ section="Other"
 			<ChangeItem section="Admin/Online-Update">BugFix: Beim Update von einer lokalen Verzeichnis aus werden nur noch Änderungen angezeigt, die zur neuesten ZIP-Download-Datei im Verzeichnis passen.</ChangeItem>
 			<ChangeItem section="Other">Neu: Der Windows-MSI-Installer verwendet ein besser sichtbares Icon.</ChangeItem>
 			<ChangeItem section="Other">BugFix: Der Windows-MSI-Installer hat aktualisierte Installationshinweise.</ChangeItem>
-			<ChangeItem section="Other">BugFix: Das efa-Icon für die Taskleiste bleibt beim Öffnen von Dialogen erhalten.</ChangeItem>
 		</Changes>
 		<Changes lang="en">
 			<ChangeItem section="Admin/Configuration">New: When entering geo-coordinates (daytime widget, weather widget), a place selection list is available.</ChangeItem>
@@ -118,7 +117,6 @@ section="Other"
  			<ChangeItem section="Admin/Online-Update">BugFix: When updating from a local directory, only changes that match the latest ZIP download file in the directory are displayed.</ChangeItem>
  			<ChangeItem section="Other">New: The Windows MSI installer uses a more visible icon.</ChangeItem>
  			<ChangeItem section="Other">BugFix: The Windows MSI installer has updated installation instructions.</ChangeItem>
- 			<ChangeItem section="Other">BugFix: The efa icon for the taskbar remains when opening dialogs.</ChangeItem>
  		</Changes>
 	</Version>
 	<Version>
