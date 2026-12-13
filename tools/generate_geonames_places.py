@@ -40,6 +40,11 @@ Examples:
     python3 generate_geonames_places.py --input cities500.txt --output ./places.tsv
 
 Requirements: Python 3.4 or newer, standard library only.
+
+Version: 1.0.0
+
+Changelog:
+    1.0.0 (2026-12-13): Version recorded for the first time; earlier changes are not known.
 """
 
 import argparse
