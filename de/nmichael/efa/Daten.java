@@ -122,7 +122,7 @@ public class Daten {
 	public final static String VERSION = "2.5.4"; // Version für die Ausgabe (z.B. 2.1.0, kann aber
 																	// auch Zusätze wie "alpha" o.ä. enthalten)
 
-	public final static String VERSIONID = "2.5.4_#9"; // VersionsID: Format: "X.Y.Z_MM"; final-Version z.B. 1.4.0_00;
+	public final static String VERSIONID = "2.5.4_#10"; // VersionsID: Format: "X.Y.Z_MM"; final-Version z.B. 1.4.0_00;
 														// beta-Version z.B. 1.4.0_#1  //# is not good, is used in efa.data.Waters 	
 	public final static String VERSIONRELEASEDATE = "13.12.2026"; // Release Date: TT.MM.JJJJ
 	public final static String MAJORVERSION = "2";
@@ -1228,12 +1228,12 @@ public class Daten {
 				} catch (NoClassDefFoundError e) {
 					flatLafInitializationOK = false;
 					Logger.log(Logger.ERROR, Logger.MSG_WARN_CANTSETLOOKANDFEEL,
-							International.getString("Konnte Flatlaf nicht initialisieren:") + " " + e.getMessage());
+							International.getString("Konnte Flatlaf nicht initialisieren") + ": " + e.getMessage());
 
 				} catch (Exception e) {
 					flatLafInitializationOK = false;
 					Logger.log(Logger.ERROR, Logger.MSG_WARN_CANTSETLOOKANDFEEL,
-							International.getString("Konnte Flatlaf nicht initialisieren:") + " " + e.getMessage());
+							International.getString("Konnte Flatlaf nicht initialisieren") + ": " + e.getMessage());
 					Logger.logdebug(e);
 				}
 
@@ -1247,7 +1247,7 @@ public class Daten {
 						} catch (Exception e) {
 							flatLafInitializationOK = false;
 							Logger.log(Logger.ERROR, Logger.MSG_WARN_CANTSETLOOKANDFEEL,
-									International.getString("Konnte Flatlaf nicht initialisieren") + " "
+									International.getString("Konnte Flatlaf nicht initialisieren") + ": "
 											+ e.getMessage());
 							Logger.logdebug(e);
 						}

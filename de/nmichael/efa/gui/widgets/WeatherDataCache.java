@@ -249,8 +249,8 @@ public class WeatherDataCache {
     		} catch (Exception e) {
     			WeatherDataForeCast tmp=new WeatherDataForeCast(longitude,latitude, this.standardUpdateIntervalSeconds);
     			tmp.setStatus(WDFStatus.Error);
-    			tmp.setStatusMessage(International.getString("Fehler beim Abruf der Wetterdaten.")+"\n\n"+
-    					e.toString());
+    			String tmpMessage=International.getString("Fehler beim Abruf der Wetterdaten.");
+    			tmp.setStatusMessage(tmpMessage+"\n\n"+e.toString());
     			tmp.setExceptionText(e.toString());
     			Logger.log(Logger.WARNING, Logger.MSG_WARN_WEATHERUPDATEFAILED, International.getString("Fehler beim Abruf der Wetterdaten.")+e.toString());
     			return tmp;

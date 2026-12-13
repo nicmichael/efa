@@ -119,6 +119,14 @@ public class EfaMenuButton {
     public final static String MENU_DEVELOPMENT         = "DEVELOPMENT";
     public final static String BUTTON_TRANSLATE         = "TRANSLATE";
 
+	private final static String EFAREMOTE_UPDATE_HINT = "Hinweis:\nDas Remote Online-Update startet sofort, und führt ein Update"+
+			" auf die bei GitHub hinterlegte neueste Produktionsversion durch.\nEs ist kein remote Update"+
+			" auf Testversionen möglich.\n\nDas Remote Update kann wegen Download, Backup, Installation,"+
+			" Neustart von efa länger dauern. Daher ist es wahrscheinlich, dass auf diesem Rechner nach"+
+			" 60 Sekunden eine Fehlermeldung wegen Timeout erscheint. Das heißt aber nicht, dass das Update"+
+			" fehlgeschlagen ist.\nBitte prüfen Sie nach einigen Minuten, ob efa auf dem Remote-Rechner aktualisiert wurde.";
+
+    
     public enum MenuMode {
         all,
         efaBaseGui,
@@ -468,7 +476,9 @@ public class EfaMenuButton {
 	 * Returns true if the action was handled, false if the caller has to handle it.
 	 */
     private static boolean menuAction(BaseFrame parentFrame, BaseDialog parentDialog, String action, AdminRecord admin, Logbook logbook) {
-        if (action == null) {
+
+    	
+    	if (action == null) {
             return false;
         }
 
@@ -519,15 +529,13 @@ public class EfaMenuButton {
             // The only parent for this button is the EfaCloudSynchDialog.
             EfaCloudConfigDialog dlg = null;
             if (Daten.project == null)
-                Dialog.infoDialog(International
-                        .getString("Zur efaCloud-Konfiguration bitte erst ein Projekt öffnen."));
+                Dialog.infoDialog(International.getString("Zur efaCloud-Konfiguration bitte erst ein Projekt öffnen."));
             try {
                 dlg = new EfaCloudConfigDialog(parentDialog, admin);
             } catch (Exception ignored) {
             }
             if (dlg != null) dlg.showDialog();
-            else Dialog.infoDialog(International
-                    .getString("efaCloud-Konfiguration konnte nicht geöffnet werden."));
+            else Dialog.infoDialog(International.getString("efaCloud-Konfiguration konnte nicht geöffnet werden."));
         }
 
         if (action.equals(BUTTON_UPDATE)) {
@@ -538,15 +546,9 @@ public class EfaMenuButton {
 
             boolean remoteEfa = false;
             if (Daten.project != null && Daten.project.getProjectStorageType() == IDataAccess.TYPE_EFA_REMOTE) {
-            	String efaRemoteUpdateHint = "Hinweis:\nDas Remote Online-Update startet sofort, und führt ein Update"+
-            			" auf die bei GitHub hinterlegte neueste Produktionsversion durch.\nEs ist kein remote Update"+
-            			" auf Testversionen möglich.\n\nDas Remote Update kann wegen Download, Backup, Installation,"+
-            			" Neustart von efa länger dauern. Daher ist es wahrscheinlich, dass auf diesem Rechner nach"+
-            			" 60 Sekunden eine Fehlermeldung wegen Timeout erscheint. Das heißt aber nicht, dass das Update"+
-            			" fehlgeschlagen ist.\nBitte prüfen Sie nach einigen Minuten, ob efa auf dem Remote-Rechner aktualisiert wurde.";
                 switch (Dialog.auswahlDialog(International.getString("Online-Update"),
                         International.getString("Lokales oder entferntes efa aktualisieren?")
-                        + "\n\n"+ International.getString(efaRemoteUpdateHint),
+                        + "\n\n"+ International.getString(EFAREMOTE_UPDATE_HINT),
                         International.getString("Lokal"),
                         International.getString("Remote"), true)) {
                     case 0:

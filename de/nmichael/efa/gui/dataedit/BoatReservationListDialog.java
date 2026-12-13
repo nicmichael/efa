@@ -548,7 +548,7 @@ public class BoatReservationListDialog extends DataListDialog {
         try {
             return new BoatReservationEditDialog(parent, (BoatReservationRecord) copyRecord,
                     true /*always create new record*/, allowNewReservationsWeekly, admin, 
-                    (bDoCopy ? International.getMessage("Reservierung_f\u00fcr_{boat}",copyRecord.getBoatName()) : International.getMessage("Boot für Reservierung ändern: {alt} -> {neu}",oldBoatName, copyRecord.getBoatName()))
+                    (bDoCopy ? International.getMessage("Reservierung_für_{boat}",copyRecord.getBoatName()) : International.getMessage("Boot für Reservierung ändern: {alt} -> {neu}",oldBoatName, copyRecord.getBoatName()))
                     );
         } catch (Exception e) {
             Dialog.error(e.getMessage());

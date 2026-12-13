@@ -186,7 +186,7 @@ echo "------------------------------------------------------------------"
 
 #
 #cd ${EFASRC:?}
-#./tools/make_i18n_keys.sh -ur ${MAKEDIST_JAVA:?}/efa_de.properties
+#./tools/i18n_make_keys.sh -ur ${MAKEDIST_JAVA:?}/efa_de.properties
 
 echo "Making efa.sec File ..."
 echo "------------------------------------------------------------------"

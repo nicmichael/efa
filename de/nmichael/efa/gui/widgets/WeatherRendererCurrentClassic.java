@@ -52,7 +52,8 @@ public class WeatherRendererCurrentClassic extends WeatherRenderer {
 		curWeather_maxTemp.setHorizontalTextPosition(SwingConstants.RIGHT);
 
 		curWeather_wind.setText(International.getString("Wind") + ": "
-				+ International.getString(wdf.getCurrentWeather().getWindDirectionText()) + " "
+				// wind direction text is already translated in WeatherWindDirectionConverter  
+				+ wdf.getCurrentWeather().getWindDirectionText() + " "
 				+ International.getString("mit") + " " + WeatherRenderer.oneDecimal(wdf.getCurrentWeather().getWindSpeed())
 				+ " "+ww.getSpeedScale());
 		curWeather_wind.setForeground(ww.getStandardForeground());

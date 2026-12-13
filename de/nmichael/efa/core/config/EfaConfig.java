@@ -2064,7 +2064,7 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 
 			addParameter(kanuEfb_SyncUnknownBoats = new ItemTypeBoolean("KanuEfb_SyncUnknownBoats", false,
 					ItemType.TYPE_PUBLIC, BaseTabbedDialog.makeCategory(CATEGORY_SYNC, CATEGORY_KANUEFB),
-					"Fahrten mit unbekannten Booten synchronisieren"));
+					International.getString("Fahrten mit unbekannten Booten synchronisieren")));
 
 			addParameter(kanuEfb_SyncTripTypePrefix = new ItemTypeBoolean("KanuEfb_SyncTripTypePrefix", true,
 					ItemType.TYPE_PUBLIC, BaseTabbedDialog.makeCategory(CATEGORY_SYNC, CATEGORY_KANUEFB),

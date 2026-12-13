@@ -115,7 +115,8 @@ public class WeatherRendererCurrentWind extends WeatherRenderer {
 		
 		
 		curWeather_wind.setText(International.getString("Wind") + ": "
-				+ International.getString(wdf.getCurrentWeather().getWindDirectionText()) + " "
+				// wind direction text is already translated in WeatherWindDirectionConverter
+				+ wdf.getCurrentWeather().getWindDirectionText() + " "
 				+ International.getString("mit") + " " + wdf.getCurrentWeather().getWindSpeed()
 				+ ww.getSpeedScale());
 		curWeather_wind.setForeground(ww.getStandardForeground());
