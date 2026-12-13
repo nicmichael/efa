@@ -15,9 +15,10 @@ so no packages need to be installed.
 Version: 1.1.0
 
 Changelog:
-    1.1.0 (2026-12-13): Comment lines of the language file are copied unchanged at the
-        top of the output and are never treated as entries. The script no longer
-        depends on a shared module.
+    1.1.0 (2026-12-13): Changes to the initial version:
+        - Comment lines of the language file are copied unchanged at the top of the output.
+        - Comment lines are never treated as entries.
+        - The script no longer depends on a shared module.
     1.0.0 (2026-12-13): Initial version. Python port of propsRemoveGerman.pl.
 """
 
