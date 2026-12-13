@@ -14,6 +14,7 @@ import java.awt.AWTEvent;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.Frame;
+import java.awt.Image;
 import java.awt.Window;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -124,6 +125,7 @@ public abstract class BaseDialog extends JDialog implements ActionListener {
 
     public BaseDialog(Frame parent, String title, String closeButtonText) {
         super(parent);
+        applyEfaIcon();
         this._parent = parent;
         this._title = ucTitle(title);
         super.setTitle(this._title);
@@ -132,6 +134,8 @@ public abstract class BaseDialog extends JDialog implements ActionListener {
 
     public BaseDialog(Frame parent, String title) {
         super(parent, title, ModalityType.APPLICATION_MODAL);
+        applyEfaIcon();
+
         this._parent = parent;
         this._title = ucTitle(title);
         super.setTitle(this._title);
@@ -139,12 +143,25 @@ public abstract class BaseDialog extends JDialog implements ActionListener {
 
     public BaseDialog(JDialog parent, String title, String closeButtonText) {
         super(parent);
+        applyEfaIcon();
         this._parent = parent;
         this._title = ucTitle(title);
         super.setTitle(this._title);
         this._closeButtonText = closeButtonText;
     }
     
+    /**
+     * Sets the efa icon on this dialog. Without an explicit icon, Windows shows the
+     * generic Java icon in the taskbar when the dialog has no owner or the owner has
+     * no icon. Doing this centrally covers all dialogs without relying on owner inheritance.
+     */
+    private void applyEfaIcon() {
+        Image icon = EfaGuiUtils.getEfaMainIcon();
+        if (icon != null) {
+            setIconImage(icon);
+        }
+    }
+
     private String ucTitle(String s) {
         if (s != null && s.length() > 0 && Character.isLowerCase(s.charAt(0))) {
             return Character.toUpperCase(s.charAt(0)) + s.substring(1);

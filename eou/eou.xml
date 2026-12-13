@@ -91,7 +91,7 @@ section="Other"
 	</Sections>
 		<Version>
         <VersionID>2.5.4_#9</VersionID>
-        <ReleaseDate>12.12.2026</ReleaseDate>
+        <ReleaseDate>13.12.2026</ReleaseDate>
         <DownloadUrl>https://github.com/nicmichael/efa/releases/download/2.5.4_9/efa2.5.4_9.zip</DownloadUrl>
         <DownloadSize>TODO</DownloadSize>
      	<MinimumJavaVersion>1.8</MinimumJavaVersion>
@@ -105,6 +105,9 @@ section="Other"
 			<ChangeItem section="Admin/Configuration">Neu: In Efa-Konfiguration wurden einige Konfigurationselemente vom "Expertenmodus" in den allgemein sichtbaren Bereich transferiert.</ChangeItem>
 			<ChangeItem section="Admin/Online-Update">Neu: Die Liste der Änderungen der neuen efa-Version wird nach Bereichen sortiert.</ChangeItem>
 			<ChangeItem section="Admin/Online-Update">BugFix: Beim Update von einer lokalen Verzeichnis aus werden nur noch Änderungen angezeigt, die zur neuesten ZIP-Download-Datei im Verzeichnis passen.</ChangeItem>
+			<ChangeItem section="Other">Neu: Der Windows-MSI-Installer verwendet ein besser sichtbares Icon.</ChangeItem>
+			<ChangeItem section="Other">BugFix: Der Windows-MSI-Installer hat aktualisierte Installationshinweise.</ChangeItem>
+			<ChangeItem section="Other">BugFix: Das efa-Icon für die Taskleiste bleibt beim Öffnen von Dialogen erhalten.</ChangeItem>
 		</Changes>
 		<Changes lang="en">
 			<ChangeItem section="Admin/Configuration">New: When entering geo-coordinates (daytime widget, weather widget), a place selection list is available.</ChangeItem>
@@ -113,6 +116,9 @@ section="Other"
  			<ChangeItem section="Admin/Configuration">New: In Efa configuration, some configuration elements have been transferred from the "expert mode" to the generally visible area.</ChangeItem>
  			<ChangeItem section="Admin/Online-Update">New: The list of changes in the new efa version is sorted by areas.</ChangeItem>
  			<ChangeItem section="Admin/Online-Update">BugFix: When updating from a local directory, only changes that match the latest ZIP download file in the directory are displayed.</ChangeItem>
+ 			<ChangeItem section="Other">New: The Windows MSI installer uses a more visible icon.</ChangeItem>
+ 			<ChangeItem section="Other">BugFix: The Windows MSI installer has updated installation instructions.</ChangeItem>
+ 			<ChangeItem section="Other">BugFix: The efa icon for the taskbar remains when opening dialogs.</ChangeItem>
  		</Changes>
 	</Version>
 	<Version>

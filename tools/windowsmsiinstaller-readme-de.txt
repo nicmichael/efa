@@ -12,11 +12,10 @@ Installationen, die per Skript über msiexec durchgeführt werden.
 2. Voraussetzungen
 ------------------
 - Keine Administratorrechte erforderlich.
-- Schreibrechte im Installationsverzeichnis (für den angemeldeten Benutzer gegeben).
 - Java Runtime (JRE) oder Java Development Kit (JDK) ab Version 17.
   Version 17 ist die Mindestversion, mit der efa lauffähig ist. Für eine Neuinstallation
   wird eine aktuelle Java-Version empfohlen (z. B. 25), da der Support-Zeitraum von Java 17
-  bald endet und ältere Versionen keine Sicherheitsupdates mehr erhalten.
+  voraussichtlich in 2027 endet und dann keine Sicherheitsupdates mehr erhält.
   
   Java-Distributionen:
   Empfehlung: Jeweils das MSI-Paket herunterladen, da es einen Installer für Windows mitbringt
@@ -32,6 +31,9 @@ Installationen, die per Skript über msiexec durchgeführt werden.
 ---------------
 Installationsverzeichnis: %LOCALAPPDATA%\efa
 - Die Installation erfolgt pro Benutzer. Es werden keine Administratorrechte benötigt.
+- Eine bestehende efa-Installation mit dem msi-Paket wird automatisch aktualisiert/ersetzt.
+  Daten und Konfiguration bleiben erhalten.
+  Ältere Installationen werden nicht aktualisiert. Siehe Kapitel 5 und 6.
 - Da das Verzeichnis für den angemeldeten Benutzer beschreibbar ist, kann das integrierte
   Online-Update von efa2 ohne erhöhte Rechte ausgeführt werden.
 - Folge: Andere Windows-Benutzer auf demselben Rechner haben keinen Zugriff auf diese Installation.

@@ -105,6 +105,8 @@ public class Daten {
 	 * 2.5.1-beta.1		2.5.1_#1  		2.5.1			(beta, build 01)
 	 * 2.4.1_00			2.5.1_00		2.4.1  			(production, build 00)
 	 * 
+	 * See VersionIdComparator for details on how the versioning is sorted.
+	 * 
 	 * During the build process, some xslt scripts in the "tools" directory are applied
 	 * - eoutransformv2.xslt 
 	 *   creates the version history which is shown in efa about dialog. Language de or en depending on parameter.
@@ -122,7 +124,7 @@ public class Daten {
 
 	public final static String VERSIONID = "2.5.4_#9"; // VersionsID: Format: "X.Y.Z_MM"; final-Version z.B. 1.4.0_00;
 														// beta-Version z.B. 1.4.0_#1  //# is not good, is used in efa.data.Waters 	
-	public final static String VERSIONRELEASEDATE = "12.12.2026"; // Release Date: TT.MM.JJJJ
+	public final static String VERSIONRELEASEDATE = "13.12.2026"; // Release Date: TT.MM.JJJJ
 	public final static String MAJORVERSION = "2";
 	public final static String PROGRAMMID = "EFA.254"; // Versions-ID für Wettbewerbsmeldungen
 	public final static String PROGRAMMID_DRV = "EFADRV.254"; // Versions-ID für Wettbewerbsmeldungen
