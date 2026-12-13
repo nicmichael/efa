@@ -12,28 +12,42 @@ package de.nmichael.efa.gui.onlineupdate;
 
 import de.nmichael.efa.Daten;
 import de.nmichael.efa.core.update.OnlineUpdate;
+import de.nmichael.efa.core.update.OnlineUpdateChangeItem;
 import de.nmichael.efa.gui.BaseDialog;
 import de.nmichael.efa.util.Dialog;
+import de.nmichael.efa.util.EfaUtil;
 import de.nmichael.efa.util.International;
 import de.nmichael.efa.util.Mnemonics;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.MouseEvent;
+// Explicit import: java.awt.* also contains a List class, so the java.util one must be named directly
+import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Vector;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import javax.swing.*;
 
 public class OnlineUpdateDialog extends BaseDialog {
 
+    // Matches the "Neu:" / "New:" prefix of new-feature entries. Case-insensitive, because
+    // the update file mixes capitalization in its prefixes.
+    private static final Pattern NEW_ENTRY_PREFIX = Pattern.compile("^\\s*(neu|new)\\s*:\\s*", Pattern.CASE_INSENSITIVE);
+
     private String newVersionName;
     private String newVersionDate;
     private long downloadSize;
-    private Vector<String> changes;
+    private List<OnlineUpdateChangeItem> changes;
+    // section key -> translated display name
+    private Map<String,String> sectionNames;
     JButton downloadButton = new JButton();
     JScrollPane infoScrollPane = new JScrollPane();
     JEditorPane infoEditorPane = new JEditorPane();
     JCheckBox submitUserInfo = new JCheckBox();
 
-    public OnlineUpdateDialog(JDialog parent, String newVersionName, String newVersionDate, long downloadSize, Vector<String> changes) {
+    public OnlineUpdateDialog(JDialog parent, String newVersionName, String newVersionDate, long downloadSize, List<OnlineUpdateChangeItem> changes, Map<String,String> sectionNames) {
         super(parent,
                 International.getStringWithMnemonic("Online-Update"),
                 International.getStringWithMnemonic("Abbruch"));
@@ -41,6 +55,7 @@ public class OnlineUpdateDialog extends BaseDialog {
         this.newVersionDate = newVersionDate;
         this.downloadSize = downloadSize;
         this.changes = changes;
+        this.sectionNames = sectionNames;
     }
 
     protected void iniDialog() throws Exception {
@@ -78,11 +93,7 @@ public class OnlineUpdateDialog extends BaseDialog {
         StringBuffer info = new StringBuffer();
         info.append("<html><body>");
         info.append("<p><b>" + International.getString("Änderungen gegenüber der installierten Version") + ":</b></p>");
-        info.append("<ul>");
-        for (int i = 0; changes != null && i < changes.size(); i++) {
-            info.append("<li>" + changes.get(i) + "</li>");
-        }
-        info.append("</ul>");
+        info.append(buildChangesHtml());
         info.append("</body></html>");
         infoEditorPane.setEditable(false);
         infoEditorPane.setContentType("text/html");
@@ -146,6 +157,61 @@ public class OnlineUpdateDialog extends BaseDialog {
         mainPanel.add(versionPanel, BorderLayout.NORTH);
         mainPanel.add(centerPanel, BorderLayout.CENTER);
         mainPanel.add(downloadButton, BorderLayout.SOUTH);
+    }
+
+    /**
+     * Builds one HTML block per section. Within a section, "Neu:"/"New:" entries come first
+     * (without their prefix), followed by all other entries such as "Bugfix:" (prefix kept).
+     * Sections appear in the order of the Sections block in eou.xml; sections without changes are skipped.
+     */
+    private String buildChangesHtml() {
+        // Pre-create one group per known section, so the order of the Sections block is kept
+        Map<String,Vector<OnlineUpdateChangeItem>> groups = new LinkedHashMap<String,Vector<OnlineUpdateChangeItem>>();
+        if (sectionNames != null) {
+            for (String section : sectionNames.keySet()) {
+                groups.put(section, new Vector<OnlineUpdateChangeItem>());
+            }
+        }
+        // Group by section key; sections not listed in the Sections block are appended in first-occurrence order
+        for (int i = 0; changes != null && i < changes.size(); i++) {
+            OnlineUpdateChangeItem item = changes.get(i);
+            Vector<OnlineUpdateChangeItem> group = groups.get(item.getSection());
+            if (group == null) {
+                group = new Vector<OnlineUpdateChangeItem>();
+                groups.put(item.getSection(), group);
+            }
+            group.add(item);
+        }
+
+        StringBuilder html = new StringBuilder();
+        for (Map.Entry<String,Vector<OnlineUpdateChangeItem>> entry : groups.entrySet()) {
+            if (entry.getValue().isEmpty()) {
+                // Sections without changes in the selected version range are not shown
+                continue;
+            }
+            String displayName = (sectionNames != null ? sectionNames.get(entry.getKey()) : null);
+            if (displayName == null) {
+                // Untranslated key: fall back to the raw key so the entry is still identifiable
+                displayName = entry.getKey();
+            }
+            html.append("<p><b>").append(EfaUtil.escapeHtml(displayName)).append("</b></p>");
+            html.append("<ul>");
+            // New features first, with prefix removed as the section heading already implies the topic
+            for (OnlineUpdateChangeItem item : entry.getValue()) {
+                Matcher m = NEW_ENTRY_PREFIX.matcher(item.getText());
+                if (m.find()) {
+                    html.append("<li>").append(EfaUtil.escapeHtml(item.getText().substring(m.end()))).append("</li>");
+                }
+            }
+            // Remaining entries (e.g. Bugfix) keep their prefix so the type stays visible
+            for (OnlineUpdateChangeItem item : entry.getValue()) {
+                if (!NEW_ENTRY_PREFIX.matcher(item.getText()).find()) {
+                    html.append("<li>").append(EfaUtil.escapeHtml(item.getText())).append("</li>");
+                }
+            }
+            html.append("</ul>");
+        }
+        return html.toString();
     }
 
     public void keyAction(ActionEvent evt) {

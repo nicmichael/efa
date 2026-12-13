@@ -1,13 +1,9 @@
 package de.nmichael.efa.core.update;
 
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-
-import java.util.Comparator;
-import java.util.Arrays;
-import java.util.List;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
 
 /** 
  * Comparator for version strings in the format "major.minor.patch[_suffix]".
@@ -156,6 +152,14 @@ public class VersionIdComparator {
     // Beispiel / Test
     public static void main(String[] args) {
         List<String> versions = new ArrayList<>(Arrays.asList(
+            "2.5.90_1",
+        	"2.5.10_1",
+            "2.5.9_#1",
+            "2.5.4_2",
+            "2.5.4_#90",
+            "2.5.4_#80",
+            "2.5.4_#9",
+            "2.5.4_#7",
             "2.5.3_10",
             "2.5.3_03",
             "2.5.3_2",

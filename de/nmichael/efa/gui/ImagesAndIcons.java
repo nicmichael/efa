@@ -90,6 +90,11 @@ public class ImagesAndIcons {
 	public static final String IMAGE_BUTTON_STAT = "button_stat.png";
 	public static final String IMAGE_EFA_ICON_SMALL = "efa_icon_small.png";
 	public static final String IMAGE_EFA_ICON = "efa_icon.png";
+	public static final String IMAGE_EFA_ICON_16 = "efa_icon16.png";
+	public static final String IMAGE_EFA_ICON_24 = "efa_icon24.png";
+	public static final String IMAGE_EFA_ICON_32 = "efa_icon32.png";
+	public static final String IMAGE_EFA_ICON_48 = "efa_icon48.png";
+	public static final String IMAGE_EFA_ICON_64 = "efa_icon64.png";
 	public static final String IMAGE_EFACLOUD_AUTHENTICATING = "efacloud_AUTHENTICATING.png";
 	public static final String IMAGE_EFACLOUD_DISCONNECTED = "efacloud_DISCONNECTED.png";
 	public static final String IMAGE_EFACLOUD_IDLE = "efacloud_IDLE.png";

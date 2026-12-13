@@ -19,7 +19,10 @@ import java.net.URLConnection;
 import java.net.URLEncoder;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Vector;
 
 import javax.swing.JDialog;
@@ -48,13 +51,13 @@ import de.nmichael.efa.util.XmlHandler;
 
 public class OnlineUpdate {
 
-    private static String lastError;
+    // Written from the download thread and read from the UI thread, so visibility must be guaranteed
+    private static volatile String lastError;
 
     /**
 	 * Run the old online update process using GitHub as the source.
 	 * Uses the newest release only and does not need a Dialog to be displayed.
 	 * @param parent The parent dialog for displaying messages. Can be null if running in headless mode.
-	 * @param eouFile The URL of the EOU XML file containing update information.
 	 * @return true if the update process was successful, false otherwise.
 	 */
     public synchronized static boolean runOnlineUpdateGitHubNewestProductionRelease(JDialog parent) {
@@ -127,19 +130,8 @@ public class OnlineUpdate {
 			return true;
 		}
         
-    	UpdateCandidate newestCandidate = newerCandidates.get(0); // first candidate is always the newest one!
-
-        if (!VersionIdComparator.isNewer(newestCandidate.getVersionId(), Daten.VERSIONID)) {
-            if (parent != null) {
-                Dialog.infoDialog(International.getString("Es liegt derzeit keine neuere Version von efa vor.") + "\n"
-                        + International.getMessage("Die von Dir benutzte Version {version} ist noch aktuell.",
-                        Daten.VERSIONID));
-            } else {
-                lastError = International.getString("Es liegt derzeit keine neuere Version von efa vor.");
-            }
-
-            return true;
-        }
+    	// first candidate is always the newest one! Candidates were already filtered to newer versions in fetchNewerCandidates().
+    	UpdateCandidate newestCandidate = newerCandidates.get(0);
 
         UpdateCandidate selected = updateSelector.select(parent, provider, newerCandidates, Daten.VERSIONID);
         
@@ -187,17 +179,18 @@ public class OnlineUpdate {
 	 * @return true if writing is possible, false otherwise.
 	 */
 	private static boolean checkWritePermission(JDialog parent) {
-		String writeTestFile = Daten.efaMainDirectory + "writetest.tmp";
+		// File(parent, child) inserts the correct platform separator, unlike manual string concatenation
+		File writeTestFile = new File(Daten.efaMainDirectory, "writetest.tmp");
 		boolean canWrite = true;
 		try {
-			EfaUtil.deleteFile(writeTestFile); // just to make sure there is no such file
-			if (!(new File(writeTestFile)).createNewFile()) {
+			EfaUtil.deleteFile(writeTestFile.getPath()); // just to make sure there is no such file
+			if (!writeTestFile.createNewFile()) {
 				canWrite = false;
 			}
 		} catch (Exception e) {
 			canWrite = false;
 		} finally {
-			EfaUtil.deleteFile(writeTestFile);
+			EfaUtil.deleteFile(writeTestFile.getPath());
 		}
 		if (!canWrite) {
 			if (parent != null) {
@@ -223,7 +216,7 @@ public class OnlineUpdate {
 		// Downloaded file will NOT be deleted after the update.
         String zipFile = Daten.efaTmpDirectory + "eou.zip";
         
-        ExecuteAfterDownload afterDownload = new ExecuteAfterDownloadImpl(parent,
+        ExecuteAfterDownloadImpl afterDownload = new ExecuteAfterDownloadImpl(parent,
                 zipFile, newestCandidate.getDownloadSize(), newestCandidate.getVersionId());
         
         if (parent != null) {
@@ -251,6 +244,8 @@ public class OnlineUpdate {
                     LogString.operationSuccessfullyCompleted(
                         International.getMessage("Download von {file}", newestCandidate.getDownloadUrl())));
             afterDownload.success();
+            // success() is void (ExecuteAfterDownload interface), so its failures are only visible in the instance's lastError field
+            return afterDownload.lastError == null;
         }
         return true;
 	}
@@ -472,10 +467,21 @@ class OnlineUpdateFileParser extends XmlHandler {
     public static String XML_CHANGES = "Changes";
     public static String XML_CHANGES_PROPERTY_LANG = "lang";
     public static String XML_CHANGE_ITEM = "ChangeItem";
+    public static String XML_CHANGE_ITEM_PROPERTY_SECTION = "section";
+    public static String XML_SECTION = "Section";
+    public static String XML_SECTION_PROPERTY_NAME = "name";
+    public static String XML_TRANSLATION = "Translation";
+    public static String XML_TRANSLATION_PROPERTY_LANG = "lang";
 
     private OnlineUpdateInfo version;
     private String changeItemLang;
+    private String changeItemSection;
+    private String currentSectionName;
+    private String translationLang;
     private Vector<OnlineUpdateInfo> versions = new Vector<OnlineUpdateInfo>();
+    // section key -> (lang_id -> translated name), filled from the Sections block.
+    // LinkedHashMap keeps the file order of the Section elements, which defines the display order.
+    private Map<String,Map<String,String>> sectionNames = new LinkedHashMap<String,Map<String,String>>();
 
     public OnlineUpdateFileParser() {
         super(XML_ONLINEUPDATE);
@@ -495,12 +501,33 @@ class OnlineUpdateFileParser extends XmlHandler {
     public void startElement(String uri, String localName, String qname, Attributes atts) {
         super.startElement(uri, localName, qname, atts);
 
+        if (localName.equals(XML_SECTION)) {
+            currentSectionName = atts.getValue(XML_SECTION_PROPERTY_NAME);
+        }
+
+        if (localName.equals(XML_TRANSLATION)) {
+            translationLang = atts.getValue(XML_TRANSLATION_PROPERTY_LANG);
+        }
+
         if (localName.equals(XML_VERSION)) {
             version = new OnlineUpdateInfo();
+            // Share the map instead of copying it, so the version can translate section keys
+            // regardless of whether the Sections block was already read.
+            version.setSectionNames(sectionNames);
+
         }
 
         if (localName.equals(XML_CHANGES)) {
             changeItemLang = atts.getValue(XML_CHANGES_PROPERTY_LANG);
+        }
+
+        if (localName.equals(XML_CHANGE_ITEM)) {
+            // The section attribute is only available here, not in endElement.
+            // Items without it (e.g. eoudrv.xml) fall back to a default section, so no item gets lost.
+            changeItemSection = atts.getValue(XML_CHANGE_ITEM_PROPERTY_SECTION);
+            if (changeItemSection == null || changeItemSection.length() == 0) {
+                changeItemSection = OnlineUpdateInfo.DEFAULT_SECTION;
+            }
         }
     }
 
@@ -513,31 +540,40 @@ class OnlineUpdateFileParser extends XmlHandler {
     public void endElement(String uri, String localName, String qname) {
         super.endElement(uri, localName, qname);
 
+        // The Sections block is independent of any Version and is read before the Version elements,
+        // so it is handled before the version guard below.
+        if (localName.equals(XML_TRANSLATION) && currentSectionName != null && translationLang != null) {
+            Map<String,String> names = sectionNames.get(currentSectionName);
+            if (names == null) {
+                names = new HashMap<String,String>();
+                sectionNames.put(currentSectionName, names);
+            }
+            names.put(translationLang, getFieldValue());
+        }
+        if (localName.equals(XML_SECTION)) {
+            currentSectionName = null;
+        }
+
         if (version != null) {
             // end of field
             if (fieldName.equals(XML_VERSION_ID)) {
-                version.versionId = getFieldValue();
+                version.setVersionId(getFieldValue());
             }
             if (fieldName.equals(XML_RELEASE_DATE)) {
-                version.releaseDate = getFieldValue();
+                version.setReleaseDate(getFieldValue());
             }
             if (fieldName.equals(XML_DOWNLOAD_URL)) {
-                version.downloadUrl = getFieldValue();
+                version.setDownloadUrl(getFieldValue());
             }
             if (fieldName.equals(XML_DOWNLOAD_SIZE)) {
-                version.downloadSize = EfaUtil.stringFindInt(getFieldValue(), 0);
+                version.setDownloadSize(EfaUtil.stringFindInt(getFieldValue(), 0));
             }
 
             if (localName.equals(XML_CHANGE_ITEM)) {
                 if (changeItemLang == null || changeItemLang.length() == 0) {
                     changeItemLang = "en";
                 }
-                Vector<String> changes = version.changeItems.get(changeItemLang);
-                if (changes == null) {
-                    changes = new Vector<String>();
-                }
-                changes.add(getFieldValue());
-                version.changeItems.put(changeItemLang, changes);
+                version.addChangeItem(changeItemLang, new OnlineUpdateChangeItem(changeItemSection, getFieldValue()));
             }
             if (fieldName.equals(XML_VERSION)) {
                 versions.add(version);
@@ -601,40 +637,42 @@ class ExecuteAfterDownloadImpl implements ExecuteAfterDownload {
         }
 
         EfaGuiUtils.setWaitCursor(parent, true);
-        // ZIP-Archiv mit bisherigen Daten sichern
-        if (Daten.applID != Daten.APPL_DRV) {
-            boolean backupProject = true;
-            if (Daten.project == null || !Daten.project.isOpen()
-                    || Daten.project.getProjectStorageType() == IDataAccess.TYPE_EFA_REMOTE) {
-                backupProject = false;
-            }
-            Backup backup = new Backup(Daten.efaBakDirectory, null, backupProject, true, true); // do not include efa log during onlineupdate backup
-            if (backup.runBackup(null) != 0) {
-                setError(LogString.operationFailed(International.getString("Backup")));
-                EfaGuiUtils.setWaitCursor(parent, false);
-                if (parent == null) {
-                    return;
+        try {
+            // ZIP-Archiv mit bisherigen Daten sichern
+            if (Daten.applID != Daten.APPL_DRV) {
+                boolean backupProject = true;
+                if (Daten.project == null || !Daten.project.isOpen()
+                        || Daten.project.getProjectStorageType() == IDataAccess.TYPE_EFA_REMOTE) {
+                    backupProject = false;
                 }
-                if (Dialog.yesNoDialog(lastError,
-                        backup.getLastErrorMessage()
-                        + "\n"
-                        + International.getString("Soll der Update-Vorgang trotzdem fortgesetzt werden?")) != Dialog.YES) {
-                	return;
+                Backup backup = new Backup(Daten.efaBakDirectory, null, backupProject, true, true); // do not include efa log during onlineupdate backup
+                if (backup.runBackup(null) != 0) {
+                    setError(LogString.operationFailed(International.getString("Backup")));
+                    // Cursor must be off while the user answers the question below
+                    EfaGuiUtils.setWaitCursor(parent, false);
+                    if (parent == null) {
+                        return;
+                    }
+                    if (Dialog.yesNoDialog(lastError,
+                            backup.getLastErrorMessage()
+                            + "\n"
+                            + International.getString("Soll der Update-Vorgang trotzdem fortgesetzt werden?")) != Dialog.YES) {
+                        return;
+                    }
+                    // Wait cursor is shown again, because unzipping can take a while and the user has already answered the dialog
+                    EfaGuiUtils.setWaitCursor(parent, true);
                 }
             }
-        }
 
-        // Entpacken (neue Unzip-Methode)
-        UnzipResult result = null;
-        if (Daten.isOsLinux()) {
-            result = EfaZIPUtil.unzipToResult(zipFile, Daten.efaMainDirectory, ".jar", ".jar.new");
-        } else {
-            result = EfaZIPUtil.unzipToResult(zipFile, Daten.efaMainDirectory);
-        }
+            // Entpacken (neue Unzip-Methode)
+            UnzipResult result = null;
+            if (Daten.isOsLinux()) {
+                result = EfaZIPUtil.unzipToResult(zipFile, Daten.efaMainDirectory, ".jar", ".jar.new");
+            } else {
+                result = EfaZIPUtil.unzipToResult(zipFile, Daten.efaMainDirectory);
+            }
 
-        EfaGuiUtils.setWaitCursor(parent, false);
-        if (result != null) {
-            if (result.getStatus() == EfaZIPUtil.UnzipStatus.FAILURE) {
+            if (result != null && result.getStatus() == EfaZIPUtil.UnzipStatus.FAILURE) {
                 String errorText = result.getErrorsAsString();
                 if (errorText.length() > 1000) {
                     errorText = errorText.substring(0, 1000);
@@ -642,14 +680,17 @@ class ExecuteAfterDownloadImpl implements ExecuteAfterDownload {
                 setError(LogString.operationFailed(International.getString("Installation")) +
                         "\n" + errorText);
                 if (parent != null) {
+                    // Cursor must be off while the error message is shown, otherwise the user sees a busy cursor during the dialog
+                    EfaGuiUtils.setWaitCursor(parent, false);
                     Dialog.error(lastError);
                 }
-                EfaGuiUtils.setWaitCursor(parent, false);
                 return;
             }
+        } finally {
+            // Always reset the cursor, also if backup or unzip throws an unchecked exception
+            EfaGuiUtils.setWaitCursor(parent, false);
         }
 
-        EfaGuiUtils.setWaitCursor(parent, false);
         // Erfolgreich
         if (parent != null) {
             Dialog.infoDialog(International.getString("Version aktualisiert"),
@@ -657,7 +698,6 @@ class ExecuteAfterDownloadImpl implements ExecuteAfterDownload {
                     + "\n" +
                     International.getString("efa wird nun neu gestartet."));
         }
-        EfaGuiUtils.setWaitCursor(parent, true);
         Logger.log(Logger.INFO, Logger.MSG_EVT_ONLINEUPDATEFINISHED,
                 LogString.operationSuccessfullyCompleted(
                 International.getMessage("Online-Update auf Version {version}", versionId)));
@@ -683,7 +723,8 @@ class ExecuteAfterDownloadImpl implements ExecuteAfterDownload {
         if (text != null && text.length() > 0) {
             err += "\n" + text;
         }
-        OnlineUpdate.setLastError(err);
+        // Use the same path as all other errors so the local and global error state stay in sync
+        setError(err);
         if (parent != null) {
             parent.setEnabled(true);
             Dialog.error(err);

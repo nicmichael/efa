@@ -7,8 +7,8 @@
   <xs:element name="efaOnlineUpdate">
     <xs:complexType>
       <xs:sequence>
-        <!-- optionaler Section-Übersetzungsblock -->
-        <xs:element name="Sections" minOccurs="0">
+        <!-- Section-Übersetzungsblock: Pflicht, damit jede ChangeItem/@section übersetzbar ist -->
+        <xs:element name="Sections" minOccurs="1">
           <xs:complexType>
             <xs:sequence>
               <xs:element name="Section" maxOccurs="unbounded">
@@ -34,11 +34,25 @@
         <!-- viele Version-Elemente -->
         <xs:element name="Version" type="VersionType" minOccurs="0" maxOccurs="unbounded"/>
 
-        <!-- Erweiterungspunkt für zukünftige Top-Level-Elemente -->
-        <xs:any minOccurs="0" maxOccurs="unbounded" processContents="lax"/>
+        <!-- Erweiterungspunkt für zukünftige Top-Level-Elemente aus fremden Namespaces.
+             ##other statt ##any, sonst ist die Zuordnung zu Version mehrdeutig (Unique Particle Attribution). -->
+        <xs:any namespace="##other" minOccurs="0" maxOccurs="unbounded" processContents="lax"/>
       </xs:sequence>
       <xs:anyAttribute processContents="lax"/>
     </xs:complexType>
+
+    <!-- Each Section name must be unique, because it is the key for the translations -->
+    <xs:key name="SectionName">
+      <xs:selector xpath="Sections/Section"/>
+      <xs:field xpath="@name"/>
+    </xs:key>
+
+    <!-- Each ChangeItem/@section must refer to a defined Section name.
+         This prevents typos like "GUI/Useability" that would otherwise go unnoticed. -->
+    <xs:keyref name="ChangeItemSection" refer="SectionName">
+      <xs:selector xpath=".//ChangeItem"/>
+      <xs:field xpath="@section"/>
+    </xs:keyref>
   </xs:element>
 
   <!-- VersionType -->
@@ -95,7 +109,7 @@
   <xs:complexType name="ChangeItemType">
     <xs:simpleContent>
       <xs:extension base="xs:string">
-        <!-- Erlaube beide Varianten, falls in der Datei gemischt geschrieben wurde -->
+        <!-- section is validated against Sections/Section/@name by the keyref on efaOnlineUpdate -->
         <xs:attribute name="section" type="xs:string" use="required"/>
       </xs:extension>
     </xs:simpleContent>

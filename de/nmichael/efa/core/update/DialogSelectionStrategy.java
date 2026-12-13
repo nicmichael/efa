@@ -2,7 +2,12 @@ package de.nmichael.efa.core.update;
 
 import java.awt.Window;
 import java.io.File;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.Vector;
 
 import javax.swing.JDialog;
@@ -30,26 +35,64 @@ public class DialogSelectionStrategy implements UpdateSelectionStrategy {
         }
 
         Vector<OnlineUpdateInfo> eouVersionInfo = null;
-        Vector<String> changes = new Vector<String>();
-        
+        List<OnlineUpdateChangeItem> changes = new ArrayList<OnlineUpdateChangeItem>();
+        // HashSet gives O(1) duplicate checks; the List above keeps the display order
+        Set<OnlineUpdateChangeItem> seenChanges = new HashSet<OnlineUpdateChangeItem>();
+        // section key -> translated display name, in the order of the Sections block in eou.xml
+        Map<String,String> sectionNames = new LinkedHashMap<String,String>();
+        UpdateCandidate newestCandidate=null;
         try {
 			
         	EfaGuiUtils.setWaitCursor(parent, true);
-		    // Get the newest version information from the EOU file so that we can display the changes and download size to the user.
+		    // The EOU file is needed to show the changes and the download size before the user decides.
 	        // we always use the newest candidate to get the EOU file, because it contains all newer versions and their changes.
 	        eouVersionInfo = getEOUVersionInfo(parent, provider, newerCandidates);
 
-	        // Ok, es gibt eine neue Version --> Infos über diese Version einlesen
+	        // Without parsed update information there is nothing to show, so stop early.
+	        // The loop below dereferences eouVersionInfo, so this guard must come first.
+	        if (eouVersionInfo == null) {
+	            return null;
+	        }
 
+	        // The Sections block is global, so any version carries the complete list.
+// Copying it once keeps the display order of the file.
+
+
+	        if (!eouVersionInfo.isEmpty()) {
+	            for (String section : eouVersionInfo.get(0).getSectionNames().keySet()) {
+	                sectionNames.put(section, eouVersionInfo.get(0).getSectionName(section));
+	            }
+	        }
+
+
+	        // eouVersionInfo contains all version info texts for all versions in the EOU file, 
+	        // sorted by versionId descending (newest first).
+	         
+	        // the eouVersionInfo may contain infos for versions which are not in the newerCandidates list.
+	        // so first we select the newest candidate and discard all eouVersionInfo which is newer than
+	        // the candidate's versionId. 
+	        
+	        newestCandidate = newerCandidates.get(0); // the guard at the start of select() guarantees a non-empty list
+	        
 	        for (int i=0; i<eouVersionInfo.size(); i++) {
 	            OnlineUpdateInfo version = eouVersionInfo.get(i);
-	            if (Daten.VERSIONID.compareTo(version.versionId) >= 0) {
+	            // Read the version once; the list is scanned with it in both checks below
+	            String versionId = version.getVersionId();
+	            // Stop at the first entry that is not newer than the installed version; the list is sorted newest first.
+	            // VersionIdComparator compares numerically, so "2.5.10" is correctly newer than "2.5.4".
+	            if (!VersionIdComparator.isNewer(versionId, Daten.VERSIONID)) {
 	                break;
 	            }
-	            Vector<String> moreChanges = version.getChanges();
-	            for (String s : moreChanges) {
-	                if (!changes.contains(s)) {
-	                    changes.add(s);
+	            // Skip entries that are newer than the candidate offered to the user
+	            if (newestCandidate != null && VersionIdComparator.isNewer(versionId, newestCandidate.getVersionId())) {
+	                continue;
+	            }
+	            List<OnlineUpdateChangeItem> moreChanges = version.getChangeItems();
+	            for (OnlineUpdateChangeItem item : moreChanges) {
+	                // Same entry may occur in several versions; show it only once.
+	                // HashSet.add gives O(1) duplicate checks, while Vector.contains scanned the whole list.
+	                if (seenChanges.add(item)) {
+	                    changes.add(item);
 	                }
 	            }
 	        }
@@ -57,15 +100,13 @@ public class DialogSelectionStrategy implements UpdateSelectionStrategy {
 		} finally {
 			EfaGuiUtils.setWaitCursor(parent, false);
 		}
-
-        UpdateCandidate newestCandidate=(newerCandidates!=null && newerCandidates.size()>0 ? newerCandidates.get(0) : null);
         
         if (newestCandidate != null) {
-	        // Ok, Informationen gelesen: Jetzt auf dem Bildschirm anzeigen
+	        // Show the dialog only after the information is read, so the user can confirm the changes first
 	        if (parent != null) {
 	            OnlineUpdateDialog dlg = new OnlineUpdateDialog(parent,
 	                    newestCandidate.getVersionId(), newestCandidate.getReleaseDate(),
-	                    newestCandidate.getDownloadSize(), changes);
+	                    newestCandidate.getDownloadSize(), changes, sectionNames);
 	            dlg.showDialog();
 	            if (!dlg.getDialogResult()) {
 	                return null;
@@ -95,7 +136,7 @@ public class DialogSelectionStrategy implements UpdateSelectionStrategy {
 		
 		Vector<OnlineUpdateInfo> eouVersionInfo=null;
 		
-		// aktuelle Versionsnummer aus dem Internet besorgen
+		// Fetch the EOU file, not a plain version number: it contains the changes of all newer versions at once
         File versionFile = null;
         String lastError = "";
         try {
@@ -119,7 +160,8 @@ public class DialogSelectionStrategy implements UpdateSelectionStrategy {
 			}
 			return null;
         } finally {
-        	if (provider.isEOUFileTemporary() ) {
+        	// Null check: the provider may return null, and only temporary files may be deleted
+        	if (versionFile != null && provider.isEOUFileTemporary()) {
         		EfaUtil.deleteFile(versionFile.getAbsolutePath());
         	}
 		}
@@ -147,7 +189,7 @@ public class DialogSelectionStrategy implements UpdateSelectionStrategy {
             if (parent != null) {
                 Dialog.error(lastError);
             }
-            EfaUtil.deleteFile(eouFile.getAbsolutePath());
+            // File deletion is left to the caller, which knows whether the file is temporary
             return null;
         }
         if (eouVersionInfo == null || eouVersionInfo.size() == 0) {
@@ -155,7 +197,7 @@ public class DialogSelectionStrategy implements UpdateSelectionStrategy {
             if (parent != null) {
                 Dialog.error(lastError);
             }
-            EfaUtil.deleteFile(eouFile.getAbsolutePath());
+            // File deletion is left to the caller, which knows whether the file is temporary
             return null;
         }
 
