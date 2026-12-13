@@ -17,6 +17,7 @@ import java.io.OutputStreamWriter;
 import java.net.URL;
 import java.net.URLConnection;
 import java.net.URLEncoder;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -31,6 +32,7 @@ import org.xml.sax.Attributes;
 
 import de.nmichael.efa.Daten;
 import de.nmichael.efa.core.Backup;
+import de.nmichael.efa.data.Project;
 import de.nmichael.efa.data.storage.IDataAccess;
 import de.nmichael.efa.gui.EfaGuiUtils;
 import de.nmichael.efa.util.Dialog;
@@ -105,15 +107,16 @@ public class OnlineUpdate {
         try {
             newerCandidates = fetchNewerCandidates(parent, provider);
         } catch (Exception e) {
+            // Fall back to the class name, because a null message would be shown as the text "null"
             lastError = International.getString("Fehler beim Abrufen der Update-Informationen!")
-                        + "\n" + e.getMessage();
+                        + "\n" + (e.getMessage() != null ? e.getMessage() : e.getClass().getName());
             if (parent != null) {
                 Dialog.error(lastError);
             }
             return false;
         }
 
-        // Update check timestamp speichern, damit nicht bei jedem Start von efa ein Online-Update-Check durchgeführt wird
+        // Store the check timestamp so that efa does not run an online update check on every start
         if (Daten.efaConfig != null) {
             Daten.efaConfig.setValueEfaVersionLastCheck(System.currentTimeMillis());
         }
@@ -124,34 +127,29 @@ public class OnlineUpdate {
 				Dialog.infoDialog(International.getString("Es liegt derzeit keine neuere Version von efa vor.") + "\n"
 						+ International.getMessage("Die von Dir benutzte Version {version} ist noch aktuell.",
 						Daten.VERSIONID));
-			} else {
-				lastError = International.getString("Es liegt derzeit keine neuere Version von efa vor.");
 			}
+			// Being up to date is not a failure, so lastError is intentionally not set here
 			return true;
 		}
-        
-    	// first candidate is always the newest one! Candidates were already filtered to newer versions in fetchNewerCandidates().
-    	UpdateCandidate newestCandidate = newerCandidates.get(0);
 
-        UpdateCandidate selected = updateSelector.select(parent, provider, newerCandidates, Daten.VERSIONID);
-        
+        UpdateCandidate selectedCandidate = updateSelector.select(parent, provider, newerCandidates, Daten.VERSIONID);
 
-        if (selected == null) {
-        	// user selected cancel or no newer release available
+        if (selectedCandidate == null) {
+        	// A null selection means the user cancelled; this is not reported as an error
         	return false;
         }
         
-        // Ok, jetzt pruefen, ob Benutzer Schreibrechte im efa-Directory hat
+        // Check write access before downloading, so the user does not wait for a download that cannot be installed
         if (!checkWritePermission(parent)) {
             return false;
         }
 
         // If the update was triggered remotely through efaRemote, update user statistics
         if (parent == null) {
-            OnlineUpdate.submitUserInfos(newestCandidate.getVersionId());
+            OnlineUpdate.submitUserInfos(selectedCandidate.getVersionId());
         }
 
-        return downloadAndApplyUpdate(parent, newestCandidate);
+        return downloadAndApplyUpdate(parent, selectedCandidate);
     }
 
 	/**
@@ -259,7 +257,8 @@ public class OnlineUpdate {
     private static List<UpdateCandidate> filterNewerCandidates(List<UpdateCandidate> allUpdateCandidates,
 			String versionid) {
     	
-        List<UpdateCandidate> newer = new Vector<UpdateCandidate>();
+        // ArrayList is sufficient here; the list is local and not shared between threads
+        List<UpdateCandidate> newer = new ArrayList<UpdateCandidate>();
         if (allUpdateCandidates == null || allUpdateCandidates.isEmpty()) {
             return newer;
         }
@@ -276,7 +275,7 @@ public class OnlineUpdate {
                 continue;
             }
 
-            // Keep only versions strictly newer than current version.
+            // Only strictly newer versions are offered; reinstalling the same version would be pointless
             if (VersionIdComparator.isNewer(candidateVersion, current)) {
                 newer.add(candidate);
             }
@@ -357,17 +356,20 @@ public class OnlineUpdate {
 	 * @param newVersionName The name of the new version being installed.
 	 * */
     public static void submitUserInfos(final String newVersionName) {
+        // Read the global reference only once. Reading Daten.project several times could see null
+        // if the project is closed concurrently between the checks and the reads.
+        final Project project = Daten.project;
         final String infos = getTransmitUserInfo(newVersionName);
         final String emailUrl = Daten.INTERNET_EFAMAIL;
-        if (infos == null || emailUrl == null || emailUrl.length() == 0) {
+        if (project == null || infos == null || emailUrl == null || emailUrl.length() == 0) {
             return;
         }
 
         // Snapshot all values needed for the request NOW (on the calling thread), so the
         // background thread does not depend on mutable global state (Daten.project etc.)
         // which could change or become unavailable while the request is still in flight.
-        final String clubName = Daten.project.getClubName();
-        final boolean isEfaCloud = Daten.project.getProjectStorageType() == IDataAccess.TYPE_EFA_CLOUD;
+        final String clubName = project.getClubName();
+        final boolean isEfaCloud = project.getProjectStorageType() == IDataAccess.TYPE_EFA_CLOUD;
         final String javaVersion = Daten.javaVersion;
         final String appName = Daten.applName;
         final String efaLiveVersion = Daten.EFALIVE_VERSION;
@@ -399,7 +401,9 @@ public class OnlineUpdate {
             String clubName, boolean isEfaCloud, String javaVersion, String appName, String efaLiveVersion) {
         URLConnection connection = null;
         try {
-            String body = "subject=User efa - " + newVersionName + " (Online-Update)" +
+            // The subject contains spaces and parentheses, which must be percent-encoded in a form body;
+            // otherwise the server may cut the subject at the first space or reject the request.
+            String body = "subject=" + URLEncoder.encode("User efa - " + newVersionName + " (Online-Update)", "ISO-8859-1") +
                     "&comments=" + URLEncoder.encode(infos, "ISO-8859-1") +
                     "&club=" + URLEncoder.encode(clubName != null ? clubName : "", "ISO-8859-1") +
                     "&efa.version=" + URLEncoder.encode(newVersionName, "ISO-8859-1") +
@@ -458,20 +462,21 @@ public class OnlineUpdate {
  */
 class OnlineUpdateFileParser extends XmlHandler {
 
-    public static String XML_ONLINEUPDATE = "efaOnlineUpdate";
-    public static String XML_VERSION = "Version";
-    public static String XML_VERSION_ID = "VersionID";
-    public static String XML_RELEASE_DATE = "ReleaseDate";
-    public static String XML_DOWNLOAD_URL = "DownloadUrl";
-    public static String XML_DOWNLOAD_SIZE = "DownloadSize";
-    public static String XML_CHANGES = "Changes";
-    public static String XML_CHANGES_PROPERTY_LANG = "lang";
-    public static String XML_CHANGE_ITEM = "ChangeItem";
-    public static String XML_CHANGE_ITEM_PROPERTY_SECTION = "section";
-    public static String XML_SECTION = "Section";
-    public static String XML_SECTION_PROPERTY_NAME = "name";
-    public static String XML_TRANSLATION = "Translation";
-    public static String XML_TRANSLATION_PROPERTY_LANG = "lang";
+    // Constants are final so that the element and attribute names cannot be changed at runtime
+    public static final String XML_ONLINEUPDATE = "efaOnlineUpdate";
+    public static final String XML_VERSION = "Version";
+    public static final String XML_VERSION_ID = "VersionID";
+    public static final String XML_RELEASE_DATE = "ReleaseDate";
+    public static final String XML_DOWNLOAD_URL = "DownloadUrl";
+    public static final String XML_DOWNLOAD_SIZE = "DownloadSize";
+    public static final String XML_CHANGES = "Changes";
+    public static final String XML_CHANGES_PROPERTY_LANG = "lang";
+    public static final String XML_CHANGE_ITEM = "ChangeItem";
+    public static final String XML_CHANGE_ITEM_PROPERTY_SECTION = "section";
+    public static final String XML_SECTION = "Section";
+    public static final String XML_SECTION_PROPERTY_NAME = "name";
+    public static final String XML_TRANSLATION = "Translation";
+    public static final String XML_TRANSLATION_PROPERTY_LANG = "lang";
 
     private OnlineUpdateInfo version;
     private String changeItemLang;
@@ -549,6 +554,8 @@ class OnlineUpdateFileParser extends XmlHandler {
                 sectionNames.put(currentSectionName, names);
             }
             names.put(translationLang, getFieldValue());
+            // Reset after use, so a later Translation element without a lang attribute cannot reuse this value
+            translationLang = null;
         }
         if (localName.equals(XML_SECTION)) {
             currentSectionName = null;
@@ -603,7 +610,7 @@ class ExecuteAfterDownloadImpl implements ExecuteAfterDownload {
         this.versionId = versionId;
     }
     
-    // NEW: sets the error locally and globally (also works in the efaRemote case without a dialog)
+    // Store the error locally and globally, so it is also available in efaRemote runs where no dialog is shown
     private void setError(String err) {
         lastError = err;
         OnlineUpdate.setLastError(err);
@@ -626,7 +633,7 @@ class ExecuteAfterDownloadImpl implements ExecuteAfterDownload {
             return;
         }
 
-        // Download war erfolgreich
+        // Tell the user about the upcoming backup and install steps, because they can take several minutes
         if (parent != null) {
             Dialog.infoDialog(
                     LogString.operationSuccessfullyCompleted(International.getString("Download"))
@@ -638,7 +645,7 @@ class ExecuteAfterDownloadImpl implements ExecuteAfterDownload {
 
         EfaGuiUtils.setWaitCursor(parent, true);
         try {
-            // ZIP-Archiv mit bisherigen Daten sichern
+            // Back up the current installation first, so the previous state is preserved if the update fails
             if (Daten.applID != Daten.APPL_DRV) {
                 boolean backupProject = true;
                 if (Daten.project == null || !Daten.project.isOpen()
@@ -647,6 +654,11 @@ class ExecuteAfterDownloadImpl implements ExecuteAfterDownload {
                 }
                 Backup backup = new Backup(Daten.efaBakDirectory, null, backupProject, true, true); // do not include efa log during onlineupdate backup
                 if (backup.runBackup(null) != 0) {
+                    // Log the backup failure as a warning, so it stays visible in the log even if the user continues
+                    // A null detail would be appended as the literal text "null", so an empty string is used instead
+                    String backupDetail = backup.getLastErrorMessage() != null ? backup.getLastErrorMessage() : "";
+                    Logger.log(Logger.WARNING, Logger.MSG_EVT_ONLINEUPDATEINFO,
+                            LogString.operationFailed(International.getString("Backup")) + "\n" + backupDetail);
                     setError(LogString.operationFailed(International.getString("Backup")));
                     // Cursor must be off while the user answers the question below
                     EfaGuiUtils.setWaitCursor(parent, false);
@@ -654,23 +666,25 @@ class ExecuteAfterDownloadImpl implements ExecuteAfterDownload {
                         return;
                     }
                     if (Dialog.yesNoDialog(lastError,
-                            backup.getLastErrorMessage()
+                            backupDetail
                             + "\n"
                             + International.getString("Soll der Update-Vorgang trotzdem fortgesetzt werden?")) != Dialog.YES) {
+                        // The user declined, so state explicitly that nothing was installed
+                        Dialog.infoDialog(International.getString("Der Update-Vorgang wurde abgebrochen."));
                         return;
                     }
+                    // The user accepted continuing, so the backup failure must not remain as the update's error state
+                    setError(null);
                     // Wait cursor is shown again, because unzipping can take a while and the user has already answered the dialog
                     EfaGuiUtils.setWaitCursor(parent, true);
                 }
             }
 
-            // Entpacken (neue Unzip-Methode)
-            UnzipResult result = null;
-            if (Daten.isOsLinux()) {
-                result = EfaZIPUtil.unzipToResult(zipFile, Daten.efaMainDirectory, ".jar", ".jar.new");
-            } else {
-                result = EfaZIPUtil.unzipToResult(zipFile, Daten.efaMainDirectory);
-            }
+            // On Linux and Windows the JARs are staged as *.jar.new,
+            // so the running JVM does not overwrite files it still uses.
+            // this corresponds to the behavior of runefa.bat/runefa.sh, 
+            // which moves the *.jar.new files to *.jar on the next start.
+            UnzipResult result = EfaZIPUtil.unzipToResult(zipFile, Daten.efaMainDirectory, ".jar", ".jar.new");
 
             if (result != null && result.getStatus() == EfaZIPUtil.UnzipStatus.FAILURE) {
                 String errorText = result.getErrorsAsString();
@@ -686,17 +700,32 @@ class ExecuteAfterDownloadImpl implements ExecuteAfterDownload {
                 }
                 return;
             }
+
+            // Warnings do not abort the update, but they are logged so that problems can be traced later
+            if (result != null && result.getStatus() == EfaZIPUtil.UnzipStatus.SUCCESS_WITH_WARNINGS) {
+                String warningText = result.getWarningsAsString();
+                if (warningText != null) {
+                    Logger.log(Logger.WARNING, Logger.MSG_EVT_ONLINEUPDATEINFO,
+                            LogString.operationSuccessfullyCompleted(International.getString("Installation"))
+                            + " (" + International.getString("Warnungen") + ")\n" + warningText);
+                }
+            }
         } finally {
             // Always reset the cursor, also if backup or unzip throws an unchecked exception
             EfaGuiUtils.setWaitCursor(parent, false);
         }
 
-        // Erfolgreich
+        // The restart behavior differs per OS, so the user message and exit path are chosen accordingly
+        // On Windows the pending JARs are only applied by runefa.bat on the next manual start,
+        // so the user must be told that efa exits instead of restarting.
+        boolean isWindows = !Daten.isOsLinux();
         if (parent != null) {
             Dialog.infoDialog(International.getString("Version aktualisiert"),
                     LogString.operationSuccessfullyCompleted(International.getString("Installation des Updates"))
                     + "\n" +
-                    International.getString("efa wird nun neu gestartet."));
+                    (isWindows
+                        ? International.getString("efa wird nun beendet. Bitte starte efa manuell neu, damit das Update angewendet wird.")
+                        : International.getString("efa wird nun neu gestartet.")));
         }
         Logger.log(Logger.INFO, Logger.MSG_EVT_ONLINEUPDATEFINISHED,
                 LogString.operationSuccessfullyCompleted(
@@ -704,7 +733,11 @@ class ExecuteAfterDownloadImpl implements ExecuteAfterDownload {
         if (parent != null) {
 			// now we have the permission to exit efa
 			Daten.requestShutdown();
-            if (Daten.program != null) {
+            if (isWindows) {
+                // Exit with code 0 instead of the java-based restart: a restart would start efa
+                // without runefa.bat and bypass the pending JAR update.
+                Daten.haltProgram(0);
+            } else if (Daten.program != null) {
                 Daten.haltProgram(Daten.program.restart());
             } else {
                 Daten.haltProgram(Daten.HALT_SHELLRESTART);
