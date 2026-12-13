@@ -108,12 +108,14 @@ public class EfaNMichaelDeUpdateProviderStrategy implements UpdateProviderStrate
 			Vector<OnlineUpdateInfo> versions = ou.getVersions();
 			List<UpdateCandidate> result = new ArrayList<UpdateCandidate>();
 			for (OnlineUpdateInfo v : versions) {
-				result.add(new UpdateCandidate(v.versionId, v.releaseDate, v.downloadUrl, v.downloadSize,
+				// Getters are used instead of direct field access, because OnlineUpdateInfo
+				// keeps its fields private and the getters are the supported access path.
+				result.add(new UpdateCandidate(v.getVersionId(), v.getReleaseDate(), v.getDownloadUrl(), v.getDownloadSize(),
 						new ArrayList<String>(v.getChanges()), getName(), false, // efa.nmichael.de does not provide
 																					// draft releases
-						v.versionId.contains("#"), // but it provides beta releases, which can be determined by the
+						v.getVersionId().contains("#"), // but it provides beta releases, which can be determined by the
 													// version ID containing a "#" character
-						eouUrl, v.versionId));
+						eouUrl, v.getVersionId()));
 			}
 			// Ensure newest first even if API order changes.
 			Collections.sort(result, new Comparator<UpdateCandidate>() {
@@ -131,22 +133,22 @@ public class EfaNMichaelDeUpdateProviderStrategy implements UpdateProviderStrate
 	}
 
 	/**
-	 * Fetches the newest EOU file from the provider. This method is used to obtain
-	 * the latest EOU file, which contains information about available updates.
+	 * Downloads the EOU file from the configured eouUrl. This provider only offers the
+	 * newest version, so newerCandidates is not needed to choose the file.
 	 * 
 	 * @param parent          The parent window for any dialogs that may be
 	 *                        displayed during the download process.
-	 * @param newerCandidates A sorted list (newest first) of update candidates that
-	 *                        are newer than the current version.
-	 * @return The newest EOU file or null if the download fails.
-	 * @throws Exception
+	 * @param newerCandidates Sorted list (newest first) of newer update candidates.
+	 *                        Not used by this provider, but required by the interface.
+	 * @return The downloaded EOU file, or null if the download fails.
+	 * @throws Exception if the EOU file cannot be fetched.
 	 */
 	public File fetchNewestEOUFile(Window parent, List<UpdateCandidate> newerCandidates) throws Exception {
 
 		String versionFile = Daten.efaTmpDirectory + "eou.xml";
 		if (!DownloadThread.getFile(parent, this.eouUrl, versionFile, true)) {
-			// No candidate with a valid EOU download URL found.
-			Logger.log(Logger.INFO, Logger.MSG_STAT_IGNOREDENTRIES, "No EOU download URL found in newer candidates.");
+			// There is no other candidate to fall back to, because the EOU URL is the only source.
+			Logger.log(Logger.INFO, Logger.MSG_STAT_IGNOREDENTRIES, "Failed to download EOU file from: " + this.eouUrl);
 			return null;
 		} else {
 			Logger.log(Logger.INFO, Logger.MSG_STAT_IGNOREDENTRIES, "Downloaded EOU file from: " + this.eouUrl);

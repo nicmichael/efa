@@ -15,6 +15,8 @@ import static de.nmichael.efa.core.config.EfaTypes.TYPE_SESSION_JUMREGATTA;
 import static de.nmichael.efa.core.config.EfaTypes.TYPE_SESSION_TOUR;
 import static de.nmichael.efa.core.config.EfaTypes.TYPE_SESSION_TRAINING;
 
+import de.nmichael.efa.core.update.VersionIdComparator;
+
 import java.awt.Color;
 import java.awt.Frame;
 import java.awt.GraphicsConfiguration;
@@ -102,6 +104,8 @@ public class Daten {
 	 * 2.5.1-beta.2		2.5.1_#2  		2.5.1			(beta, build 02)
 	 * 2.5.1-beta.1		2.5.1_#1  		2.5.1			(beta, build 01)
 	 * 2.4.1_00			2.5.1_00		2.4.1  			(production, build 00)
+	 * 
+	 * See VersionIdComparator for details on how the versioning is sorted.
 	 * 
 	 * During the build process, some xslt scripts in the "tools" directory are applied
 	 * - eoutransformv2.xslt 
@@ -1077,8 +1081,11 @@ public class Daten {
 				haltProgram(HALT_EFATYPES);
 			}
 		}
-		if (efaPreviousVersionID != null && (Daten.VERSIONID.compareTo(efaPreviousVersionID) > 0
-				&& "2.2.2".compareTo(efaPreviousVersionID) > 0)) {
+		// Numeric version comparison: String.compareTo would rank "2.10.0" below "2.9.0".
+		// Runs only if the previous version is older than both the current version and 2.2.2.
+		if (efaPreviousVersionID != null
+				&& VersionIdComparator.isNewer(Daten.VERSIONID, efaPreviousVersionID)
+				&& VersionIdComparator.isNewer("2.2.2", efaPreviousVersionID)) {
 			StringBuilder changes = new StringBuilder();
 			if (efaTypes.isConfigured(CATEGORY_SESSION, TYPE_SESSION_TRAINING)) {
 				changes.append((changes.length() > 0 ? ", " : "") + TYPE_SESSION_TRAINING + "("

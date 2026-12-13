@@ -4,7 +4,6 @@ import java.awt.Window;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Vector;
 
 import org.xml.sax.XMLReader;
 
@@ -83,7 +82,8 @@ public class LocalFileUpdateProviderStrategy implements UpdateProviderStrategy {
 	/**
 	 * Fetches the available updates from the local EOU file.
 	 * See class documentation for the general idea behind LocalFileUpdateProviderStrategy. 
-	 * @return List of available updates, sorted by newest first.
+	 * @return List of available updates, sorted by newest first (as eou.xml is always sorted 
+	 *         so that the newest version is first entry in the file).
 	 * @throws Exception if an error occurs while fetching updates.
 	 */
 	public List<UpdateCandidate> fetchAvailableUpdates() throws Exception {
@@ -91,44 +91,36 @@ public class LocalFileUpdateProviderStrategy implements UpdateProviderStrategy {
 		if (!eouFile.exists()) {
 			return new ArrayList<UpdateCandidate>();
 		}
-		try {
-			XMLReader parser = EfaUtil.getXMLReader();
-			OnlineUpdateFileParser ou = new OnlineUpdateFileParser();
-			parser.setContentHandler(ou);
-			parser.parse(eouFileName);
+		// No try/finally needed: the parser reads the file by name and holds no resources to close.
+		XMLReader parser = EfaUtil.getXMLReader();
+		OnlineUpdateFileParser ou = new OnlineUpdateFileParser();
+		parser.setContentHandler(ou);
+		parser.parse(eouFileName);
 
-			Vector<OnlineUpdateInfo> versions = ou.getVersions();
-			List<UpdateCandidate> result = new ArrayList<UpdateCandidate>();
-			for (OnlineUpdateInfo v : versions) {
-
-				if (v.downloadUrl == null || v.downloadUrl.isEmpty()) {
-					continue; // skip this update candidate if the download URL is not specified
-				}
-				// strip the efa.nmichael.de/download/ prefix from the download URL to get the
-				// actual file name
-
-				String downloadUrl = v.downloadUrl;
-				downloadUrl = getLastPartOfUrl(downloadUrl);
-				String downloadFilePath = eouFile.getAbsoluteFile().getParent() + File.separator + "" + downloadUrl;
-
-				File downloadFile = new File(downloadFilePath);
-
-				if (!downloadFile.exists()) {
-					continue; // skip this update candidate if the download file does not exist
-				}
-				// file exists, add the update candidate to the result list
-				result.add(new UpdateCandidate(v.versionId, v.releaseDate, "file://" + downloadFilePath, v.downloadSize,
-						new ArrayList<String>(v.getChanges()), getName(), false, // local file source does not provide
-																					// draft releases
-						v.versionId.contains("#"), // but it provides beta releases, which can be determined by the
-													// version ID containing a "#" character
-						eouFileName, v.versionId));
-
+		List<OnlineUpdateInfo> versions = ou.getVersions();
+		List<UpdateCandidate> result = new ArrayList<UpdateCandidate>();
+		for (OnlineUpdateInfo v : versions) {
+			// Entries without a download URL cannot be mapped to a local file, so they are skipped.
+			if (v.getDownloadUrl() == null || v.getDownloadUrl().isEmpty()) {
+				continue;
 			}
-			return result;
-		} finally {
+			// Only the file name is needed locally, so the efa.nmichael.de/download/ prefix is stripped.
+			String downloadUrl = getLastPartOfUrl(v.getDownloadUrl());
+			// The File(parent, child) constructor builds the path correctly on every platform,
+			// so no manual separator concatenation is needed.
+			File downloadFile = new File(eouFile.getAbsoluteFile().getParentFile(), downloadUrl);
 
+			if (!downloadFile.exists()) {
+				continue; // skip this update candidate if the download file does not exist
+			}
+			// file exists, add the update candidate to the result list
+			result.add(new UpdateCandidate(v.getVersionId(), v.getReleaseDate(), "file://" + downloadFile.getPath(),
+					v.getDownloadSize(), new ArrayList<String>(v.getChanges()), getName(),
+					false, // local file source does not provide draft releases
+					v.getVersionId().contains("#"), // beta releases are marked by a "#" in the version ID
+					eouFileName, v.getVersionId()));
 		}
+		return result;
 	}
 
 	private String getLastPartOfUrl(String downloadUrl) {
@@ -159,5 +151,5 @@ public class LocalFileUpdateProviderStrategy implements UpdateProviderStrategy {
 		// in the LocalFileUpdateProviderStrategy, the EOU file is not temporary,
 		// as it is expected to be a local file that persists on the filesystem.
 		return false;
-	};
+	}
 }
