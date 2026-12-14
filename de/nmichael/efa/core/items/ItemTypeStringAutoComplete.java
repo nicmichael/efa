@@ -581,7 +581,9 @@ public class ItemTypeStringAutoComplete extends ItemTypeString {
 
         if (mode == Mode.up) {
             if (field.getSelectedText() != null) {
-                prefix = field.getText().toLowerCase().substring(0, field.getSelectionStart());
+                // substring first, then toLowerCase: the selection index refers to the original text,
+                // and toLowerCase() may change the string length (e.g. Turkish I), so the index would not match
+                prefix = field.getText().substring(0, field.getSelectionStart()).toLowerCase();
             } else {
                 prefix = field.getText().toLowerCase();
             }
@@ -1024,7 +1026,8 @@ public class ItemTypeStringAutoComplete extends ItemTypeString {
     }
 
     private void setButtonColor(Color color) {
-        valueIsKnown = (color == Color.green || color == Color.yellow);
+        // Compare colors by value, not by reference, so the check does not depend on object identity
+        valueIsKnown = (Objects.equals(color, Color.green) || Objects.equals(color, Color.yellow));
         if (button != null) {
             if (color != null) {
                 EfaUtil.handleButtonOpaqueForLookAndFeels(button);
@@ -1124,7 +1127,7 @@ public class ItemTypeStringAutoComplete extends ItemTypeString {
         popupList = new JList<String>();
         popupList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         popupList.setCellRenderer(new PaintHighlightRenderer());
-        popupList.setVisibleRowCount(6);
+        popupList.setVisibleRowCount(POPUP_FIXED_ROWS);
         popupList.setBorder(BorderFactory.createEmptyBorder(2,2,2,2));
 
         popupScrollPane = new JScrollPane(popupList);

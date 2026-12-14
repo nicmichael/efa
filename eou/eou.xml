@@ -89,6 +89,24 @@ section="Other"
 			<Translation lang="en">Other</Translation>
 		</Section>
 	</Sections>
+		<Version>
+        <VersionID>2.5.4_#12</VersionID>
+        <ReleaseDate>14.12.2026</ReleaseDate>
+        <DownloadUrl>https://github.com/nicmichael/efa/releases/download/2.5.4_12/efa2.5.4_12.zip</DownloadUrl>
+        <DownloadSize>TODO</DownloadSize>
+        <MinimumJavaVersion>1.8</MinimumJavaVersion>
+		<MinimumEfaCloudVersion>2.3.3</MinimumEfaCloudVersion>
+        <ShowNotice lang="de">Wenn efaCloud eingesetzt wird, muss der Server mindestens Version 2.3.3 unterstützen. EfaCloud 2.4.0_12 und höher werden empfohlen.</ShowNotice>
+        <ShowNotice lang="en">If you use efaCloud, make sure your server at least supports efaCloud Version 2.3.3. It is recommended to upgrade to EfaCloud 2.4.0_12 or above.</ShowNotice>
+        <Changes lang="de">
+			<ChangeItem section="Session Entry">BugFix: Die Autopopup-Liste funktionierte nicht richtig, wenn die Suche nach Teilbegriff ausgeschaltet war (efaConfig-Expertenmodus &gt; Eingabe &gt; Popup-Liste nach Teilbegriff durchsuchen ausgeschaltet)</ChangeItem>
+			<ChangeItem section="Session Entry">BugFix: Wurde in einem Autopopup-Feld ein unbekannter Wert eingetragen, dann erschien der Rechtschreibprüfungs-Dialog "Meintest Du..." zweimal hintereinander statt nur einmal.</ChangeItem>
+		</Changes>
+		<Changes lang="en">
+			<ChangeItem section="Session Entry">BugFix: The autopopup list did not work properly when the search for partial term was disabled (efaConfig-expert mode &gt; Input &gt; Search popup list for partial term disabled)</ChangeItem>
+			<ChangeItem section="Session Entry">BugFix: If an unknown value was entered in an autopopup field, the spell check dialog "Did you mean..." appeared twice in a row instead of just once.</ChangeItem>
+ 		</Changes>
+	 </Version>
 	<Version>
         <VersionID>2.5.4_#11</VersionID>
         <ReleaseDate>13.12.2026</ReleaseDate>
