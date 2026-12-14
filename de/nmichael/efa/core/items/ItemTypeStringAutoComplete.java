@@ -77,7 +77,7 @@ import de.nmichael.efa.util.Logger;
  *   ESC clears the text field. So clearing the field normally requires
  *   pressing ESC twice if the popup was open.
  * - typing: updates the popup/filter from the text field
- * - TAB: accept selected item and move focus (Shift+TAB = backward)
+ * - TAB: move focus (Shift+TAB = backward); accepts the popup selection only in contains mode
  * 
  * The popup has a fixed height of POPUP_FIXED_ROWS rows, independent of the number of matches.
  * The popup is visible once the search term is not empty.
@@ -99,6 +99,7 @@ public class ItemTypeStringAutoComplete extends ItemTypeString {
     protected boolean isCheckPermutations = false;
     protected boolean isVisibleSticky = true;
     protected String ignoreEverythingAfter = null;
+
     protected String alternateFieldNameForPlainText = null;
     protected boolean alwaysReturnPlainText = false;
     protected ItemTypeDate validAtDateItem;
@@ -203,14 +204,9 @@ public class ItemTypeStringAutoComplete extends ItemTypeString {
 
         iniDisplay_KeyListener(tf);
 
-        tf.addFocusListener(new FocusAdapter() {
-            public void focusLost(FocusEvent e) {
-                field_focusLost(e);
-            }
-            public void focusGained(FocusEvent e) {
-                field_focusGained(e);
-            }
-        });
+        // Focus listener is already registered in ItemTypeLabelValue, which calls
+        // field_focusLost()/field_focusGained() virtually. A second listener here would
+        // run the spelling check twice per focus loss.
     }
     
     /*
@@ -253,16 +249,21 @@ public class ItemTypeStringAutoComplete extends ItemTypeString {
         	        return;
         	    } 
         	    
-        	 // TAB: accept popup selection if visible, then move focus (Shift+TAB = backward)
+        	    // TAB: move focus (Shift+TAB = backward). In contains mode the popup selection is
+        	    // always taken over (unchanged behavior). In prefix mode it is only taken over while
+        	    // the auto-completed part is still selected in the text field, so that deleting the
+        	    // completion lets the user keep the typed text.
         	    if (e.getKeyCode() == KeyEvent.VK_TAB) {
-        	        if (isPopupVisible()) {
+        	        JTextField jtf = (JTextField) field;
+        	        boolean completionActive = jtf.getSelectionStart() != jtf.getSelectionEnd();
+        	        if (isPopupVisible() && (isPopupContainsMode() || completionActive)) {
         	            acceptPopupSelection();
         	        }
         	        e.consume();
         	        if ((e.getModifiers() & KeyEvent.SHIFT_MASK) != 0) {
-        	            ((JTextField) field).transferFocusBackward();
+        	            jtf.transferFocusBackward();
         	        } else {
-        	            ((JTextField) field).transferFocus();
+        	            jtf.transferFocus();
         	        }
         	        return;
         	    }
@@ -612,7 +613,10 @@ public class ItemTypeStringAutoComplete extends ItemTypeString {
             }
             if (withPopup && useAutocompleteList) {
                 showPopupForField(field);
-                updatePopupSelection(complete != null ? complete : field.getText(), prefix);
+                // prefix is not set in delete mode, so the current text is passed as filter.
+                // Otherwise no filter is known and the first entry would be selected.
+                updatePopupSelection(complete != null ? complete : field.getText(),
+                        field.getText().trim());
             }
         }
 
@@ -1290,6 +1294,14 @@ public class ItemTypeStringAutoComplete extends ItemTypeString {
         }
 
         if (idx < 0) {
+            // Prefix mode with a non-empty search term and no entry starting with it:
+            // clear the selection instead of selecting the first entry. ENTER/TAB then
+            // keep the typed text, and the list stays at its current scroll position.
+            if (!isContainsMode && filterText != null && filterText.trim().length() > 0) {
+                popupList.clearSelection();
+                popupList.repaint();
+                return;
+            }
             // No match: select the first entry, so the user can accept the top suggestion
             // with ENTER without first having to navigate, and the selection stays predictable.
             idx = 0;
@@ -1358,7 +1370,7 @@ public class ItemTypeStringAutoComplete extends ItemTypeString {
     /*
      * Handles the keys that operate on a visible popup (ESC, UP, DOWN, PAGE_UP, PAGE_DOWN).
      * Returns true if the key was consumed here, so keyPressed() must not process it further.
-     * ENTER and TAB are not handled here, keyPressed() accepts the selection for them.
+     * ENTER and TAB are not handled here, keyPressed() handles them (ENTER accepts the selection, TAB only accepts it under the conditions described there).
      */
     private boolean handlePopupNavigationKey(KeyEvent e) {
         if (!isPopupVisible()) {
@@ -1400,10 +1412,49 @@ public class ItemTypeStringAutoComplete extends ItemTypeString {
             return;
         }
         int current = popupList.getSelectedIndex();
-        int idx = (current < 0 ? 0 : current + delta);
+        int idx;
+        if (current < 0) {
+            // No selection (e.g. prefix mode without match): continue from the row the user
+            // currently sees at the top of the popup, instead of jumping to the list start.
+            idx = getFirstVisibleIndex();
+        } else {
+            idx = current + delta;
+        }
         idx = Math.max(0, Math.min(size - 1, idx));
         popupList.setSelectedIndex(idx);
+        if (!isPopupContainsMode()) {
+            showSelectedEntryInField();
+        }
         ensureSelectionVisibleNaturally(idx);
+    }
+
+    /*
+     * Prefix mode only: writes the selected popup entry into the text field, replacing the typed text.
+     * Nothing is selected and the caret is at the end, so the user can keep typing directly after the entry.
+     * The text is replaced on purpose, so the field always shows exactly the entry that ENTER would accept.
+     */
+    private void showSelectedEntryInField() {
+        String value = popupList.getSelectedValue();
+        if (value == null || !(field instanceof JTextField)) {
+            return;
+        }
+        JTextField jtf = (JTextField) field;
+        jtf.setText(value);
+        jtf.select(value.length(), value.length());
+    }
+
+
+    /*
+     * Returns the index of the first row that is currently visible in the popup.
+     * Falls back to 0 if the viewport position does not map to a row.
+     */
+    private int getFirstVisibleIndex() {
+        if (popupScrollPane == null) {
+            return 0;
+        }
+        Point topLeft = popupScrollPane.getViewport().getViewPosition();
+        int idx = popupList.locationToIndex(topLeft);
+        return idx < 0 ? 0 : idx;
     }
 
     /*
