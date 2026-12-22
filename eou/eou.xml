@@ -92,7 +92,7 @@ section="Other"
 		<Version>
         <VersionID>2.5.4_#12</VersionID>
         <ReleaseDate>14.12.2026</ReleaseDate>
-        <DownloadUrl>https://github.com/nicmichael/efa/releases/download/2.5.4_12/efa2.5.4_12.zip</DownloadUrl>
+        <DownloadUrl>https://github.com/nicmichael/efa/releases/download/2.5.4-beta.12/efa2.5.4_12.zip</DownloadUrl>
         <DownloadSize>TODO</DownloadSize>
         <MinimumJavaVersion>1.8</MinimumJavaVersion>
 		<MinimumEfaCloudVersion>2.3.3</MinimumEfaCloudVersion>
@@ -110,7 +110,7 @@ section="Other"
 	<Version>
         <VersionID>2.5.4_#11</VersionID>
         <ReleaseDate>13.12.2026</ReleaseDate>
-        <DownloadUrl>https://github.com/nicmichael/efa/releases/download/2.5.4_11/efa2.5.4_11.zip</DownloadUrl>
+        <DownloadUrl>https://github.com/nicmichael/efa/releases/download/2.5.4-beta.11/efa2.5.4_11.zip</DownloadUrl>
         <DownloadSize>TODO</DownloadSize>
         <MinimumJavaVersion>1.8</MinimumJavaVersion>
 		<MinimumEfaCloudVersion>2.3.3</MinimumEfaCloudVersion>
@@ -126,7 +126,7 @@ section="Other"
   	<Version>
         <VersionID>2.5.4_#10</VersionID>
         <ReleaseDate>13.12.2026</ReleaseDate>
-        <DownloadUrl>https://github.com/nicmichael/efa/releases/download/2.5.4_10/efa2.5.4_10.zip</DownloadUrl>
+        <DownloadUrl>https://github.com/nicmichael/efa/releases/download/2.5.4-beta.10/efa2.5.4_10.zip</DownloadUrl>
         <DownloadSize>TODO</DownloadSize>
         <MinimumJavaVersion>1.8</MinimumJavaVersion>
 		<MinimumEfaCloudVersion>2.3.3</MinimumEfaCloudVersion>
@@ -144,7 +144,7 @@ section="Other"
 	 <Version>
         <VersionID>2.5.4_#9</VersionID>
         <ReleaseDate>13.12.2026</ReleaseDate>
-        <DownloadUrl>https://github.com/nicmichael/efa/releases/download/2.5.4_9/efa2.5.4_9.zip</DownloadUrl>
+        <DownloadUrl>https://github.com/nicmichael/efa/releases/download/2.5.4-beta.9/efa2.5.4_9.zip</DownloadUrl>
         <DownloadSize>TODO</DownloadSize>
 		<MinimumJavaVersion>1.8</MinimumJavaVersion>
 		<MinimumEfaCloudVersion>2.3.3</MinimumEfaCloudVersion>
@@ -174,7 +174,7 @@ section="Other"
 	<Version>
         <VersionID>2.5.4_#8</VersionID>
         <ReleaseDate>03.12.2026</ReleaseDate>
-        <DownloadUrl>https://github.com/nicmichael/efa/releases/download/2.5.4_8/efa2.5.4_8.zip</DownloadUrl>
+        <DownloadUrl>https://github.com/nicmichael/efa/releases/download/2.5.4-beta.8/efa2.5.4_8.zip</DownloadUrl>
         <DownloadSize>TODO</DownloadSize>
      	<MinimumJavaVersion>1.8</MinimumJavaVersion>
 		<MinimumEfaCloudVersion>2.3.3</MinimumEfaCloudVersion>
@@ -194,7 +194,7 @@ section="Other"
 	<Version>
         <VersionID>2.5.4_#7</VersionID>
         <ReleaseDate>29.11.2026</ReleaseDate>
-        <DownloadUrl>https://github.com/nicmichael/efa/releases/download/2.5.4_7/efa2.5.4_7.zip</DownloadUrl>
+        <DownloadUrl>https://github.com/nicmichael/efa/releases/download/2.5.4-beta.7/efa2.5.4_7.zip</DownloadUrl>
         <DownloadSize>TODO</DownloadSize>
      	<MinimumJavaVersion>1.8</MinimumJavaVersion>
 		<MinimumEfaCloudVersion>2.3.3</MinimumEfaCloudVersion>
@@ -214,7 +214,7 @@ section="Other"
 	<Version>
         <VersionID>2.5.4_#6</VersionID>
         <ReleaseDate>22.11.2026</ReleaseDate>
-        <DownloadUrl>https://github.com/nicmichael/efa/releases/download/2.5.4_6/efa2.5.4_6.zip</DownloadUrl>
+        <DownloadUrl>https://github.com/nicmichael/efa/releases/download/2.5.4-beta.6/efa2.5.4_6.zip</DownloadUrl>
         <DownloadSize>TODO</DownloadSize>
      	<MinimumJavaVersion>1.8</MinimumJavaVersion>
 		<MinimumEfaCloudVersion>2.3.3</MinimumEfaCloudVersion>
@@ -254,7 +254,7 @@ section="Other"
 	<Version>
         <VersionID>2.5.4_#2</VersionID>
         <ReleaseDate>01.11.2026</ReleaseDate>
-        <DownloadUrl>https://github.com/nicmichael/efa/releases/download/2.5.4_2/efa2.5.4_2.zip</DownloadUrl>
+        <DownloadUrl>https://github.com/nicmichael/efa/releases/download/2.5.4-beta.2/efa2.5.4_2.zip</DownloadUrl>
         <DownloadSize>TODO</DownloadSize>
      	<MinimumJavaVersion>1.8</MinimumJavaVersion>
 		<MinimumEfaCloudVersion>2.3.3</MinimumEfaCloudVersion>
@@ -282,7 +282,7 @@ section="Other"
 	<Version>
         <VersionID>2.5.4_#1</VersionID>
         <ReleaseDate>01.11.2026</ReleaseDate>
-        <DownloadUrl>https://github.com/nicmichael/efa/releases/download/2.5.4_1/efa2.5.4_1.zip</DownloadUrl>
+        <DownloadUrl>https://github.com/nicmichael/efa/releases/download/2.5.4-beta.1/efa2.5.4_1.zip</DownloadUrl>
         <DownloadSize>TODO</DownloadSize>
      	<MinimumJavaVersion>1.8</MinimumJavaVersion>
 		<MinimumEfaCloudVersion>2.3.3</MinimumEfaCloudVersion>
