@@ -212,16 +212,48 @@ public class EfaGuiUtils {
 	 * @param padAfter	 Vertical space in pixals after this item
 	 */
 	public static ItemTypeLabel createDescription(String uniqueName, int type, String category, String caption, int gridWidth,
-			int padBefore, int padAfter) {
+			int padBefore, int padAfter, int padLeft, int padRight) {
 		// ensure that the description value does not get saved in efaConfig file by
 		// adding a special prefix
 		ItemTypeLabel item = new ItemTypeLabel(EfaConfig.NOT_STORED_ITEM_PREFIX + uniqueName, type, category, caption);
     	item.setStoreItem(false);//hint for other elements not to store this item (to efaconfig for instance)
-		item.setPadding(0, 0, padBefore, padAfter);
+		item.setPadding(padLeft, padRight, padBefore, padAfter);
 		item.setFieldGrid(gridWidth, GridBagConstraints.EAST, GridBagConstraints.HORIZONTAL);
 		return item;
 	}	
 
+	public static ItemTypeLabel createDescription(String uniqueName, int type, String category, String caption, int gridWidth,
+			int padBefore, int padAfter) {
+		return createDescription(uniqueName, type, category, caption, gridWidth, padBefore, padAfter, 0, 0);		
+	}
+	public static ItemTypeLabel createDescription(String uniqueName, int type, String category, String[] captions, int gridWidth,
+			int padBefore, int padAfter) {
+		return createDescription(uniqueName,type,category,captions,gridWidth,padBefore,padAfter, 0, 0);
+	}
+	
+	public static ItemTypeLabel createDescription(String uniqueName, int type, String category, String[] captions, int gridWidth,
+			int padBefore, int padAfter, int padLeft, int padRight) {
+		String resultCaption="<html>";
+		for(int i=0;i<captions.length; i++) {
+			resultCaption+=captions[i];
+			if (captions.length>1 && i<captions.length-1) {
+				resultCaption+="<br>";
+			}
+		}
+		resultCaption+="</html>";
+		return createDescription(uniqueName,type,category,resultCaption,gridWidth,padBefore,padAfter, padLeft, padRight);
+	}
+	
+	public static ItemTypeLabel createDescriptionWordWrap(String uniqueName, int type, String category, String caption, int gridWidth,
+			int padBefore, int padAfter, int maxWidth, int padLeft, int padRight) {
+		JLabel x = new JLabel();
+		FontMetrics myFontMetrics = x.getFontMetrics(x.getFont());
+
+        List<String> captions = splitStringByWidth(caption, maxWidth, myFontMetrics);
+        String[] a = captions.toArray(new String[0]);
+        return createDescription(uniqueName, type, category, a, gridWidth, padBefore, padAfter, padLeft, padRight);
+	}	
+	
     /**
      * Adds a header item in an efa widget config. This header value is not safed within efaConfig.
      * There is no word-wrap for the caption.
@@ -533,6 +565,62 @@ public class EfaGuiUtils {
 			parent.setCursor(wait ? Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR) : Cursor.getDefaultCursor());
 		}
 	}
+	
+	/**
+	 * Enables font aliasing (anti-aliasing) for all existing and future Swing components.
+	 * 
+	 * This MAY be useful on Linux/Wayland when a LAF other than FlatLaf is used.
+	 * Flatlaf has its own setup for font aliasing, but all other LAFs don't.
+	 *
+	 * This method should only be called if the user requests overwriting the system's 
+	 * aliasing settings manually (in efaconfig).
+	 * 
+	 */
+    public static void enablePostPonedFontAliasing() {
+
+    	/*
+    	 * Some more details about this:
+    	 * On modern Linux distributions, the default font aliasing is active.
+    	 * 
+    	 * Java needs xsettingsd to read the system font aliasing settings. And most Linux distribtions,
+    	 * inlcuding efaLive 2.11 and upwards use xsettingsd to set the system font aliasing settings.
+    	 * If xsettingsd is not running, Java will not use font aliasing.
+    	 * 
+    	 * More modern Linux distributions use Wayland instead of X11, which implies that xsettingsd is NOT installed, 
+    	 * and all rendering passes through an additional layer (xorg-xwayland). 
+    	 * This layer does not pass the font aliasing settings to Java, so Java will not use font aliasing.
+    	 * 
+    	 * One way to fix this is to set the system property "awt.useSystemAAFontSettings" to "on" or "lcd", and/or
+    	 * "swing.aatext=true". This will enable font aliasing in Java, but it will not use the system settings for font aliasing.
+    	 * And these system properties need to be set before the Swing GUI is initialized, otherwise it will not work.
+    	 * 
+    	 * This is some kind of problematic, as we do not want to overwrite the system settings in general,
+    	 * as flatlaf has its own font aliasing settings, and we do not want to overwrite them.
+    	 * 
+    	 * EfaConfig as the handler of all user settings is not yet initialized when the Swing GUI is initialized, 
+    	 * so we cannot read the user settings for font aliasing at this point.
+    	 * 
+    	 * Regarding this, we have to enable font aliasing after the Swing GUI has been initialized, 
+    	 * and we have to do it in a way that does not overwrite the system settings or the flatlaf settings.
+    	 * 
+    	 * This 
+    	 * 
+    	 */
+    	
+        SwingUtilities.invokeLater(() -> {
+
+            UIManager.getDefaults().put(
+                RenderingHints.KEY_TEXT_ANTIALIASING,
+                RenderingHints.VALUE_TEXT_ANTIALIAS_ON
+            );
+
+            // Update all existing windows and their components to apply the new font aliasing settings
+            for (Window window : Window.getWindows()) {
+                SwingUtilities.updateComponentTreeUI(window);
+                window.repaint();
+            }
+        });
+    }
 	
 	
 }

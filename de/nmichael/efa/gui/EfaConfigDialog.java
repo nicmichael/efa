@@ -80,7 +80,6 @@ public class EfaConfigDialog extends BaseTabbedDialog {
         }
         myEfaConfig.checkNewConfigValues();
         myEfaConfig.setExternalParameters(true);
-        myEfaConfig.checkForRequiredPlugins();
         super.closeButton_actionPerformed(e);
         setDialogResult(true);
     }
@@ -118,6 +117,18 @@ public class EfaConfigDialog extends BaseTabbedDialog {
         return (ItemTypeHashtable<String>)getItem(myEfaConfig.getValueTypesStatus().getName());
     }
 
+    /**
+	 * Returns the preferred size for the tab panel of this dialog, 
+	 * based on the current screen size and efaBths window size.
+	 * 
+	 * This method makes sure that the tab panel does not exceed the maximum configured dialog size,
+	 * and that there are no avoidable scrollbars on the tab panel.
+	 * 
+	 * @param base The BaseDialog instance for which to calculate the preferred size.
+	 * @param reduceWidth The amount to reduce the width by (in pixels).
+	 * @param reduceHeight The amount to reduce the height by (in pixels).
+	 * @return The preferred Dimension for the tab panel.
+	 */
     public Dimension getTabPanelPreferredSize(BaseDialog base, int reduceWidth, int reduceHeight) {
 		Dimension s = Toolkit.getDefaultToolkit().getScreenSize();
 		

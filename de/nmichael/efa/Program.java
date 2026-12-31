@@ -27,7 +27,7 @@ public class Program {
         if (applId != Daten.APPL_CLI) {
 	        try {
 	        	//Install the efaFlatLaf by setting it's actual classname by String, and not bei Class.getName().
-	        	//This is neccessary as when there is no flatlaf-3.2.5 library present, efa would simply fail to start up
+	        	//This is neccessary as when there is no flatlaf library present, efa would simply fail to start up
 	        	//as yet alone the import of the flatlaf library in this class "Program" would keep efa from starting 
 	        	//because of an ClassNotFoundError.
 	        	
