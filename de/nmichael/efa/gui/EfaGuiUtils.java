@@ -60,11 +60,24 @@ import de.nmichael.efa.util.Logger;
  * This class provides common code to create GUI Elements like Headers, Hints and Descriptions. 
  */
 public class EfaGuiUtils {
-	
 
 	public static final String MENU_SEPARATOR = "---------";
 	private static Object desktopHints;
 	public static final Pattern HTML_TAG = Pattern.compile("<[^\\P{Graph}>]+(?: [^\\P{Graph}>]*)*>");
+
+	/**
+	 * Creates a hint label with the specified caption.
+	 * The hint label is styled with an info icon, background color, and border.
+	 *
+	 * @param uniqueName Unique name of the element (as for all of efaConfig elements need unique names)
+	 * @param type       TYPE_PUBLIC, TYPE_EXPERT, TYPE_INTERNAL
+	 * @param category   Category in which the hint is placed
+	 * @param caption    Caption text to be displayed in the hint
+	 * @param gridWidth  How many GridBagLayout cells shall this hint be placed in?
+	 * @param padBefore  Vertical space in pixels before this item
+	 * @param padAfter   Vertical space in pixels after this item
+	 * @return An ItemTypeLabel representing the created hint.
+	 */
 	
 	public static ItemTypeLabel createHint(String uniqueName, int type, String category, String caption, int gridWidth,
 			int padBefore, int padAfter) {
@@ -83,7 +96,20 @@ public class EfaGuiUtils {
 		return item;
 	}	
 	
-	// creates a multi-line hint, the captions provided as an string array. Each caption has a single line.
+
+	/**
+	 * Creates a multi-line hint label with the specified captions.
+	 * Each caption in the provided array will be displayed on a separate line.
+	 *
+	 * @param uniqueName Unique name of the element (as for all of efaConfig elements need unique names)
+	 * @param type       TYPE_PUBLIC, TYPE_EXPERT, TYPE_INTERNAL
+	 * @param category   Category in which the hint is placed
+	 * @param captions   Array of captions, each representing a single line of text
+	 * @param gridWidth  How many GridBagLayout cells shall this hint be placed in?
+	 * @param padBefore  Vertical space in pixels before this item
+	 * @param padAfter   Vertical space in pixels after this item
+	 * @return An ItemTypeLabel representing the created multi-line hint.
+	 */
 	public static ItemTypeLabel createHint(String uniqueName, int type, String category, String[] captions, int gridWidth,
 			int padBefore, int padAfter) {
 		
@@ -98,6 +124,20 @@ public class EfaGuiUtils {
 		return createHint(uniqueName,type,category,resultCaption,gridWidth,padBefore,padAfter);
 	}
 
+	/**
+	 * Creates a hint label with word-wrapped text based on the specified maximum pixel width.
+	 * The caption will be split into multiple lines if it exceeds the specified width.
+	 *
+	 * @param uniqueName    Unique name of the element (as for all of efaConfig elements need unique names)
+	 * @param type          TYPE_PUBLIC, TYPE_EXPERT, TYPE_INTERNAL
+	 * @param category      Category in which the hint is placed
+	 * @param caption       Caption text to be displayed in the hint
+	 * @param gridWidth     How many GridBagLayout cells shall this hint be placed in?
+	 * @param padBefore     Vertical space in pixels before this item
+	 * @param padAfter      Vertical space in pixels after this item
+	 * @param maxPixelWidth Maximum width of the hint in pixels. If the caption exceeds this width, it will be word-wrapped.
+	 * @return An ItemTypeLabel representing the created hint with word-wrapped text.
+	 */
 	public static ItemTypeLabel createHintWordWrap(String uniqueName, int type, String category, String caption, int gridWidth,
 			int padBefore, int padAfter, int maxPixelWidth) {
 		
@@ -221,16 +261,65 @@ public class EfaGuiUtils {
 		item.setFieldGrid(gridWidth, GridBagConstraints.EAST, GridBagConstraints.HORIZONTAL);
 		return item;
 	}	
-
+	
+	/**
+	 * Adds a description item in an efa GUI. This description value is not safed
+	 * within efaConfig. There is no word-wrap for the caption.
+	 * 
+	 * This is similar to @see addHeader(), but the element does not get a
+	 * highlighted background.
+	 * 
+	 * @param uniqueName Unique name of the element (as for all of efaConfig
+	 *                   elements need unique names)
+	 * @param type       TYPE_PUBLIC, TYPE_EXPERT, TYPE_INTERNAL
+	 * @param category   Category in which the description is placed
+	 * @param caption    Caption
+	 * @param gridWidth  How many GridBagLayout cells shall this description be placed in?
+	 * @param padBefore  Vertical space in pixels before this item
+	 * @param padAfter   Vertical space in pixals after this item
+	 */
 	public static ItemTypeLabel createDescription(String uniqueName, int type, String category, String caption, int gridWidth,
 			int padBefore, int padAfter) {
 		return createDescription(uniqueName, type, category, caption, gridWidth, padBefore, padAfter, 0, 0);		
 	}
+	
+	/**
+	 * Adds a description item in an efa GUI. This description value is not safed
+	 * within efaConfig. There is no word-wrap for the caption.
+	 * 
+	 * This is similar to @see addHeader(), but the element does not get a
+	 * highlighted background.
+	 * 
+	 * @param uniqueName Unique name of the element (as for all of efaConfig
+	 *                   elements need unique names)
+	 * @param type       TYPE_PUBLIC, TYPE_EXPERT, TYPE_INTERNAL
+	 * @param category   Category in which the description is placed
+	 * @param captions   Captions as an array of strings. Each string will be a single line.
+	 * @param gridWidth  How many GridBagLayout cells shall this description be placed in?
+	 * @param padBefore  Vertical space in pixels before this item
+	 * @param padAfter   Vertical space in pixals after this item
+	 */
 	public static ItemTypeLabel createDescription(String uniqueName, int type, String category, String[] captions, int gridWidth,
 			int padBefore, int padAfter) {
 		return createDescription(uniqueName,type,category,captions,gridWidth,padBefore,padAfter, 0, 0);
 	}
 	
+	/**
+	 * Adds a description item in an efa GUI. This description value is not safed
+	 * within efaConfig. There is no word-wrap for the caption.
+	 * 
+	 * This is similar to @see addHeader(), but the element does not get a
+	 * highlighted background.
+	 * 
+	 * @param uniqueName Unique name of the element (as for all of efaConfig
+	 *                   elements need unique names)
+	 * @param type       TYPE_PUBLIC, TYPE_EXPERT, TYPE_INTERNAL
+	 * @param category   Category in which the description is placed
+	 * @param captions   Captions as an array of strings. Each string will be a single line.
+	 * @param gridWidth  How many GridBagLayout cells shall this description be placed in?
+	 * @param padBefore  Vertical space in pixels before this item
+	 * @param padAfter   Vertical space in pixals after this item
+	 */
 	public static ItemTypeLabel createDescription(String uniqueName, int type, String category, String[] captions, int gridWidth,
 			int padBefore, int padAfter, int padLeft, int padRight) {
 		String resultCaption="<html>";
@@ -244,6 +333,23 @@ public class EfaGuiUtils {
 		return createDescription(uniqueName,type,category,resultCaption,gridWidth,padBefore,padAfter, padLeft, padRight);
 	}
 	
+	/**
+	 * Adds a description item in an efa GUI. This description value is not safed
+	 * within efaConfig. There is no word-wrap for the caption.
+	 * 
+	 * This is similar to @see addHeader(), but the element does not get a
+	 * highlighted background.
+	 * 
+	 * @param uniqueName Unique name of the element (as for all of efaConfig
+	 *                   elements need unique names)
+	 * @param type       TYPE_PUBLIC, TYPE_EXPERT, TYPE_INTERNAL
+	 * @param category   Category in which the description is placed
+	 * @param caption    Caption
+	 * @param gridWidth  How many GridBagLayout cells shall this description be placed in?
+	 * @param padBefore  Vertical space in pixels before this item
+	 * @param padAfter   Vertical space in pixals after this item
+	 * @param maxWidth   Maximum width of the description in pixels. If the caption exceeds this width, it will be word-wrapped.
+	 */
 	public static ItemTypeLabel createDescriptionWordWrap(String uniqueName, int type, String category, String caption, int gridWidth,
 			int padBefore, int padAfter, int maxWidth, int padLeft, int padRight) {
 		JLabel x = new JLabel();
@@ -275,6 +381,11 @@ public class EfaGuiUtils {
         return item;
     }	
     
+    /**
+	 * Returns the main icon used in the EFA application.
+	 *
+	 * @return the Image object representing the main icon
+	 */
     public static Image getEfaMainIcon() {
         return ImagesAndIcons.getIcon(ImagesAndIcons.IMAGE_EFA_ICON).getImage();
     }
@@ -402,6 +513,13 @@ public class EfaGuiUtils {
 	    return null;
 	}
 
+	/**
+	 * Recursively retrieves the parent Frame of a given BaseDialog.
+	 * 
+	 * @param base The BaseDialog instance for which to find the parent Frame.
+	 * @return The parent Frame if found; otherwise, null.
+	 *
+	 */
     public static Frame getParentFrameRecursive(BaseDialog base) {
     	if (base.getParentFrame()!=null) {
     		return base.getParentFrame();
@@ -418,7 +536,19 @@ public class EfaGuiUtils {
     }
     
 
-    
+    /**
+	 * Calculates the preferred size for a tab panel within a dialog, taking into account 
+	 * screen size, parent frame size, and configured maximum dimensions.
+	 * 
+	 * It is used to avoid unneccessary scrollbars in the tab panel 
+	 * by ensuring that the preferred size does not exceed the available space.
+	 *
+	 * @param reduceHeight    The height to reduce from the calculated maximum height.
+	 * @param base            The BaseDialog instance for which the preferred size is being calculated.
+	 * @param intendedMaxWidth  The intended maximum width for the tab panel.
+	 * @param intendedMaxHeight The intended maximum height for the tab panel.
+	 * @return A Dimension object representing the preferred size of the tab panel.
+	 */
     public static Dimension getTabPanelPreferredSize(int reduceHeight, BaseDialog base, int intendedMaxWidth, int intendedMaxHeight) {
 		Dimension s = Toolkit.getDefaultToolkit().getScreenSize();
 		
@@ -471,6 +601,13 @@ public class EfaGuiUtils {
     }
     
     
+    /**
+	 * Sets standard rendering hints for the given Graphics2D object.
+	 * This method enables anti-aliasing for both text and graphics, ensuring smoother rendering.
+	 * It also attempts to use the desktop font rendering hints if available (Java 9+).
+	 *
+	 * @param g the Graphics2D object to set rendering hints on
+	 */
     public static void setStandardRenderingHints(Graphics2D g) {
         // Handle font aliasing hints.
     	if (desktopHints==null) {
@@ -529,6 +666,11 @@ public class EfaGuiUtils {
         return border;
     }
 
+    /**
+	 * Returns the color used for URL labels in the GUI.
+	 *
+	 * @return the color used for URL labels (blue)
+	 */
 	public static Color getUrlLabelColor() {
 		return Color.BLUE;
 	}
