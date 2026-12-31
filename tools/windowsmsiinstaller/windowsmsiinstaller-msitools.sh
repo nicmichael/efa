@@ -90,7 +90,7 @@ done
 
 # Why these paths:  COPYING.TXT (repository root) ist the license text of the
 # project. They are located relative to this script, so the build does not depend on the current directory.
-COPYING_SRC="$SCRIPT_DIR/../root/COPYING.TXT"
+COPYING_SRC="$SCRIPT_DIR/../../root/COPYING.TXT"
 README_DE_SRC="$SCRIPT_DIR/windowsmsiinstaller-readme-de.txt"
 README_EN_SRC="$SCRIPT_DIR/windowsmsiinstaller-readme-en.txt"
 # Why these files: the changelogs and images are part of the distribution's doc folder and are
