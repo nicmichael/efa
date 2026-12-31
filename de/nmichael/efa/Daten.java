@@ -66,6 +66,7 @@ import de.nmichael.efa.data.storage.RemoteEfaServer;
 import de.nmichael.efa.data.types.DataTypeDate;
 import de.nmichael.efa.gui.BrowserDialog;
 import de.nmichael.efa.gui.EfaFirstSetupDialog;
+import de.nmichael.efa.gui.EfaGuiUtils;
 import de.nmichael.efa.gui.SimpleInputDialog;
 import de.nmichael.efa.themes.EfaFlatLafHelper;
 import de.nmichael.efa.util.Dialog;
@@ -122,9 +123,9 @@ public class Daten {
 	public final static String VERSION = "2.5.4"; // Version für die Ausgabe (z.B. 2.1.0, kann aber
 																	// auch Zusätze wie "alpha" o.ä. enthalten)
 
-	public final static String VERSIONID = "2.5.4_#12"; // VersionsID: Format: "X.Y.Z_MM"; final-Version z.B. 1.4.0_00;
+	public final static String VERSIONID = "2.5.4_#14"; // VersionsID: Format: "X.Y.Z_MM"; final-Version z.B. 1.4.0_00;
 														// beta-Version z.B. 1.4.0_#1  //# is not good, is used in efa.data.Waters 	
-	public final static String VERSIONRELEASEDATE = "14.12.2026"; // Release Date: TT.MM.JJJJ
+	public final static String VERSIONRELEASEDATE = "31.12.2026"; // Release Date: TT.MM.JJJJ
 	public final static String MAJORVERSION = "2";
 	public final static String PROGRAMMID = "EFA.254"; // Versions-ID für Wettbewerbsmeldungen
 	public final static String PROGRAMMID_DRV = "EFADRV.254"; // Versions-ID für Wettbewerbsmeldungen
@@ -1272,6 +1273,16 @@ public class Daten {
 		try {
 			lookAndFeel = UIManager.getLookAndFeel().getClass().toString();
 
+			// Now we know which Look&Feel is active, so we can apply some work-arounds for specific Look&Feels.
+			
+			// Font aliasing for Linux Wayland, if configured in efaConfig.
+			// but only if the active Look&Feel is not efaFlatLaf: efaFlatLaf already has font aliasing enabled by default.
+			if (!lookAndFeel.endsWith(Daten.LAF_EFAFLAT_LIGHT) && Daten.efaConfig.getValueLafForceAliasing()) {
+				EfaGuiUtils.enablePostPonedFontAliasing();
+			}
+			
+			// ToolTip Colors
+			
 			if (efaConfig.getToolTipSpecialColors()) {
 				Dialog.getUiDefaults().put("ToolTip.background",
 						new ColorUIResource(efaConfig.getToolTipBackgroundColor()));
@@ -1280,8 +1291,11 @@ public class Daten {
 			}
 
 			if (!lookAndFeel.endsWith(Daten.LAF_METAL)) {
-				// to make PopupMenu's work properly and not swallow the next MousePressed
-				// Event, see: http://bugs.sun.com/bugdatabase/view_bug.do?bug_id=6753637
+				// to make PopupMenu's work properly and not swallow the next MousePressed event
+				// see: http://bugs.sun.com/bugdatabase/view_bug.do?bug_id=6753637
+				// see: https://bugs.java.com/bugdatabase/JDK-6753637 (still open as of Dec 2026)
+				// Applies to Nimbus and Windows Look&Feels, but not to Metal Look&Feel.
+				// Unsure if applies to FlatLaf, but it doesn't hurt to set it there as well.
 				Dialog.getUiDefaults().put("PopupMenu.consumeEventOnClose", false);
 			}
 			Color buttonFocusColor = (Daten.efaConfig != null ? Daten.efaConfig.getLafButtonFocusColor() : null);
@@ -1927,5 +1941,24 @@ public class Daten {
 			values.add(name + " = " + (value == null ? "(not set)" : value));
 		}
 		return values;
+	}
+	
+	/**
+	 * Checks whether the current session is running under Wayland. This is only
+	 * meaningful on Linux; on other systems the caller gets false.
+	 */
+	public static boolean isWaylandSession() {
+		if (!isOsLinux()) {
+			return false;
+		}
+		String xdgSessionType = System.getenv("XDG_SESSION_TYPE");
+		if (xdgSessionType != null && xdgSessionType.equalsIgnoreCase("wayland")) {
+			return true;
+		}
+		String waylandDisplay = System.getenv("WAYLAND_DISPLAY");
+		if (waylandDisplay != null && !waylandDisplay.isEmpty()) {
+			return true;
+		}
+		return false;
 	}
 }

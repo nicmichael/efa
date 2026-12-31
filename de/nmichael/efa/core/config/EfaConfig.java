@@ -251,6 +251,7 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 	private ItemTypeInteger maxDialogHeight;
 	private ItemTypeInteger maxDialogWidth;
 	private ItemTypeStringList lookAndFeel;
+	private ItemTypeBoolean lafForceAliasing;
 	private ItemTypeColor lafButtonFocusColor;
 	private ItemTypeColor efaGuiflatLaf_Background;
 	private ItemTypeInteger efaGuiflatLaf_BackgroundFieldsLightenPercentage;
@@ -960,6 +961,17 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 					International.getString("LookAndFeel"), 3);
 			myitem.setPadding(0, 0, 0, 10);
 
+			// default on Linux Wayland, if LAF is not FlatLaf
+			addParameter(lafForceAliasing = new ItemTypeBoolean("LookAndFeel_ForceAliasing", 
+					Daten.isWaylandSession(), 
+					IItemType.TYPE_PUBLIC,
+					BaseTabbedDialog.makeCategory(CATEGORY_COMMON, CATEGORY_GUI),
+					International.getString("Schriftenglättung unter Linux erzwingen (Anti-Aliasing)")));
+			
+			addDescriptionWordWrap("LookAndFeel_ForceAliasingHint", IItemType.TYPE_PUBLIC, BaseTabbedDialog.makeCategory(CATEGORY_COMMON, CATEGORY_GUI), 
+					International.getString("Diese Einstellung erzwingt unter Linux die Schriftenglättung für alle LookAndFeels, auch wenn diese dies nicht unterstützen. Diese Funktion ist nützlich, wenn unter Linux Wayland als Fenstermanager eingesetzt wird."), 
+					3, 4, 20, 460, 30, 0);
+			
 			addParameter(lookAndFeel = new ItemTypeStringList("LookAndFeelNewSetting", getDefaultLookAndFeel(),
 					makeLookAndFeelArray(STRINGLIST_VALUES), makeLookAndFeelArray(STRINGLIST_DISPLAY),
 					IItemType.TYPE_PUBLIC, BaseTabbedDialog.makeCategory(CATEGORY_COMMON, CATEGORY_GUI),
@@ -2207,7 +2219,13 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 
 		}
 	}
-
+	
+	/**
+	 * Adds a parameter to efaConfig. This method is synchronized to avoid
+	 * concurrent access to the configValues map.
+	 * 
+	 * @param configValue The parameter to add.
+	 */
 	private void addParameter(IItemType configValue) {
 		synchronized (configValues) {
 			if (configValues.get(configValue.getName()) != null) {
@@ -2269,7 +2287,45 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 		addParameter(item);
 		return item;
 	}
+	
+	/**
+	 * Adds a description item in an efa GUI. This description value is not safed
+	 * within efaConfig. There is word-wrap for the caption; the max length in pixels
+	 * is specified by parameter maxWidth.
+	 * 
+	 * This is similar to @see addHeader(), but the element does not get a
+	 * highlighted background.
+	 * 
+	 * @param uniqueName Unique name of the element (as for all of efaConfig
+	 *                   elements need unique names)
+	 * @param type       TYPE_PUBLIC, TYPE_EXPERT, TYPE_INTERNAL
+	 * @param category   Category in which the description is placed
+	 * @param caption    Caption
+	 * @param gridWidth  How many GridBagLayout cells shall this description be
+	 *                   placed in?
+	 * @param padBefore  Padding before the description
+	 * @param padAfter   Padding after the description
+	 * @param maxWidth   Maximum width in pixels for word-wrap
+	 */
+	private IItemType addDescriptionWordWrap(String uniqueName, int type, String category, String caption, int gridWidth,
+			int padBefore, int padAfter, int maxWidth, int padLeft, int padRight) {
+		IItemType item = EfaGuiUtils.createDescriptionWordWrap(uniqueName, type, category, caption, gridWidth, padBefore,
+				padAfter, maxWidth, padLeft, padRight);
+		addParameter(item);
+		return item;
+	}
 
+	/**
+	 * Adds a hint item in an efa GUI. This hint value is not safed within efaConfig.
+	 * There is no word-wrap for the caption.
+	 * 
+	 * @param uniqueName Unique name of the element (as for all of efaConfig
+	 *                   elements need unique names)
+	 * @param type       TYPE_PUBLIC, TYPE_EXPERT, TYPE_INTERNAL
+	 * @param category   Category in which the hint is placed
+	 * @param caption    Caption
+	 * @param gridWidth  How many GridBagLayout cells shall this hint be placed in?
+	 */
 	private IItemType addHint(String uniqueName, int type, String category, String caption, int gridWidth,
 			int padBefore, int padAfter) {
 		IItemType item = EfaGuiUtils.createHint(uniqueName, type, category, caption, gridWidth, padBefore, padAfter);
@@ -2277,6 +2333,17 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 		return item;
 	}
 
+	/**
+	 * Adds a hint item in an efa GUI. This hint value is not safed within efaConfig.
+	 * There is word-wrap for the caption; the max length in pixels is specified by parameter maxWidth.
+	 * 
+	 * @param uniqueName Unique name of the element (as for all of efaConfig
+	 *                   elements need unique names)
+	 * @param type       TYPE_PUBLIC, TYPE_EXPERT, TYPE_INTERNAL
+	 * @param category   Category in which the hint is placed
+	 * @param caption    Caption
+	 * @param gridWidth  How many GridBagLayout cells shall this hint be placed in?
+	 */
 	private IItemType addHintWordWrap(String uniqueName, int type, String category, String caption, int gridWidth,
 			int padBefore, int padAfter, int maxWidth) {
 		ItemTypeLabel item = EfaGuiUtils.createHintWordWrap(uniqueName, type, category, caption, gridWidth, padBefore,
@@ -2529,6 +2596,10 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 
 	public String getValueLookAndFeel() {
 		return lookAndFeel.getValue();
+	}
+	
+	public Boolean getValueLafForceAliasing() {
+		return lafForceAliasing.getValue();
 	}
 
 	public Color getLafButtonFocusColor() {
@@ -3515,6 +3586,13 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 		return efaDirekt_statusLeiste.getValue();
 	}
 
+	/**
+	 * Returns a vector of copies of all configuration items for use in the GUI.
+	 * Handles special cases for coordinate items (ItemTypeLongLat) which have partner items 
+	 * that need to be re-linked after copying.
+	 * 
+	 * @return A vector of copies of all configuration items.
+	 */
 	public Vector<IItemType> getGuiItems() {
 		Vector<IItemType> items = new Vector<IItemType>();
 		// Maps each original coordinate item to its copy, so partners can be re-linked
@@ -3560,6 +3638,11 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 		return items;
 	}
 
+	/**
+	 * Returns the names of all configuration values.
+	 * 
+	 * @return An array of configuration value names.
+	 */
 	public String[] getParameterNames() {
 		String[] names = new String[configValueNames.size()];
 		for (int i = 0; i < names.length; i++) {
@@ -3568,6 +3651,10 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 		return names;
 	}
 
+	/**
+	 * Checks if any configuration values have changed which require a restart of the application to take effect.
+	 * If so, it shows a dialog to the user informing them about the changed settings and that a restart is required.
+	 */
 	public void checkNewConfigValues() {
 		Hashtable<String, String> changedSettings = new Hashtable<String, String>();
 		synchronized (configValues) {
@@ -3590,7 +3677,7 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 							|| item == efaHeaderUseForTabbedPanes || item == lookAndFeel || item == efa_otherFontSize
 							|| item == efa_otherFontStyle || item == efa_otherTableFontSize
 							|| item == languageReplacement || item == efaGuiToolTipSpecialColors
-							|| item == efaGuiToolTipDropShadow) {
+							|| item == efaGuiToolTipDropShadow || item == lafForceAliasing) {
 						changedSettings.put(item.getDescription(), "foo");
 					}
 				}
@@ -3617,6 +3704,11 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 
 	}
 
+	/**
+	 * Sets the external parameters based on the current configuration values.
+	 * 
+	 * @param isGuiConfigChange Indicates whether the configuration change was made through the GUI.
+	 */
 	public void setExternalParameters(boolean isGuiConfigChange) {
 		// first, set all external parameters that have to be set in any case, e.g. also
 		// if EfaConfig has been read after startup
@@ -3725,6 +3817,13 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 		Daten.trySetEfaBackupDirectory(newBakDir);
 	}
 
+	/**
+	 * Sets the language for the application and updates the relevant UI elements.
+	 * 
+	 * @param lang The language code to set (e.g., "en", "de"). If null, the default
+	 *             resource bundle will be used.
+	 * @return true if the language was successfully set; false otherwise.
+	 */
 	public boolean setToLanguage(String lang) {
 		ResourceBundle bundle = null;
 		if (lang != null) {
@@ -3743,9 +3842,13 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 		return true;
 	}
 
-	public void checkForRequiredPlugins() {
-	}
 
+	/**
+	 * Searches for the first existing program in the given array of program paths.
+	 * 
+	 * @param programs Array of program paths to search for.
+	 * @return The first existing program path found, or an empty string if none are found.
+	 */
 	private String searchForProgram(String[] programs) {
 		for (int i = 0; i < programs.length; i++) {
 			if (new File(programs[i]).isFile()) {
@@ -3754,7 +3857,12 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 		}
 		return "";
 	}
-
+	
+	/**
+	 * Returns a string that describes the enabled functionalities for rowing and/or paddling.
+	 * 
+	 * @return A string describing the enabled functionalities for rowing and/or paddling.
+	 */
 	public String getRowingAndOrPaddlingString() {
 		return (getValueUseFunctionalityRowing() ? International.getString("Ruder", "wie in Ruder-Km") : "")
 				+ (getValueUseFunctionalityCanoeing()
@@ -3763,6 +3871,15 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 						: "");
 	}
 
+	/**
+	 * Creates an array of installed LookAndFeels for the current system. Used for
+	 * both internal names and display names, depending on type.
+	 * 
+	 * The returned array is always sorted by the second string (display name).
+	 * 
+	 * @param type STRINGLIST_VALUES or STRINGLIST_DISPLAY
+	 * @return Array of installed LookAndFeels for the current system.
+	 */
 	private String[] makeLookAndFeelArray(int type) {
 		UIManager.LookAndFeelInfo[] info = UIManager.getInstalledLookAndFeels();
 		String[] lookAndFeelArray = new String[info.length + 1];
@@ -3780,6 +3897,12 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 		return lookAndFeelArray;
 	}
 
+	/**
+	 * Returns the default LookAndFeel for this system. If FlatLaf is installed, it
+	 * will be used as default. If not, MetalLookAndFeel will be used as default.
+	 * 
+	 * @return Default LookAndFeel for this system.
+	 */
 	private String getDefaultLookAndFeel() {
 		String[] laf = makeLookAndFeelArray(STRINGLIST_VALUES);
 		for (int i = 0; i < laf.length; i++) {
@@ -3840,6 +3963,15 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 		return "Dialog";
 	}
 
+	/**
+	 * Creates an array of installed languages for the current system. Used for both
+	 * internal names and display names, depending on type.
+	 * 
+	 * The returned array is always sorted by the second string (display name).
+	 * 
+	 * @param type STRINGLIST_VALUES or STRINGLIST_DISPLAY
+	 * @return Array of installed languages for the current system.
+	 */
 	private String[] makeLanguageArray(int type) {
 		String[] lang = International.getLanguageBundles();
 		String[] languages = new String[lang.length + 1];
@@ -3851,6 +3983,15 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 		return languages;
 	}
 
+	/**
+	 * Creates an array of font styles for the current system. Used for both internal
+	 * names and display names, depending on type.
+	 * 
+	 * The returned array is always sorted by the second string (display name).
+	 * 
+	 * @param type STRINGLIST_VALUES or STRINGLIST_DISPLAY
+	 * @return Array of font styles for the current system.
+	 */
 	private String[] makeFontStyleArray(int type) {
 		String[] styles = new String[3];
 		styles[0] = (type == STRINGLIST_VALUES ? "" : International.getString("Default"));
@@ -3859,6 +4000,15 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 		return styles;
 	}
 
+	/**
+	 * Creates an array of Obmann/Schlagmann for the current system. Used for both
+	 * internal names and display names, depending on type.
+	 * 
+	 * The returned array is always sorted by the second string (display name).
+	 * 
+	 * @param type STRINGLIST_VALUES or STRINGLIST_DISPLAY
+	 * @return Array of Obmann/Schlagmann for the current system.
+	 */
 	private String[] makeObmannArray(int type) {
 		String[] obmann = new String[2];
 		obmann[0] = (type == STRINGLIST_VALUES ? OBMANN_BOW : International.getString("Bugmann"));
@@ -3908,6 +4058,13 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 		return extFieldVector.toArray(new String[extFieldVector.size()]);
 	}
 
+	/**
+	 * Creates a HashMap for the actual BoatRecord fieldname and it's corresponding
+	 * key in efa's language property files.
+	 * 
+	 * @return HashMap with BoatRecord fieldnames as keys and language property
+	 *         keys as values.
+	 */
 	private static HashMap<String, String> createBoatExtFieldsMap() {
 		HashMap<String, String> result = new HashMap<String, String>();
 		result.put(BoatRecord.OWNER, International.getString("Eigentümer"));
@@ -3918,6 +4075,13 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 		return result;
 	}
 
+	/**
+	 * Creates a HashMap for the actual PersonRecord fieldname and it's corresponding
+	 * key in efa's language property files.
+	 * 
+	 * @return HashMap with PersonRecord fieldnames as keys and language property
+	 *         keys as values.
+	 */
 	private static HashMap<String, String> createPersonExtFieldsMap() {
 		HashMap<String, String> result = new HashMap<String, String>();
 		result.put(PersonRecord.ASSOCIATION, International.getString("Verein"));
@@ -3945,6 +4109,16 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 		return result;
 	}
 
+	/**
+	 * Builds the types for the configuration dialog. This method initializes the
+	 * types for gender, boat, number of seats, rigging, coxing, session, and status.
+	 * It also adds a hint for canoeing in Germany if that functionality is enabled.
+	 * 
+	 * The types are initialized from the efaTypes object, which is retrieved from
+	 * the configuration. If any of the types have changed, a dialog is shown to
+	 * inform the user that changes will only take effect after restarting the
+	 * application.
+	 */
 	public void buildTypes() {
 		myEfaTypes = getMyEfaTypes();
 		if (myEfaTypes == null) {
@@ -4012,6 +4186,14 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 		}
 	}
 
+	/**
+	 * Initializes the types for a given category by retrieving the types and their
+	 * corresponding values from the efaTypes object and populating the provided
+	 * ItemTypeHashtable.
+	 * 
+	 * @param types The ItemTypeHashtable to populate with types and values.
+	 * @param cat   The category for which to initialize types.
+	 */
 	private void iniTypes(ItemTypeHashtable<String> types, String cat) {
 		String[] t = myEfaTypes.getTypesArray(cat);
 		String[] v = myEfaTypes.getValueArray(cat);
@@ -4020,6 +4202,17 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 		}
 	}
 
+	/**
+	 * Updates the types for a given category in the efaTypes object based on the
+	 * provided newTypes. It checks for changes in current types (changed values or
+	 * removed types) and also checks for added types. If any changes are made, it
+	 * returns true; otherwise, it returns false.
+	 * 
+	 * @param efaTypes The EfaTypes object to update.
+	 * @param cat      The category for which to update types.
+	 * @param newTypes The new types to update in the efaTypes object.
+	 * @return true if any changes were made; false otherwise.
+	 */
 	private boolean updateTypes(EfaTypes efaTypes, String cat, ItemTypeHashtable<String> newTypes) {
 		if (newTypes == null || newTypes.size() == 0) {
 			return false;
@@ -4054,6 +4247,15 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 		return changed;
 	}
 
+	/**
+	 * Returns an array of default items for a given item name. If the item name
+	 * matches the name of the crontab, it creates a new ItemTypeCronEntry with a
+	 * unique name and returns it in an array. If the item name does not match, it
+	 * returns null.
+	 * 
+	 * @param itemName The name of the item for which to get default items.
+	 * @return An array of default items or null if no default items are available.
+	 */
 	public IItemType[] getDefaultItems(String itemName) {
 		if (itemName.equals(crontab.getName())) {
 			int i = crontab.size() + 1;
@@ -4064,6 +4266,15 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 		return null;
 	}
 
+	/**
+	 * Returns a DataTypeList of canoe boat types based on the provided value. If
+	 * the value is not null and has a length greater than 0, it parses the value
+	 * into a list. Otherwise, it returns a DataTypeList containing the default
+	 * canoe boat types from the EfaTypes object.
+	 * 
+	 * @param myValue The value to parse into a list of canoe boat types.
+	 * @return A DataTypeList of canoe boat types.
+	 */
 	private DataTypeList<String> getCanoeBoatTypes(String myValue) {
 		EfaTypes t = getMyEfaTypes();
 		if (t == null) {
@@ -4078,10 +4289,22 @@ public class EfaConfig extends StorageObject implements IItemFactory {
 
 	}
 
+	/**
+	 * Returns a string representation of the canoe boat types stored in the
+	 * kanuEfb_boatTypes DataTypeList.
+	 * 
+	 * @return A string representation of the canoe boat types.
+	 */
 	public String getCanoeBoatTypes() {
 		return kanuEfb_boatTypes.toString();
 	}
 
+	/**
+	 * Returns an array of values representing the canoe boat types stored in the
+	 * kanuEfb_boatTypes DataTypeList.
+	 * 
+	 * @return An array of values representing the canoe boat types.
+	 */
 	public Object[] getValueKanuEfb_CanoeBoatTypes() {
 		return kanuEfb_boatTypes.getValues();
 	}

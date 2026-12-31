@@ -89,7 +89,23 @@ section="Other"
 			<Translation lang="en">Other</Translation>
 		</Section>
 	</Sections>
-		<Version>
+	<Version>
+        <VersionID>2.5.4_#14</VersionID>
+        <ReleaseDate>31.12.2026</ReleaseDate>
+        <DownloadUrl>https://github.com/nicmichael/efa/releases/download/2.5.4-beta.14/efa2.5.4_14.zip</DownloadUrl>
+        <DownloadSize>TODO</DownloadSize>
+        <MinimumJavaVersion>1.8</MinimumJavaVersion>
+		<MinimumEfaCloudVersion>2.3.3</MinimumEfaCloudVersion>
+        <ShowNotice lang="de">Wenn efaCloud eingesetzt wird, muss der Server mindestens Version 2.3.3 unterstützen. EfaCloud 2.4.0_12 und höher werden empfohlen.</ShowNotice>
+        <ShowNotice lang="en">If you use efaCloud, make sure your server at least supports efaCloud Version 2.3.3. It is recommended to upgrade to EfaCloud 2.4.0_12 or above.</ShowNotice>
+        <Changes lang="de">
+			<ChangeItem section="GUI/Usability">Neu: Unter Linux kann für alle Look&amp;Feels die Schriftenglättung aktiviert werden. Dies ist nützlich unter Wayland-basierten Systemen und ist dort standardmäßig aktiviert.</ChangeItem>
+		</Changes>
+		<Changes lang="en">
+			<ChangeItem section="GUI/Usability">New: Under Linux, font anti-aliasing can be enabled for all Look&amp;Feels. This is useful on Wayland-based systems and is enabled there by default.</ChangeItem>
+ 		</Changes>
+	</Version>
+	<Version>
         <VersionID>2.5.4_#12</VersionID>
         <ReleaseDate>14.12.2026</ReleaseDate>
         <DownloadUrl>https://github.com/nicmichael/efa/releases/download/2.5.4-beta.12/efa2.5.4_12.zip</DownloadUrl>
@@ -106,7 +122,7 @@ section="Other"
 			<ChangeItem section="Session Entry">BugFix: The autopopup list did not work properly when the search for partial term was disabled (efaConfig-expert mode &gt; Input &gt; Search popup list for partial term disabled)</ChangeItem>
 			<ChangeItem section="Session Entry">BugFix: If an unknown value was entered in an autopopup field, the spell check dialog "Did you mean..." appeared twice in a row instead of just once.</ChangeItem>
  		</Changes>
-	 </Version>
+	</Version>
 	<Version>
         <VersionID>2.5.4_#11</VersionID>
         <ReleaseDate>13.12.2026</ReleaseDate>
